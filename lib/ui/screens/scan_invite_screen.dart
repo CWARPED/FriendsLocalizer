@@ -26,6 +26,10 @@ class _ScanInviteScreenState extends State<ScanInviteScreen>
   final MobileScannerController _controller = MobileScannerController();
   bool _handling = false; // évite les dialogues multiples
 
+  /// Vrai quand on a envoyé l'utilisateur dans les réglages du téléphone pour
+  /// autoriser la caméra : à son retour, on relance.
+  bool _awaitingSettings = false;
+
   @override
   void initState() {
     super.initState();
@@ -39,15 +43,20 @@ class _ScanInviteScreenState extends State<ScanInviteScreen>
     super.dispose();
   }
 
-  /// Retour sur l'écran (après la demande de permission, ou depuis les
-  /// réglages du téléphone) : si la caméra était en erreur, on la relance.
+  /// Retour des réglages du téléphone : on relance la caméra. Seulement dans
+  /// ce cas : relancer à chaque retour redemanderait la permission en boucle
+  /// à quelqu'un qui vient de la refuser.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed &&
-        _controller.value.error != null &&
-        !_handling) {
+    if (state == AppLifecycleState.resumed && _awaitingSettings) {
+      _awaitingSettings = false;
       unawaited(_restart());
     }
+  }
+
+  Future<void> _openSettings() async {
+    _awaitingSettings = true;
+    await Geolocator.openAppSettings();
   }
 
   /// Arrêt puis redémarrage : l'arrêt efface l'erreur mémorisée (dont
@@ -107,7 +116,7 @@ class _ScanInviteScreenState extends State<ScanInviteScreen>
                     .join(' · '),
             // Refusée : Android ne redemande pas toujours ; on ouvre les
             // réglages de l'app (le retour relance la caméra).
-            onFix: denied ? Geolocator.openAppSettings : _restart,
+            onFix: denied ? _openSettings : _restart,
           );
         },
       ),
