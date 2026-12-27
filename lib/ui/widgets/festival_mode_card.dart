@@ -1,124 +1,90 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import '../festival_mode.dart';
+import '../festival_controller.dart';
 import '../theme.dart';
 import 'app_card.dart';
 
-/// Carte proéminente d'activation du « mode festival » : rend l'appareil
-/// localisable même appli en arrière-plan. Placée en haut de l'écran d'accueil.
+/// Carte « mode festival » en haut de l'accueil : l'interrupteur, puis — quand
+/// le mode est actif — le bilan « prêt pour le festival » : soit tout va bien,
+/// soit la liste de ce qui peut te rendre introuvable, avec un bouton par ligne.
 class FestivalModeCard extends StatefulWidget {
-  const FestivalModeCard({super.key});
+  /// Injectable pour les tests / captures ; sinon le vrai téléphone.
+  final FestivalController? controller;
+  const FestivalModeCard({super.key, this.controller});
+
   @override
   State<FestivalModeCard> createState() => _FestivalModeCardState();
 }
 
 class _FestivalModeCardState extends State<FestivalModeCard>
     with WidgetsBindingObserver {
-  bool _on = false;
-  bool _always = false; // localisation « tout le temps » (arrière-plan)
-  bool _battery = true; // true = exempté d'optimisation batterie (pas de bridage)
+  FestivalStatus _status = const FestivalStatus(on: false);
   bool _busy = false;
 
-  bool get _isMobile => Platform.isAndroid || Platform.isIOS;
+  late final FestivalController _controller =
+      widget.controller ?? const DeviceFestivalController();
+
+  /// Hors téléphone (desktop) et sans contrôleur injecté : rien à interroger.
+  bool get _active =>
+      widget.controller != null || Platform.isAndroid || Platform.isIOS;
 
   @override
   void initState() {
     super.initState();
-    if (_isMobile) {
-      WidgetsBinding.instance.addObserver(this);
-      _refresh();
-    }
+    WidgetsBinding.instance.addObserver(this);
+    if (_active) _refresh();
   }
 
   @override
   void dispose() {
-    if (_isMobile) WidgetsBinding.instance.removeObserver(this);
+    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    // Au retour des réglages système (où l'utilisateur a pu changer la
-    // permission), on resynchronise l'état affiché.
-    if (state == AppLifecycleState.resumed) _refresh();
+    // Au retour des réglages système (où l'utilisateur a pu changer une
+    // permission ou rallumer le GPS), on resynchronise l'état affiché.
+    if (state == AppLifecycleState.resumed && _active) _refresh();
   }
 
   Future<void> _refresh() async {
-    final on = await FestivalMode.isOn();
-    final always = await FestivalMode.isAlways();
-    final battery = await FestivalMode.isBatteryUnrestricted();
-    if (!mounted) return;
-    setState(() {
-      _on = on;
-      _always = always;
-      _battery = battery;
-    });
+    final s = await _controller.status();
+    if (mounted) setState(() => _status = s);
   }
 
   Future<void> _toggle(bool v) async {
     if (_busy) return;
     setState(() => _busy = true);
     if (v) {
-      final ok = await FestivalMode.start();
+      final ok = await _controller.start();
       if (!mounted) return;
       if (!ok) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
             content: Text('Autorise la localisation et les notifications '
                 'pour activer le mode festival.')));
-        setState(() {
-          _on = false;
-          _busy = false;
-        });
-        return;
       }
-      if (!mounted) return;
-      await _refresh(); // _on / _always / _battery
-      if (!mounted) return;
-      setState(() => _busy = false);
     } else {
-      await FestivalMode.stop();
-      if (!mounted) return;
-      setState(() {
-        _on = false;
-        _busy = false;
-      });
+      await _controller.stop();
     }
+    if (!mounted) return;
+    await _refresh();
+    if (mounted) setState(() => _busy = false);
   }
 
-  Future<void> _requestAlways() async {
+  Future<void> _fix(Future<void> Function() action) async {
     if (_busy) return;
     setState(() => _busy = true);
-    final ok = await FestivalMode.requestAlways();
+    await action();
     if (!mounted) return;
-    if (!ok) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Choisis « Autoriser tout le temps » dans les '
-              'réglages, puis reviens.')));
-    }
-    final always = await FestivalMode.isAlways();
-    if (!mounted) return;
-    setState(() {
-      _always = always;
-      _busy = false;
-    });
-  }
-
-  Future<void> _requestBattery() async {
-    if (_busy) return;
-    setState(() => _busy = true);
-    await FestivalMode.requestBatteryUnrestricted();
-    if (!mounted) return;
-    final battery = await FestivalMode.isBatteryUnrestricted();
-    if (!mounted) return;
-    setState(() {
-      _battery = battery;
-      _busy = false;
-    });
+    await _refresh();
+    if (mounted) setState(() => _busy = false);
   }
 
   @override
   Widget build(BuildContext context) {
     final p = Theme.of(context).extension<AppPalette>()!;
+    final s = _status;
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -126,14 +92,14 @@ class _FestivalModeCardState extends State<FestivalModeCard>
           Row(
             children: [
               Container(
-                width: 40,
-                height: 40,
+                width: 44,
+                height: 44,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                    color: _on ? p.accentSoft : p.raised,
-                    borderRadius: BorderRadius.circular(11)),
-                child: Icon(_on ? Icons.podcasts : Icons.podcasts_outlined,
-                    size: 20, color: _on ? p.screen : p.textMuted),
+                    color: s.on ? p.accentSoft : p.raised,
+                    borderRadius: BorderRadius.circular(12)),
+                child: Icon(s.on ? Icons.podcasts : Icons.podcasts_outlined,
+                    size: 22, color: s.on ? p.screen : p.textMuted),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -146,7 +112,7 @@ class _FestivalModeCardState extends State<FestivalModeCard>
                             fontSize: 17,
                             fontWeight: FontWeight.w600)),
                     Text(
-                      _on
+                      s.on
                           ? 'Tes amis te trouvent, écran éteint'
                           : 'Reste localisable écran éteint',
                       style: TextStyle(color: p.textMuted, fontSize: 13),
@@ -154,31 +120,70 @@ class _FestivalModeCardState extends State<FestivalModeCard>
                   ],
                 ),
               ),
-              Switch(value: _on, onChanged: _busy ? null : _toggle),
+              Switch(value: s.on, onChanged: _busy ? null : _toggle),
             ],
           ),
-          // Mode actif mais permission seulement « pendant l'utilisation » :
-          // proposer « tout le temps » pour la fiabilité en veille.
-          if (_on && !_always)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                onPressed: _busy ? null : _requestAlways,
-                icon: const Icon(Icons.shield_outlined, size: 18),
-                label: const Text('Autoriser tout le temps (veille)'),
-              ),
-            ),
-          // Mode actif mais optimisation batterie active : la lever améliore
-          // nettement la disponibilité en arrière-plan.
-          if (_on && !_battery)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                onPressed: _busy ? null : _requestBattery,
-                icon: const Icon(Icons.battery_saver_outlined, size: 18),
-                label: const Text('Désactiver l\'optimisation batterie'),
-              ),
-            ),
+          if (s.on) ...[
+            const SizedBox(height: 10),
+            if (s.ready)
+              _line(p, ok: true, text: 'Prêt pour le festival')
+            else ...[
+              if (!s.gpsOn)
+                _line(p,
+                    text: 'GPS éteint',
+                    action: 'Allumer',
+                    onFix: () => _fix(_controller.fixGps)),
+              if (!s.locationGranted)
+                _line(p,
+                    text: 'Localisation refusée',
+                    action: 'Autoriser',
+                    onFix: () => _fix(_controller.fixLocation))
+              else if (!s.locationAlways)
+                _line(p,
+                    text: 'Localisation : choisis « Toujours »',
+                    action: 'Régler',
+                    onFix: () => _fix(_controller.fixLocation)),
+              if (!s.notifications)
+                _line(p,
+                    text: 'Notifications bloquées',
+                    action: 'Autoriser',
+                    onFix: () => _fix(_controller.fixNotifications)),
+              if (!s.batteryUnrestricted)
+                _line(p,
+                    text: 'Batterie : Android peut couper l\'app',
+                    action: 'Corriger',
+                    onFix: () => _fix(_controller.fixBattery)),
+            ],
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _line(AppPalette p,
+      {required String text,
+      bool ok = false,
+      String? action,
+      VoidCallback? onFix}) {
+    final color = ok ? p.ok : p.warn;
+    return Padding(
+      padding: const EdgeInsets.only(top: 2),
+      child: Row(
+        children: [
+          Icon(ok ? Icons.check_circle : Icons.error_outline,
+              size: 20, color: color),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(text,
+                style: TextStyle(color: p.textPrimary, fontSize: 14)),
+          ),
+          if (action != null)
+            TextButton(
+              onPressed: _busy ? null : onFix,
+              child: Text(action),
+            )
+          else
+            const SizedBox(height: 40),
         ],
       ),
     );

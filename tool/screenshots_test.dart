@@ -19,6 +19,9 @@ import 'package:friends_localizer/ui/screens/join_group_screen.dart';
 import 'package:friends_localizer/ui/screens/onboarding_screen.dart';
 import 'package:friends_localizer/ui/screens/radar_screen.dart';
 import 'package:friends_localizer/ui/screens/settings_screen.dart';
+import 'package:friends_localizer/ui/screens/tutorial_screen.dart';
+import 'package:friends_localizer/ui/tutorial.dart';
+import '../test/ui/festival_mode_card_test.dart' show FakeFestival;
 
 class _Heading implements HeadingProvider {
   @override
@@ -160,5 +163,34 @@ void main() {
   testWidgets('reglages', (tester) async {
     await shot(tester, '9-reglages', await _repo(), const SettingsScreen(),
         dark: false);
+  });
+
+  for (var i = 0; i < tutorialPages.length; i++) {
+    testWidgets('tutoriel page ${i + 1}', (tester) async {
+      await shot(tester, 'tuto-${i + 1}', FakeRepository(),
+          TutorialScreen(onDone: () {}),
+          dark: i.isEven, after: () async {
+        for (var k = 0; k < i; k++) {
+          await tester.tap(find.text('Suivant'));
+          await tester.pumpAndSettle();
+        }
+      });
+    });
+  }
+
+  testWidgets('accueil : mode festival avec réglages à corriger',
+      (tester) async {
+    await shot(
+        tester,
+        '2-accueil-festival-a-corriger',
+        await _repo(),
+        GroupsScreen(
+            festivalController: FakeFestival(
+                on: true, gps: false, always: false, battery: false)));
+  });
+
+  testWidgets('accueil : prêt pour le festival', (tester) async {
+    await shot(tester, '2-accueil-festival-pret', await _repo(),
+        GroupsScreen(festivalController: FakeFestival(on: true)));
   });
 }

@@ -4,6 +4,8 @@ import 'deep_link.dart';
 import 'join_flow.dart';
 import 'models.dart';
 import 'theme.dart';
+import 'tutorial.dart';
+import 'screens/tutorial_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/groups_screen.dart';
 
@@ -104,6 +106,13 @@ class _GateState extends State<Gate> with WidgetsBindingObserver {
       listenable: repo,
       builder: (context, _) {
         if (repo.identity == null) return const OnboardingScreen();
+        // Première fois (ou tutoriel mis à jour) : on le montre avant l'accueil.
+        if (repo.settings.tutorialSeen < kTutorialVersion) {
+          return TutorialScreen(
+            onDone: () => repo.updateSettings(
+                repo.settings.copyWith(tutorialSeen: kTutorialVersion)),
+          );
+        }
         if (_pendingLink != null) {
           WidgetsBinding.instance
               .addPostFrameCallback((_) => _processLink());

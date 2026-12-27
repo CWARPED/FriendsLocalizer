@@ -6,6 +6,7 @@ import '../models.dart';
 import '../widgets/app_card.dart';
 import '../widgets/gps_status_card.dart';
 import '../widgets/relay_status.dart';
+import 'tutorial_screen.dart';
 
 /// Réglages. Pas de bouton « Enregistrer » global : chaque champ s'enregistre
 /// quand on le valide (touche Entrée / coche) ou qu'on le quitte.
@@ -190,6 +191,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ],
                       ),
                     ),
+              const SectionLabel('Aide'),
+              AppCard(
+                onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (routeContext) => TutorialScreen(
+                            onDone: () => Navigator.pop(routeContext)))),
+                child: const Row(
+                  children: [
+                    Icon(Icons.school_outlined, size: 22),
+                    SizedBox(width: 12),
+                    Expanded(child: Text('Revoir le tutoriel')),
+                    Icon(Icons.chevron_right),
+                  ],
+                ),
+              ),
               const SectionLabel('Thème'),
               AppCard(
                 child: SizedBox(

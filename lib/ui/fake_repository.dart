@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 import 'app_repository.dart';
+import 'tutorial.dart' show kTutorialVersion;
 import '../app/member.dart';
 import '../app/onboarding.dart';
 
@@ -10,7 +11,9 @@ class FakeRepository extends AppRepository {
   final List<GroupSummary> _groups = [];
   final Map<String, List<GroupMember>> _members = {};
   final Map<String, Uint8List> _groupSecret = {};
-  AppSettings _settings = const AppSettings(serverUrl: 'ws://127.0.0.1:8080');
+  // Tutoriel considéré comme vu : les tests arrivent directement sur l'accueil.
+  AppSettings _settings = const AppSettings(
+      serverUrl: 'ws://127.0.0.1:8080', tutorialSeen: kTutorialVersion);
   final Map<String, LocatedPosition> _located = {};
   int _seq = 0;
 

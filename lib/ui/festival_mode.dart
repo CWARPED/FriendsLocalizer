@@ -171,4 +171,46 @@ class FestivalMode {
       } catch (_) {}
     }
   }
+
+  /// Les notifications sont-elles autorisées ? (Sans elles, Android refuse le
+  /// service d'arrière-plan.)
+  static Future<bool> notificationsGranted() async {
+    if (!Platform.isAndroid && !Platform.isIOS) return true;
+    try {
+      return await FlutterForegroundTask.checkNotificationPermission() ==
+          NotificationPermission.granted;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  static Future<void> requestNotifications() async {
+    if (!Platform.isAndroid && !Platform.isIOS) return;
+    final r = await FlutterForegroundTask.requestNotificationPermission();
+    if (r != NotificationPermission.granted) {
+      await Geolocator.openAppSettings(); // refus définitif : réglages de l'app
+    }
+  }
+
+  /// La localisation du téléphone (GPS) est-elle allumée ?
+  static Future<bool> gpsOn() async {
+    if (!Platform.isAndroid && !Platform.isIOS) return true;
+    try {
+      return await Geolocator.isLocationServiceEnabled();
+    } catch (_) {
+      return true;
+    }
+  }
+
+  static Future<void> openGpsSettings() async {
+    if (!Platform.isAndroid && !Platform.isIOS) return;
+    await Geolocator.openLocationSettings();
+  }
+
+  /// La localisation est-elle au moins accordée « pendant l'utilisation » ?
+  static Future<bool> locationGranted() async {
+    if (!Platform.isAndroid && !Platform.isIOS) return true;
+    final p = await Geolocator.checkPermission();
+    return p == LocationPermission.whileInUse || p == LocationPermission.always;
+  }
 }

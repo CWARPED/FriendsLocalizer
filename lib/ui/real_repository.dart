@@ -137,6 +137,7 @@ class RealRepository extends AppRepository {
           myLon: (m['lon'] as num?)?.toDouble() ?? 0,
           themeMode: _parseThemeChoice(m['theme']),
           compassView: m['compass'] as bool? ?? true,
+          tutorialSeen: (m['tuto'] as num?)?.toInt() ?? 0,
         );
       }
     } catch (e) {
@@ -384,6 +385,7 @@ class RealRepository extends AppRepository {
             'lon': settings.myLon,
             'theme': settings.themeMode.name,
             'compass': settings.compassView,
+            'tuto': settings.tutorialSeen,
           }));
     }
     _fixed?.point = myPosition;

@@ -44,6 +44,9 @@ class AppSettings {
   /// Vue de localisation : boussole (défaut) ou radar.
   final bool compassView;
 
+  /// Version du tutoriel déjà vue (0 = jamais). Voir `kTutorialVersion`.
+  final int tutorialSeen;
+
   const AppSettings({
     this.serverUrl = '',
     this.bluetoothEnabled = false,
@@ -51,6 +54,7 @@ class AppSettings {
     this.myLon = 0,
     this.themeMode = AppThemeChoice.auto,
     this.compassView = true,
+    this.tutorialSeen = 0,
   });
 
   AppSettings copyWith({
@@ -60,6 +64,7 @@ class AppSettings {
     double? myLon,
     AppThemeChoice? themeMode,
     bool? compassView,
+    int? tutorialSeen,
   }) =>
       AppSettings(
         serverUrl: serverUrl ?? this.serverUrl,
@@ -68,5 +73,6 @@ class AppSettings {
         myLon: myLon ?? this.myLon,
         themeMode: themeMode ?? this.themeMode,
         compassView: compassView ?? this.compassView,
+        tutorialSeen: tutorialSeen ?? this.tutorialSeen,
       );
 }

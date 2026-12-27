@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../app_scope.dart';
+import '../festival_controller.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../widgets/app_card.dart';
@@ -12,7 +13,9 @@ import 'settings_screen.dart';
 
 /// Accueil : mes groupes. Toucher un groupe ouvre directement son radar.
 class GroupsScreen extends StatefulWidget {
-  const GroupsScreen({super.key});
+  /// Injectable pour les tests / captures (sinon le vrai téléphone).
+  final FestivalController? festivalController;
+  const GroupsScreen({super.key, this.festivalController});
 
   @override
   State<GroupsScreen> createState() => _GroupsScreenState();
@@ -68,7 +71,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
                   padding: const EdgeInsets.only(bottom: 12),
                   child: RelayAlert(status: status, onFix: _openSettings),
                 ),
-              const FestivalModeCard(),
+              FestivalModeCard(controller: widget.festivalController),
               const SizedBox(height: 18),
               if (groups.isEmpty)
                 Padding(
