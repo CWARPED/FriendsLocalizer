@@ -13,7 +13,7 @@ void main() {
       repository: repo,
       child: MaterialApp(theme: buildDarkTheme(), home: const OnboardingScreen()),
     ));
-    expect(find.byIcon(Icons.radar), findsOneWidget);
+    expect(find.byType(Image), findsOneWidget); // logo
     expect(find.textContaining('Retrouvez-vous'), findsOneWidget);
     expect(find.text('Commencer'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'Marie');

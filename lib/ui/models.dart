@@ -41,12 +41,16 @@ class AppSettings {
   final double myLon;
   final AppThemeChoice themeMode;
 
+  /// Vue de localisation : boussole (défaut) ou radar.
+  final bool compassView;
+
   const AppSettings({
     this.serverUrl = '',
     this.bluetoothEnabled = false,
     this.myLat = 0,
     this.myLon = 0,
     this.themeMode = AppThemeChoice.auto,
+    this.compassView = true,
   });
 
   AppSettings copyWith({
@@ -55,6 +59,7 @@ class AppSettings {
     double? myLat,
     double? myLon,
     AppThemeChoice? themeMode,
+    bool? compassView,
   }) =>
       AppSettings(
         serverUrl: serverUrl ?? this.serverUrl,
@@ -62,5 +67,6 @@ class AppSettings {
         myLat: myLat ?? this.myLat,
         myLon: myLon ?? this.myLon,
         themeMode: themeMode ?? this.themeMode,
+        compassView: compassView ?? this.compassView,
       );
 }

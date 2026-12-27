@@ -33,14 +33,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           child: Column(
             children: [
               const Spacer(),
-              Container(
-                width: 72,
-                height: 72,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                    color: p.raised, borderRadius: BorderRadius.circular(20)),
-                child: Icon(Icons.radar, size: 36, color: p.accentSoft),
-              ),
+              Image.asset('assets/logo.png',
+                  width: 112, height: 112, semanticLabel: 'FriendsLocalizer'),
               const SizedBox(height: 16),
               Text('FriendsLocalizer',
                   style: Theme.of(context).textTheme.headlineSmall),

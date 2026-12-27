@@ -104,7 +104,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
                               color: p.raised,
                               borderRadius: BorderRadius.circular(12)),
                           child:
-                              Icon(Icons.radar, size: 22, color: p.accentSoft),
+                              Icon(Icons.explore, size: 22, color: p.accentSoft),
                         ),
                         const SizedBox(width: 12),
                         Expanded(

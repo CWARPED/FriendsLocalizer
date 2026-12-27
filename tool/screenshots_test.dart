@@ -43,11 +43,14 @@ Future<void> _loadFonts() async {
   await load('MaterialIcons', ['MaterialIcons-Regular.otf']);
 }
 
-Future<FakeRepository> _repo() async {
+Future<FakeRepository> _repo({bool radar = false}) async {
   final repo = FakeRepository();
   await repo.createIdentity('Marie');
-  repo.updateSettings(const AppSettings(
-      serverUrl: 'wss://relais.example/fl', myLat: 48.0, myLon: 2.0));
+  repo.updateSettings(AppSettings(
+      serverUrl: 'wss://relais.example/fl',
+      myLat: 48.0,
+      myLon: 2.0,
+      compassView: !radar));
   await repo.createGroup('Festival');
   await repo.createGroup('Coloc');
   return repo;
@@ -95,11 +98,23 @@ void main() {
           dark: dark);
     });
 
+    testWidgets('boussole $suffix', (tester) async {
+      await shot(
+          tester,
+          '3-boussole-$suffix',
+          await _repo(),
+          RadarScreen(
+              groupId: 'g0',
+              groupName: 'Festival',
+              headingProvider: _Heading()),
+          dark: dark);
+    });
+
     testWidgets('radar $suffix', (tester) async {
       await shot(
           tester,
           '3-radar-$suffix',
-          await _repo(),
+          await _repo(radar: true),
           RadarScreen(
               groupId: 'g0',
               groupName: 'Festival',
@@ -111,7 +126,7 @@ void main() {
       await shot(
           tester,
           '4-radar-guidage-$suffix',
-          await _repo(),
+          await _repo(radar: true),
           RadarScreen(
               groupId: 'g0',
               groupName: 'Festival',

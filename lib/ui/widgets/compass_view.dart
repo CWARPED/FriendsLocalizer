@@ -1,0 +1,313 @@
+import 'dart:math' as math;
+import 'package:flutter/material.dart';
+import '../../app/radar.dart';
+import '../friend_colors.dart';
+import '../theme.dart';
+import 'radar_view.dart' show RadarView, kStaleAfterSeconds;
+
+/// Boussole vers un ami : une grosse flèche indique où marcher, la distance
+/// est écrite au centre. Les autres amis sont des pastilles sur le pourtour
+/// (toucher une pastille change d'ami). Le cadran (N/E/S/O) tourne avec le
+/// téléphone.
+class CompassView extends StatefulWidget {
+  /// Tous les amis localisés (angle déjà relatif au cap de l'appareil).
+  final List<RadarTarget> targets;
+
+  /// Cap de l'appareil (0 si boussole indisponible : nord en haut).
+  final double headingDegrees;
+
+  /// Ami visé par la flèche (`null` = personne de localisé).
+  final String? guidedId;
+  final void Function(String memberId)? onSelect;
+
+  /// Incrémenté à chaque demande envoyée (onde depuis le centre).
+  final int pingTick;
+
+  /// Texte du centre quand personne n'est visé.
+  final String emptyLabel;
+
+  const CompassView({
+    super.key,
+    required this.targets,
+    this.headingDegrees = 0,
+    this.guidedId,
+    this.onSelect,
+    this.pingTick = 0,
+    this.emptyLabel = 'Recherche…',
+  });
+
+  @override
+  State<CompassView> createState() => _CompassViewState();
+}
+
+class _CompassViewState extends State<CompassView>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ping = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 1400), value: 1);
+
+  @override
+  void didUpdateWidget(CompassView old) {
+    super.didUpdateWidget(old);
+    if (old.pingTick != widget.pingTick) _ping.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _ping.dispose();
+    super.dispose();
+  }
+
+  static String _age(int seconds) {
+    if (seconds < 10) return 'à l\'instant';
+    if (seconds < 60) return 'il y a $seconds s';
+    if (seconds < 3600) return 'il y a ${seconds ~/ 60} min';
+    return 'il y a ${seconds ~/ 3600} h';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Theme.of(context).extension<AppPalette>()!;
+    final brightness = Theme.of(context).brightness;
+    final font = DefaultTextStyle.of(context).style.fontFamily;
+    RadarTarget? guided;
+    for (final t in widget.targets) {
+      if (t.memberId == widget.guidedId) guided = t;
+    }
+    final guidedColor = guided == null
+        ? p.textMuted
+        : colorForMember(guided.memberId, brightness: brightness);
+    final dial = AspectRatio(
+      aspectRatio: 1,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final size = math.min(constraints.maxWidth, constraints.maxHeight);
+          final rim = size / 2 - 16; // rayon des pastilles d'amis
+          return SizedBox(
+            width: size,
+            height: size,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned.fill(
+                  child: AnimatedBuilder(
+                    animation: _ping,
+                    builder: (context, _) => CustomPaint(
+                      painter: _CompassPainter(
+                        p: p,
+                        fontFamily: font,
+                        headingDegrees: widget.headingDegrees,
+                        arrowDegrees: guided?.angleDegrees,
+                        arrowColor: guidedColor,
+                        arrowHollow: guided != null &&
+                            guided.freshnessSeconds > kStaleAfterSeconds,
+                        ping: _ping.value,
+                      ),
+                    ),
+                  ),
+                ),
+                // Pastilles des amis sur le pourtour.
+                for (final t in widget.targets)
+                  _marker(t, size, rim, brightness, p),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+    // Sous le cadran : distance (très lisible) + prénom + fraîcheur.
+    final caption = guided == null
+        ? Padding(
+            padding: const EdgeInsets.symmetric(vertical: 18),
+            child: Text(widget.emptyLabel,
+                style: TextStyle(color: p.textMuted, fontSize: 18)),
+          )
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                RadarView.formatDistance(guided.distanceMeters),
+                maxLines: 1,
+                style: TextStyle(
+                    color: p.textPrimary,
+                    fontSize: 48,
+                    height: 1.05,
+                    fontWeight: FontWeight.w800),
+              ),
+              Text(
+                '${guided.name} · ${_age(guided.freshnessSeconds)}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                    color: guidedColor,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700),
+              ),
+            ],
+          );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(child: dial),
+        const SizedBox(height: 10),
+        caption,
+      ],
+    );
+  }
+
+  Widget _marker(RadarTarget t, double size, double rim, Brightness brightness,
+      AppPalette p) {
+    final a = t.angleDegrees * math.pi / 180;
+    final cx = size / 2 + rim * math.sin(a);
+    final cy = size / 2 - rim * math.cos(a);
+    final color = colorForMember(t.memberId, brightness: brightness);
+    final guided = t.memberId == widget.guidedId;
+    final stale = t.freshnessSeconds > kStaleAfterSeconds;
+    final d = guided ? 26.0 : 20.0;
+    const hit = 44.0; // zone tactile confortable
+    return Positioned(
+      left: cx - hit / 2,
+      top: cy - hit / 2,
+      width: hit,
+      height: hit,
+      child: Semantics(
+        label: t.name,
+        button: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onSelect == null
+              ? null
+              : () => widget.onSelect!(t.memberId),
+          child: Center(
+            child: Container(
+              width: d,
+              height: d,
+              decoration: BoxDecoration(
+                color: stale ? p.radarFace : color,
+                shape: BoxShape.circle,
+                border: Border.all(
+                    color: guided ? p.textPrimary : color,
+                    width: guided ? 3 : (stale ? 3 : 0)),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CompassPainter extends CustomPainter {
+  final AppPalette p;
+  final String? fontFamily;
+  final double headingDegrees;
+  final double? arrowDegrees;
+  final Color arrowColor;
+  final bool arrowHollow;
+  final double ping;
+
+  _CompassPainter({
+    required this.p,
+    required this.fontFamily,
+    required this.headingDegrees,
+    required this.arrowDegrees,
+    required this.arrowColor,
+    required this.arrowHollow,
+    required this.ping,
+  });
+
+  Offset _at(Offset c, double degrees, double r) {
+    final a = degrees * math.pi / 180;
+    return Offset(c.dx + r * math.sin(a), c.dy - r * math.cos(a));
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = Offset(size.width / 2, size.height / 2);
+    final rOuter = size.width / 2 - 2;
+    final rim = size.width / 2 - 16;
+    final rTicks = rim - 22;
+
+    canvas.drawCircle(c, rOuter, Paint()..color = p.radarFace);
+    canvas.drawCircle(
+        c,
+        rim,
+        Paint()
+          ..color = p.radarRing
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3);
+
+    // Onde de demande.
+    if (ping < 1) {
+      canvas.drawCircle(
+          c,
+          rTicks * Curves.easeOut.transform(ping),
+          Paint()
+            ..color = p.accentSoft.withValues(alpha: 0.5 * (1 - ping))
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 3);
+    }
+
+    // Graduations + points cardinaux : tournent avec le téléphone.
+    final tick = Paint()
+      ..color = p.radarRing
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    for (var deg = 0; deg < 360; deg += 30) {
+      if (deg % 90 == 0) continue; // place des lettres
+      final a = deg - headingDegrees;
+      canvas.drawLine(_at(c, a, rTicks - 6), _at(c, a, rTicks + 6), tick);
+    }
+    const letters = {0: 'N', 90: 'E', 180: 'S', 270: 'O'};
+    letters.forEach((deg, letter) {
+      final north = deg == 0;
+      final tp = TextPainter(
+        text: TextSpan(
+            text: letter,
+            style: TextStyle(
+                fontFamily: fontFamily,
+                color: north ? p.textPrimary : p.textMuted,
+                fontSize: north ? 18 : 14,
+                fontWeight: north ? FontWeight.w800 : FontWeight.w600)),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      final pos = _at(c, deg - headingDegrees, rTicks);
+      tp.paint(canvas, pos - Offset(tp.width / 2, tp.height / 2));
+    });
+
+    // Flèche vers l'ami visé : grande, au centre, on marche dans son sens.
+    final deg = arrowDegrees;
+    if (deg != null) {
+      final u = size.width;
+      canvas.save();
+      canvas.translate(c.dx, c.dy);
+      canvas.rotate(deg * math.pi / 180);
+      final path = Path()
+        ..moveTo(0, -0.27 * u)
+        ..lineTo(0.15 * u, 0.19 * u)
+        ..lineTo(0, 0.10 * u)
+        ..lineTo(-0.15 * u, 0.19 * u)
+        ..close();
+      final paint = Paint()
+        ..color = arrowColor
+        ..strokeJoin = StrokeJoin.round
+        ..strokeWidth = 12;
+      // Position ancienne : flèche en contour seulement.
+      canvas.drawPath(path, paint..style = PaintingStyle.stroke);
+      if (!arrowHollow) {
+        canvas.drawPath(path, paint..style = PaintingStyle.fill);
+      }
+      canvas.restore();
+    } else {
+      canvas.drawCircle(c, 6, Paint()..color = p.radarMark);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _CompassPainter old) =>
+      !identical(old.p, p) ||
+      old.headingDegrees != headingDegrees ||
+      old.arrowDegrees != arrowDegrees ||
+      old.arrowColor != arrowColor ||
+      old.arrowHollow != arrowHollow ||
+      old.ping != ping;
+}

@@ -11,15 +11,21 @@ import '../app_repository.dart';
 import '../app_scope.dart';
 import '../friend_colors.dart';
 import '../theme.dart';
+import '../widgets/compass_view.dart';
 import '../widgets/friend_dot.dart';
 import '../widgets/radar_view.dart';
 import '../widgets/relay_status.dart';
 import 'group_detail_screen.dart';
 import 'invite_screen.dart';
 
-/// Écran radar d'un groupe. Dès l'ouverture il demande la position des amis ;
-/// « Suivre 5 min » la redemande toutes les 10 s. Toucher un ami affiche une
-/// flèche de guidage vers lui. [headingProvider] est injectable pour les tests.
+/// Écran de localisation d'un groupe. Dès l'ouverture il demande la position
+/// des amis ; « Suivre 5 min » la redemande toutes les 10 s.
+///
+/// Deux vues, au choix (mémorisé) :
+///  - boussole (défaut) : une flèche vers UN ami (le plus proche, ou celui
+///    qu'on touche), distance au centre ;
+///  - radar : tous les amis placés autour de soi.
+/// [headingProvider] est injectable pour les tests.
 class RadarScreen extends StatefulWidget {
   final String groupId;
   final String groupName;
@@ -173,14 +179,23 @@ class _RadarScreenState extends State<RadarScreen> {
                     headingDegrees: headingDeg,
                     inputs: inputs,
                     nowMs: now);
+                final compass = repo.settings.compassView;
                 RadarTarget? guided;
                 for (final t in targets) {
                   if (t.memberId == _selected) guided = t;
                 }
+                // Boussole : sans choix explicite, on vise l'ami le plus proche.
+                RadarTarget? nearest;
+                for (final t in targets) {
+                  if (nearest == null ||
+                      t.distanceMeters < nearest.distanceMeters) {
+                    nearest = t;
+                  }
+                }
                 final status = repo.relayStatus;
                 return Column(
                   children: [
-                    _topBar(context, p, status),
+                    _topBar(context, p, status, repo),
                     if (status == RelayStatus.notConfigured ||
                         status == RelayStatus.offline)
                       Padding(
@@ -192,23 +207,38 @@ class _RadarScreenState extends State<RadarScreen> {
                     if (reading != null &&
                         reading.reliability != HeadingReliability.good)
                       _note(p, 'Boussole peu fiable — calibre-la (geste en 8)'),
-                    if (guided != null) _guidance(context, p, guided),
+                    if (!compass && guided != null)
+                      _guidance(context, p, guided),
                     Expanded(
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                         child: Center(
-                            child: RadarView(
-                                targets: targets,
-                                headingDegrees: headingDeg,
-                                selectedId: _selected,
-                                onSelect: _toggleSelect,
-                                pingTick: _pingTick)),
+                          child: compass
+                              ? CompassView(
+                                  targets: targets,
+                                  headingDegrees: headingDeg,
+                                  guidedId: (guided ?? nearest)?.memberId,
+                                  onSelect: (id) =>
+                                      setState(() => _selected = id),
+                                  pingTick: _pingTick,
+                                  emptyLabel: members.isEmpty
+                                      ? 'Personne à trouver'
+                                      : 'Recherche…',
+                                )
+                              : RadarView(
+                                  targets: targets,
+                                  headingDegrees: headingDeg,
+                                  selectedId: _selected,
+                                  onSelect: _toggleSelect,
+                                  pingTick: _pingTick),
+                        ),
                       ),
                     ),
                     _actions(p),
                     members.isEmpty
                         ? _alone(context, p)
-                        : _list(context, repo, members, me, now, p),
+                        : _list(context, repo, members, me, now, p,
+                            compass ? (guided ?? nearest)?.memberId : _selected),
                   ],
                 );
               },
@@ -219,7 +249,9 @@ class _RadarScreenState extends State<RadarScreen> {
     );
   }
 
-  Widget _topBar(BuildContext context, AppPalette p, RelayStatus status) {
+  Widget _topBar(BuildContext context, AppPalette p, RelayStatus status,
+      AppRepository repo) {
+    final compass = repo.settings.compassView;
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
       child: Row(
@@ -243,6 +275,12 @@ class _RadarScreenState extends State<RadarScreen> {
                 RelayStatusLabel(status),
               ],
             ),
+          ),
+          IconButton(
+            tooltip: compass ? 'Vue radar' : 'Vue boussole',
+            icon: Icon(compass ? Icons.radar : Icons.explore_outlined),
+            onPressed: () => repo.updateSettings(
+                repo.settings.copyWith(compassView: !compass)),
           ),
           IconButton(
             tooltip: 'Membres',
@@ -374,7 +412,8 @@ class _RadarScreenState extends State<RadarScreen> {
       );
 
   Widget _list(BuildContext context, AppRepository repo,
-      List<GroupMember> members, GeoPoint me, int now, AppPalette p) {
+      List<GroupMember> members, GeoPoint me, int now, AppPalette p,
+      String? highlighted) {
     final shownCount =
         members.where((m) => !_hidden.contains(m.memberId)).length;
     return Material(
@@ -408,7 +447,8 @@ class _RadarScreenState extends State<RadarScreen> {
                 padding: EdgeInsets.zero,
                 children: [
                   for (final m in members)
-                    _row(m, repo.located(m.memberId), me, now, p),
+                    _row(repo, m, repo.located(m.memberId), me, now, p,
+                        m.memberId == highlighted),
                 ],
               ),
             ),
@@ -417,10 +457,9 @@ class _RadarScreenState extends State<RadarScreen> {
     );
   }
 
-  Widget _row(GroupMember m, LocatedPosition? fix, GeoPoint me, int now,
-      AppPalette p) {
+  Widget _row(AppRepository repo, GroupMember m, LocatedPosition? fix,
+      GeoPoint me, int now, AppPalette p, bool selected) {
     final shown = !_hidden.contains(m.memberId);
-    final selected = _selected == m.memberId;
     final String subtitle;
     if (fix == null) {
       subtitle = 'en attente…';
@@ -437,7 +476,14 @@ class _RadarScreenState extends State<RadarScreen> {
         selectedTileColor: p.raised,
         leading: FriendDot(m.memberId, size: 20),
         // Toucher la ligne : guidage (flèche) vers cet ami.
-        onTap: fix == null ? null : () => _toggleSelect(m.memberId),
+        onTap: fix == null
+            ? null
+            : () => repo.settings.compassView
+                ? setState(() {
+                    _selected = m.memberId;
+                    _hidden.remove(m.memberId);
+                  })
+                : _toggleSelect(m.memberId),
         title:
             Text(m.name, style: TextStyle(color: p.textPrimary, fontSize: 15)),
         subtitle:

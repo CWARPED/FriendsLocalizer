@@ -9,6 +9,8 @@ import 'package:friends_localizer/ui/models.dart';
 import 'package:friends_localizer/ui/theme.dart';
 import 'package:friends_localizer/ui/screens/group_detail_screen.dart';
 import 'package:friends_localizer/ui/screens/radar_screen.dart';
+import 'package:friends_localizer/ui/widgets/compass_view.dart';
+import 'package:friends_localizer/ui/widgets/radar_view.dart';
 
 class _LowHeading implements HeadingProvider {
   @override
@@ -29,7 +31,11 @@ Future<FakeRepository> _repoWithGroup() async {
 }
 
 Future<void> _open(WidgetTester tester, FakeRepository repo,
-    {HeadingProvider heading = const NullHeadingProvider()}) async {
+    {HeadingProvider heading = const NullHeadingProvider(),
+    bool radar = false}) async {
+  if (radar) {
+    repo.updateSettings(repo.settings.copyWith(compassView: false));
+  }
   await tester.pumpWidget(AppScope(
     repository: repo,
     child: MaterialApp(
@@ -62,8 +68,44 @@ void main() {
     final repo = await _repoWithGroup();
     await _open(tester, repo);
     expect(repo.requestCount, 1);
-    // Tom : libellé du radar + ligne de la liste.
-    expect(find.textContaining('Tom'), findsNWidgets(2));
+    // Boussole par défaut : Tom (le plus proche) au centre + ligne de la liste.
+    expect(find.byType(CompassView), findsOneWidget);
+    expect(find.byType(RadarView), findsNothing);
+    expect(find.textContaining('Tom · '), findsOneWidget);
+  });
+
+  testWidgets('boussole : toucher un autre ami dans la liste le vise',
+      (tester) async {
+    await _open(tester, await _repoWithGroup());
+    expect(find.textContaining('Anaïs · '), findsNothing);
+    await tester.tap(find.widgetWithText(ListTile, 'Anaïs'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Anaïs · '), findsOneWidget);
+    expect(find.textContaining('Tom · '), findsNothing);
+  });
+
+  testWidgets('boussole : décocher l\'ami visé passe au suivant',
+      (tester) async {
+    await _open(tester, await _repoWithGroup());
+    await tester.tap(find.descendant(
+        of: find.widgetWithText(ListTile, 'Tom'),
+        matching: find.byType(Checkbox)));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Tom · '), findsNothing);
+    expect(find.textContaining('Anaïs · '), findsOneWidget);
+  });
+
+  testWidgets('bascule boussole <-> radar, choix mémorisé', (tester) async {
+    final repo = await _repoWithGroup();
+    await _open(tester, repo);
+    await tester.tap(find.byTooltip('Vue radar'));
+    await tester.pumpAndSettle();
+    expect(find.byType(RadarView), findsOneWidget);
+    expect(repo.settings.compassView, isFalse);
+    await tester.tap(find.byTooltip('Vue boussole'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CompassView), findsOneWidget);
+    expect(repo.settings.compassView, isTrue);
   });
 
   testWidgets('Actualiser renvoie une demande', (tester) async {
@@ -75,7 +117,7 @@ void main() {
   });
 
   testWidgets('décocher un ami retire son point du radar', (tester) async {
-    await _open(tester, await _repoWithGroup());
+    await _open(tester, await _repoWithGroup(), radar: true);
     expect(find.textContaining('Tom'), findsNWidgets(2));
     await tester.tap(find.descendant(
         of: find.widgetWithText(ListTile, 'Tom'),
@@ -85,9 +127,9 @@ void main() {
     expect(find.textContaining('Tom'), findsOneWidget);
   });
 
-  testWidgets('toucher un ami affiche le guidage (flèche + distance)',
+  testWidgets('radar : toucher un ami affiche le guidage (flèche + distance)',
       (tester) async {
-    await _open(tester, await _repoWithGroup());
+    await _open(tester, await _repoWithGroup(), radar: true);
     expect(find.byIcon(Icons.navigation), findsNothing);
     await tester.tap(find.widgetWithText(ListTile, 'Tom'));
     await tester.pumpAndSettle();
