@@ -471,6 +471,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String get rallyNo => 'Gelmiyorum';
 
   @override
+  String rallyComing(String name) {
+    return '$name geliyor';
+  }
+
+  @override
+  String rallyNotComing(String name) {
+    return '$name gelmiyor';
+  }
+
+  @override
+  String get veryClose => 'çok yakın';
+
+  @override
   String get skip => 'Geç';
 
   @override

@@ -477,6 +477,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get rallyNo => 'Ich komme nicht';
 
   @override
+  String rallyComing(String name) {
+    return '$name kommt';
+  }
+
+  @override
+  String rallyNotComing(String name) {
+    return '$name kommt nicht';
+  }
+
+  @override
+  String get veryClose => 'ganz nah';
+
+  @override
   String get skip => 'Überspringen';
 
   @override

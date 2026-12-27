@@ -474,6 +474,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get rallyNo => 'Je ne viens pas';
 
   @override
+  String rallyComing(String name) {
+    return '$name arrive';
+  }
+
+  @override
+  String rallyNotComing(String name) {
+    return '$name ne vient pas';
+  }
+
+  @override
+  String get veryClose => 'tout près';
+
+  @override
   String get skip => 'Passer';
 
   @override

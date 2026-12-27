@@ -474,4 +474,62 @@ void main() {
       expect(find.text('J\'arrive'), findsNothing);
     });
   });
+
+  group('alerte de proximité', () {
+    /// Rendez-vous « Tente » visé, à ~56 m au nord ; [nears] compte les alertes.
+    Future<FakeRepository> open(WidgetTester tester, List<int> nears,
+        {bool radar = false}) async {
+      final repo = await _repoWithGroup();
+      repo.updateSettings(repo.settings.copyWith(compassView: !radar));
+      repo.fakeMeetingPoint(
+          'g0', const MeetingSpot(GeoPoint(0.0005, 0), 'Tente', 'Tom', 0));
+      await tester.pumpWidget(AppScope(
+        repository: repo,
+        child: MaterialApp(
+            theme: buildDarkTheme(),
+            home: RadarScreen(
+                groupId: 'g0',
+                groupName: 'Festival',
+                headingProvider: const NullHeadingProvider(),
+                initialTargetId: kPlaceTargetId,
+                onNear: () => nears.add(1))),
+      ));
+      await tester.pumpAndSettle();
+      return repo;
+    }
+
+    /// Je marche jusqu'à [lat] (le faux dépôt n'a pas de GPS : on actualise).
+    Future<void> walkTo(
+        WidgetTester tester, FakeRepository repo, double lat) async {
+      repo.updateSettings(repo.settings.copyWith(myLat: lat));
+      await tester.tap(find.text('Actualiser'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('loin : ni vibration ni « tout près »', (tester) async {
+      final nears = <int>[];
+      await open(tester, nears);
+      expect(nears, isEmpty);
+      expect(find.textContaining('tout près'), findsNothing);
+    });
+
+    testWidgets('on arrive à moins de 20 m : une vibration, « tout près »',
+        (tester) async {
+      final nears = <int>[];
+      final repo = await open(tester, nears);
+      await walkTo(tester, repo, 0.0004); // ~11 m
+      expect(nears.length, 1);
+      expect(find.text('Tente · tout près'), findsOneWidget);
+      await walkTo(tester, repo, 0.00045); // encore plus près : pas de rappel
+      expect(nears.length, 1);
+    });
+
+    testWidgets('vue radar : même alerte sur la cible choisie', (tester) async {
+      final nears = <int>[];
+      final repo = await open(tester, nears, radar: true);
+      await walkTo(tester, repo, 0.0004);
+      expect(nears.length, 1);
+      expect(find.text('Tente · tout près'), findsOneWidget);
+    });
+  });
 }

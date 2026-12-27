@@ -477,6 +477,19 @@ class AppLocalizationsNl extends AppLocalizations {
   String get rallyNo => 'Ik kom niet';
 
   @override
+  String rallyComing(String name) {
+    return '$name komt eraan';
+  }
+
+  @override
+  String rallyNotComing(String name) {
+    return '$name komt niet';
+  }
+
+  @override
+  String get veryClose => 'vlakbij';
+
+  @override
   String get skip => 'Overslaan';
 
   @override

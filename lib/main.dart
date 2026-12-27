@@ -30,6 +30,7 @@ Future<void> main() async {
   // Un ami sonne le ralliement : notification ; la toucher ouvre le groupe.
   repo.onRally = RallyNotifier.show;
   repo.onRallyCancelled = RallyNotifier.cancel;
+  repo.onRallyAnswer = RallyNotifier.showAnswer;
   unawaited(RallyNotifier.init(handleTaps: true));
   unawaited(repo.ensureConnected());
   runApp(AppScope(repository: repo, child: const FriendsApp()));

@@ -37,4 +37,29 @@ void main() {
     // le même numéro, y compris après un redémarrage de l'app.
     expect(rallyNotificationId('g1', 1000), 224377450);
   });
+
+  group('réponse à mon ralliement', () {
+    RallyAnswerEvent a({bool coming = true, String from = 'Bob'}) =>
+        RallyAnswerEvent(
+            groupId: 'g1',
+            groupName: 'Festival',
+            fromName: from,
+            coming: coming,
+            label: 'Tente',
+            rallyTimestampMs: 1000,
+            fromKey: 'cleBob');
+
+    test('texte : qui vient ou non, et où', () {
+      expect(rallyAnswerText(fr, a()).title, 'Bob arrive');
+      expect(rallyAnswerText(fr, a(coming: false)).title, 'Bob ne vient pas');
+      expect(rallyAnswerText(fr, a()).body, 'Tente · Festival');
+    });
+
+    test('un changement d\'avis remplace la notification (même numéro)', () {
+      expect(rallyAnswerNotificationId(a()),
+          rallyAnswerNotificationId(a(coming: false)));
+      expect(rallyAnswerNotificationId(a()),
+          isNot(rallyNotificationId('g1', 1000)));
+    });
+  });
 }

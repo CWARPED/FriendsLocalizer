@@ -1,10 +1,10 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../../app/proximity.dart';
 import '../../app/radar.dart';
 import '../friend_colors.dart';
 import '../l10n.dart';
 import '../theme.dart';
-import 'radar_view.dart' show kStaleAfterSeconds;
 
 /// Boussole vers un ami : une grosse flèche indique où marcher, la distance
 /// est écrite au centre. Les autres amis sont des pastilles sur le pourtour
@@ -167,7 +167,7 @@ class _CompassViewState extends State<CompassView>
           Icon(Icons.flag, size: 20, color: color),
           const SizedBox(width: 6),
           Flexible(
-            child: Text(t.name,
+            child: Text(targetCaption(l, t),
                 maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
           ),
         ],
@@ -185,7 +185,10 @@ class _CompassViewState extends State<CompassView>
             TextSpan(children: [
               TextSpan(text: '${t.name} · '),
               TextSpan(
-                  text: ageLabel(l, t.freshnessSeconds),
+                  // Arrivé : « tout près » dit plus que l'âge de la position.
+                  text: !stale && isVeryClose(t.distanceMeters)
+                      ? l.veryClose
+                      : ageLabel(l, t.freshnessSeconds),
                   style: stale ? TextStyle(color: p.warn) : null),
             ]),
             maxLines: 1,

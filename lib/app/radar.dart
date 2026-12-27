@@ -3,6 +3,10 @@ import 'geo.dart';
 import 'heading.dart';
 import 'location_service.dart' show LocatedPosition;
 
+/// Au-delà de cet âge (secondes), une position est « ancienne » (dessinée en
+/// creux, signalée) : l'ami a pu bouger depuis.
+const int kStaleAfterSeconds = 120;
+
 /// Durée d'une session de suivi en direct (5 minutes).
 const int kSessionDurationMs = 5 * 60 * 1000;
 

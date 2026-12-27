@@ -7,6 +7,7 @@ import 'package:friends_localizer/server/relay_hub.dart';
 import 'package:friends_localizer/ui/store.dart';
 import 'package:friends_localizer/ui/real_repository.dart';
 import 'package:friends_localizer/ui/models.dart';
+import 'package:friends_localizer/ui/rally_actions.dart';
 
 Future<void> _wait([int ms = 400]) =>
     Future<void>.delayed(Duration(milliseconds: ms));
@@ -475,6 +476,121 @@ void main() {
       expect(bob.rally(g)?.label, 'Scène');
       await alice.dispose();
       await bob.dispose();
+    });
+  });
+
+  group('celui qui a sonné est prévenu des réponses', () {
+    Future<(RealRepository, RealRepository, String)> ringing() async {
+      final alice = await user('Alice', lat: 48.5, lon: 2.5);
+      final g = await alice.createGroup('Festival');
+      final bob = await user('Bob');
+      await bob.joinFromInvite(alice.inviteFor(g.id));
+      await alice.ensureConnected();
+      await bob.ensureConnected();
+      await alice.refreshGroups();
+      await alice.setMeetingPoint(g.id, label: 'Tente');
+      await _wait();
+      await alice.ringRally(g.id);
+      await _wait(800);
+      return (alice, bob, g.id);
+    }
+
+    test('une réponse : un signal, avec qui, quoi et où', () async {
+      final (alice, bob, g) = await ringing();
+      final got = <RallyAnswerEvent>[];
+      alice.onRallyAnswer = got.add;
+      await bob.answerRally(g, true);
+      await _wait(800);
+      expect(got.length, 1);
+      expect(got.single.fromName, 'Bob');
+      expect(got.single.coming, isTrue);
+      expect(got.single.label, 'Tente');
+      expect(got.single.groupName, 'Festival');
+      expect(got.single.groupId, g);
+      await alice.dispose();
+      await bob.dispose();
+    });
+
+    test('changement d\'avis : nouveau signal ; même réponse : rien', () async {
+      final (alice, bob, g) = await ringing();
+      final got = <RallyAnswerEvent>[];
+      alice.onRallyAnswer = got.add;
+      await bob.answerRally(g, true);
+      await _wait(800);
+      await bob.answerRally(g, true);
+      await _wait(800);
+      expect(got.length, 1);
+      await bob.answerRally(g, false);
+      await _wait(800);
+      expect(got.map((e) => e.coming), [true, false]);
+      await alice.dispose();
+      await bob.dispose();
+    });
+
+    test('les autres membres ne sont pas dérangés', () async {
+      final (alice, bob, g) = await ringing();
+      final carol = await user('Carol');
+      await carol.joinFromInvite(alice.inviteFor(g));
+      await carol.ensureConnected();
+      await _wait(2500);
+      final atCarol = <RallyAnswerEvent>[];
+      carol.onRallyAnswer = atCarol.add;
+      await bob.answerRally(g, true);
+      await _wait(800);
+      expect(atCarol, isEmpty);
+      await alice.dispose();
+      await bob.dispose();
+      await carol.dispose();
+    });
+  });
+
+  group('réponse depuis la notification (app fermée)', () {
+    test('« J\'arrive » touché : la réponse part et se retrouve dans l\'app',
+        () async {
+      final alice = await user('Alice', lat: 48.5, lon: 2.5);
+      final g = await alice.createGroup('Festival');
+      final store = MemoryStore();
+      final bob = await user('Bob', store: store);
+      await bob.joinFromInvite(alice.inviteFor(g.id));
+      await alice.ensureConnected();
+      await bob.ensureConnected();
+      await alice.refreshGroups();
+      await alice.setMeetingPoint(g.id, label: 'Tente');
+      await _wait();
+      await alice.ringRally(g.id);
+      await _wait(800);
+      await bob.dispose(); // app fermée : il ne reste que la notification
+
+      expect(await answerRallyFromNotification(store, g.id, true), isTrue);
+      await _wait(800);
+      expect(alice.rally(g.id)!.coming, ['Bob']);
+
+      final reopened = await RealRepository.load(store);
+      expect(reopened.rally(g.id)!.myAnswer, isTrue);
+      // Le dépôt de passage n'a touché ni aux groupes ni à l'identité.
+      expect(reopened.groups.length, 1);
+      expect(reopened.identity!.name, 'Bob');
+      await alice.dispose();
+      await reopened.dispose();
+    });
+
+    test('relais injoignable : on sait que ce n\'est pas parti', () async {
+      final alice = await user('Alice', lat: 1, lon: 2);
+      final g = await alice.createGroup('Festival');
+      final store = MemoryStore();
+      final bob = await user('Bob', store: store);
+      await bob.joinFromInvite(alice.inviteFor(g.id));
+      await alice.ensureConnected();
+      await bob.ensureConnected();
+      await alice.refreshGroups();
+      await alice.setMeetingPoint(g.id);
+      await _wait();
+      await alice.ringRally(g.id);
+      await _wait(800);
+      await bob.dispose();
+      await alice.dispose();
+      await server.close(force: true);
+      expect(await answerRallyFromNotification(store, g.id, true), isFalse);
     });
   });
 }

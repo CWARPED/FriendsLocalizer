@@ -465,6 +465,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rallyNo => '不去了';
 
   @override
+  String rallyComing(String name) {
+    return '$name马上到';
+  }
+
+  @override
+  String rallyNotComing(String name) {
+    return '$name不来了';
+  }
+
+  @override
+  String get veryClose => '就在附近';
+
+  @override
   String get skip => '跳过';
 
   @override

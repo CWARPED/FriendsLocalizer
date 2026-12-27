@@ -476,6 +476,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rallyNo => 'لن آتي';
 
   @override
+  String rallyComing(String name) {
+    return '$name قادم';
+  }
+
+  @override
+  String rallyNotComing(String name) {
+    return '$name لن يأتي';
+  }
+
+  @override
+  String get veryClose => 'قريب جدًا';
+
+  @override
   String get skip => 'تخطي';
 
   @override

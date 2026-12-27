@@ -946,6 +946,24 @@ abstract class AppLocalizations {
   /// **'Je ne viens pas'**
   String get rallyNo;
 
+  /// Notification reçue par celui qui a sonné le ralliement ; name = prénom
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} arrive'**
+  String rallyComing(String name);
+
+  /// Notification reçue par celui qui a sonné le ralliement ; name = prénom
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} ne vient pas'**
+  String rallyNotComing(String name);
+
+  /// Remplace l'âge de la position quand la cible est à moins de 20 m ; minuscule, s'affiche après un prénom : « Tom · tout près »
+  ///
+  /// In fr, this message translates to:
+  /// **'tout près'**
+  String get veryClose;
+
   /// Bouton du tutoriel
   ///
   /// In fr, this message translates to:

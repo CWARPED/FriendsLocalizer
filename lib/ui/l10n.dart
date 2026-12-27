@@ -1,6 +1,8 @@
 import 'dart:ui' show PlatformDispatcher;
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
+import '../app/proximity.dart';
+import '../app/radar.dart';
 import '../l10n/app_localizations.dart';
 
 export '../l10n/app_localizations.dart';
@@ -38,6 +40,17 @@ String distanceLabel(AppLocalizations l, double meters) {
     return l.distanceKm(NumberFormat('0.0', l.localeName).format(meters / 1000));
   }
   return l.distanceMeters(meters.round().toString());
+}
+
+/// Légende d'une cible visée, sur une ligne : « Tom · il y a 12 s », « Tom ·
+/// tout près » à moins de 20 m (position récente), ou le nom seul pour un
+/// endroit éloigné.
+String targetCaption(AppLocalizations l, RadarTarget t) {
+  final fresh = t.isPlace || t.freshnessSeconds <= kStaleAfterSeconds;
+  if (fresh && isVeryClose(t.distanceMeters)) {
+    return '${t.name} · ${l.veryClose}';
+  }
+  return t.isPlace ? t.name : '${t.name} · ${ageLabel(l, t.freshnessSeconds)}';
 }
 
 /// Âge d'une position : « à l'instant », « il y a 12 s », « il y a 3 min »…

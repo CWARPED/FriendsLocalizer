@@ -10,7 +10,9 @@ import '../../crypto/meeting_point.dart' show kMeetingLabelMax;
 import '../../app/compass_heading_provider.dart';
 import '../app_repository.dart';
 import '../app_scope.dart';
+import '../../app/proximity.dart';
 import '../friend_colors.dart';
+import '../haptics.dart';
 import '../l10n.dart';
 import '../theme.dart';
 import '../widgets/compass_view.dart';
@@ -39,6 +41,9 @@ class RadarScreen extends StatefulWidget {
   /// Cible visée dès l'ouverture (ex. `kPlaceTargetId` quand on arrive d'une
   /// notification de ralliement). `null` = l'ami le plus proche.
   final String? initialTargetId;
+
+  /// Appelé quand on arrive tout près de la cible visée (défaut : vibration).
+  final VoidCallback? onNear;
   const RadarScreen({
     super.key,
     required this.groupId,
@@ -46,6 +51,7 @@ class RadarScreen extends StatefulWidget {
     this.headingProvider,
     this.locationAccess = const DeviceLocationAccess(),
     this.initialTargetId,
+    this.onNear,
   });
 
   @override
@@ -58,6 +64,7 @@ class _RadarScreenState extends State<RadarScreen> {
   final Set<String> _hidden = {};
   late String? _selected = widget.initialTargetId; // cible guidée (flèche)
   int _lastRallyMs = 0; // anti double appui sur la cloche
+  final ProximityTrigger _proximity = ProximityTrigger();
   bool _listExpanded = true;
   int? _sessionEndMs;
   Timer? _ticker;
@@ -214,6 +221,16 @@ class _RadarScreenState extends State<RadarScreen> {
                 RadarTarget? guided;
                 for (final t in targets) {
                   if (t.memberId == _selected) guided = t;
+                }
+                // Alerte de proximité sur la cible de la flèche. Une position
+                // ancienne ne compte pas : l'ami a pu bouger.
+                final aimed = compass ? (guided ?? nearest) : guided;
+                final reliable = aimed != null &&
+                    (aimed.isPlace ||
+                        aimed.freshnessSeconds <= kStaleAfterSeconds);
+                if (_proximity.update(aimed?.memberId,
+                    reliable ? aimed.distanceMeters : null)) {
+                  (widget.onNear ?? vibrateArrived)();
                 }
                 final status = repo.relayStatus;
                 return Column(
@@ -424,10 +441,7 @@ class _RadarScreenState extends State<RadarScreen> {
                         fontSize: 30,
                         height: 1.1,
                         fontWeight: FontWeight.w700)),
-                Text(
-                    t.isPlace
-                        ? t.name
-                        : '${t.name} · ${ageLabel(l, t.freshnessSeconds)}',
+                Text(targetCaption(l, t),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: p.textMuted, fontSize: 14)),

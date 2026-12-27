@@ -18,6 +18,8 @@
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Vibration quand on arrive tout près de l'ami visé. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Le Bluetooth est un plus (expérimental) : pas requis pour installer. -->
     <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
@@ -67,6 +69,11 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- Boutons « J'arrive » / « Je ne viens pas » de la notification de
+             ralliement (flutter_local_notifications). -->
+        <receiver
+            android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver"
+            android:exported="false" />
         <service
             android:name=".BleMeshService"
             android:exported="false"

@@ -1,9 +1,56 @@
 import 'dart:io';
+import 'dart:ui' show DartPluginRegistrant;
+import 'package:flutter/widgets.dart' show WidgetsFlutterBinding;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../app/log.dart';
+import '../net/url.dart';
 import 'l10n.dart';
 import 'models.dart';
 import 'open_request.dart';
+import 'rally_actions.dart';
+import 'secure_store.dart';
+
+/// Identifiants des boutons de la notification de ralliement.
+const String kRallyYesAction = 'rally_yes';
+const String kRallyNoAction = 'rally_no';
+
+/// Texte de la notification « un ami a répondu à mon ralliement ».
+({String title, String body}) rallyAnswerText(
+    AppLocalizations l, RallyAnswerEvent e) {
+  final who = e.fromName.isEmpty ? e.groupName : e.fromName;
+  final place = e.label.isEmpty ? l.meetingPoint : e.label;
+  return (
+    title: e.coming ? l.rallyComing(who) : l.rallyNotComing(who),
+    body: '$place · ${e.groupName}',
+  );
+}
+
+/// Bouton « J'arrive » / « Je ne viens pas » touché sur la notification, app
+/// fermée : Android lance cette fonction dans un isolate à part. Elle envoie
+/// la réponse sans ouvrir l'app ; si rien ne part, elle le dit.
+@pragma('vm:entry-point')
+Future<void> rallyNotificationBackground(NotificationResponse r) async {
+  final groupId = r.payload;
+  final coming = switch (r.actionId) {
+    kRallyYesAction => true,
+    kRallyNoAction => false,
+    _ => null,
+  };
+  if (groupId == null || groupId.isEmpty || coming == null) return;
+  var sent = false;
+  try {
+    WidgetsFlutterBinding.ensureInitialized();
+    DartPluginRegistrant.ensureInitialized();
+    final prefs = await SharedPreferences.getInstance();
+    sent = await answerRallyFromNotification(
+        await openStore(prefs, migrate: false), groupId, coming,
+        defaultRelayUrl: kDefaultRelayUrl);
+  } catch (e) {
+    logWarn('réponse au ralliement depuis la notification', e);
+  }
+  if (!sent) await RallyNotifier.showNotSent(groupId);
+}
 
 /// Texte de la notification d'un ralliement (logique pure, testée).
 ({String title, String body}) rallyNotificationText(
@@ -21,9 +68,17 @@ import 'open_request.dart';
 ///
 /// Calcul fait main (FNV-1a) : `Object.hash` change d'un isolate à l'autre,
 /// l'écran et le service n'obtiendraient pas le même numéro.
-int rallyNotificationId(String groupId, int timestampMs) {
+int rallyNotificationId(String groupId, int timestampMs) =>
+    _stableId('$groupId|$timestampMs');
+
+/// Numéro de la notification « X a répondu » : un par personne et par
+/// ralliement, pour qu'un changement d'avis remplace l'ancienne.
+int rallyAnswerNotificationId(RallyAnswerEvent e) =>
+    _stableId('${e.groupId}|${e.rallyTimestampMs}|${e.fromKey}');
+
+int _stableId(String key) {
   var h = 0x811c9dc5;
-  for (final b in '$groupId|$timestampMs'.codeUnits) {
+  for (final b in key.codeUnits) {
     h = ((h ^ (b & 0xff)) * 0x01000193) & 0xffffffff;
   }
   return h & 0x7fffffff;
@@ -58,6 +113,8 @@ class RallyNotifier {
                 if (id != null && id.isNotEmpty) openGroupRequest.value = id;
               }
             : null,
+        onDidReceiveBackgroundNotificationResponse:
+            rallyNotificationBackground,
       );
       if (!handleTaps) return;
       // App lancée EN touchant la notification.
@@ -105,11 +162,64 @@ class RallyNotifier {
             category: AndroidNotificationCategory.message,
             onlyAlertOnce: true,
             autoCancel: true,
+            // Répondre sans ouvrir l'app (voir rallyNotificationBackground).
+            actions: [
+              AndroidNotificationAction(kRallyYesAction, l.rallyYes),
+              AndroidNotificationAction(kRallyNoAction, l.rallyNo),
+            ],
           ),
         ),
       );
     } catch (err) {
       logWarn('notification de ralliement', err);
+    }
+  }
+
+  static NotificationDetails _plain(AppLocalizations l) => NotificationDetails(
+        android: AndroidNotificationDetails(
+          'fl_rally',
+          l.rallyChannel,
+          importance: Importance.high,
+          priority: Priority.high,
+          category: AndroidNotificationCategory.message,
+          onlyAlertOnce: true,
+          autoCancel: true,
+        ),
+      );
+
+  /// Un ami a répondu au ralliement que j'ai sonné.
+  static Future<void> showAnswer(RallyAnswerEvent e) async {
+    if (!_supported) return;
+    try {
+      await init();
+      final l = deviceL10n();
+      final text = rallyAnswerText(l, e);
+      await _plugin.show(
+          id: rallyAnswerNotificationId(e),
+          title: text.title,
+          body: text.body,
+          payload: e.groupId,
+          notificationDetails: _plain(l));
+    } catch (err) {
+      logWarn('notification de réponse au ralliement', err);
+    }
+  }
+
+  /// La réponse donnée depuis la notification n'est pas partie : on le dit
+  /// (toucher ouvre le groupe, où l'on peut répondre de nouveau).
+  static Future<void> showNotSent(String groupId) async {
+    if (!_supported) return;
+    try {
+      await init();
+      final l = deviceL10n();
+      await _plugin.show(
+          id: _stableId('$groupId|notsent'),
+          title: l.rallyNotSent,
+          body: l.rally,
+          payload: groupId,
+          notificationDetails: _plain(l));
+    } catch (err) {
+      logWarn('notification de réponse non envoyée', err);
     }
   }
 }

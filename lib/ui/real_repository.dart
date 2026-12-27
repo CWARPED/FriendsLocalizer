@@ -44,6 +44,10 @@ class RealRepository extends AppRepository {
   /// d'arrière-plan) : c'est là qu'on affiche la notification.
   void Function(RallyEvent event)? onRally;
 
+  /// Appelé quand un membre répond à un ralliement que J'AI sonné (ou change
+  /// d'avis) : c'est là qu'on me prévient.
+  void Function(RallyAnswerEvent event)? onRallyAnswer;
+
   /// Appelé quand un ralliement est annulé (rendez-vous supprimé) : la
   /// notification correspondante est à retirer.
   void Function(String groupId, int timestampMs)? onRallyCancelled;
@@ -1035,6 +1039,10 @@ class RealRepository extends AppRepository {
       if (age >= kRallyActiveMs || age < -_rallySkewMs) return;
       if (sender == caller || label.runes.length > kMeetingLabelMax) return;
       if (base64.decode(caller).length != 32) return;
+      final known = _rallies[g.id];
+      final before = known != null && known.ts == ts
+          ? known.replies[sender]?.coming
+          : null;
       if (!_mergeRally(
           g.id,
           _Rally(caller, ts, label,
@@ -1043,6 +1051,17 @@ class RealRepository extends AppRepository {
       }
       await _saveRallies();
       _notify();
+      // C'est mon ralliement et la réponse est nouvelle : on me prévient.
+      if (caller == _myPubB64 && before != coming) {
+        onRallyAnswer?.call(RallyAnswerEvent(
+            groupId: g.id,
+            groupName: g.name,
+            fromName: _nameOf(g, sender),
+            coming: coming,
+            label: label,
+            rallyTimestampMs: ts,
+            fromKey: sender));
+      }
     } catch (e) {
       logWarn('réponse au ralliement illisible', e);
     }

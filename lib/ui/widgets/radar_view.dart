@@ -4,10 +4,8 @@ import '../../app/radar.dart';
 import '../friend_colors.dart';
 import '../l10n.dart';
 import '../theme.dart';
+export '../../app/radar.dart' show kStaleAfterSeconds;
 
-/// Au-delà de cet âge (secondes), une position est dessinée « ancienne »
-/// (point creux) : l'ami a pu bouger depuis.
-const int kStaleAfterSeconds = 120;
 
 /// Cadran radar : toi au centre, anneaux légendés 50 m / 500 m, un point coloré
 /// par ami (angle = direction, rayon = distance).

@@ -34,6 +34,35 @@ class RallyEvent {
   });
 }
 
+/// Un membre répond au ralliement que J'AI sonné.
+class RallyAnswerEvent {
+  final String groupId;
+  final String groupName;
+
+  /// Prénom de celui qui répond ('' si inconnu).
+  final String fromName;
+
+  /// Vrai = « j'arrive », faux = « je ne viens pas ».
+  final bool coming;
+
+  /// Nom du rendez-vous ('' = sans nom).
+  final String label;
+
+  /// Instant du ralliement concerné, et clé publique (base64) de celui qui
+  /// répond : identifient la notification, pour la remplacer s'il change d'avis.
+  final int rallyTimestampMs;
+  final String fromKey;
+  const RallyAnswerEvent({
+    required this.groupId,
+    required this.groupName,
+    required this.fromName,
+    required this.coming,
+    required this.label,
+    required this.rallyTimestampMs,
+    required this.fromKey,
+  });
+}
+
 /// Ralliement en cours dans un groupe, tel qu'affiché : qui a sonné, et qui
 /// a répondu quoi.
 class RallyStatus {

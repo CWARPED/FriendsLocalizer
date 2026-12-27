@@ -632,6 +632,28 @@
   "@rallyNo": {
     "description": "Bouton de réponse au ralliement : je ne viens pas. Court"
   },
+  "rallyComing": "{name} arrive",
+  "@rallyComing": {
+    "description": "Notification reçue par celui qui a sonné le ralliement ; name = prénom",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rallyNotComing": "{name} ne vient pas",
+  "@rallyNotComing": {
+    "description": "Notification reçue par celui qui a sonné le ralliement ; name = prénom",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "veryClose": "tout près",
+  "@veryClose": {
+    "description": "Remplace l'âge de la position quand la cible est à moins de 20 m ; minuscule, s'affiche après un prénom : « Tom · tout près »"
+  },
   "skip": "Passer",
   "@skip": {
     "description": "Bouton du tutoriel"

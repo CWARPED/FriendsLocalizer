@@ -466,6 +466,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get rallyNo => '行きません';
 
   @override
+  String rallyComing(String name) {
+    return '$nameさんが向かっています';
+  }
+
+  @override
+  String rallyNotComing(String name) {
+    return '$nameさんは来ません';
+  }
+
+  @override
+  String get veryClose => 'すぐ近く';
+
+  @override
   String get skip => 'スキップ';
 
   @override
