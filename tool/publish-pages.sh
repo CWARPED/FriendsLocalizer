@@ -12,15 +12,19 @@ cd "$(dirname "$0")/.."
 apk=build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
 [ -f "$apk" ] || { echo "APK absent : lancer tool/fl apk-release d'abord" >&2; exit 1; }
 version="$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' pubspec.yaml)"
+build="$(sed -n 's/^version: *[0-9.]*+\([0-9]*\).*/\1/p' pubspec.yaml)"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 cp -r pages/. "$tmp/"
 cp "$apk" "$tmp/FriendsLocalizer.apk"
 sed -i "s/__APP_VERSION__/$version/" "$tmp/join/index.html"
+# Lu par l'app (lib/app/update.dart) pour proposer la mise à jour.
+printf '{"build": %s, "name": "%s", "url": "https://cwarped.github.io/FriendsLocalizer/FriendsLocalizer.apk"}\n' \
+  "$build" "$version" > "$tmp/version.json"
 git -C "$tmp" init -q -b gh-pages
 git -C "$tmp" add -A
 git -C "$tmp" -c user.name="$(git config user.name)" -c user.email="$(git config user.email)" \
   commit -q -m "pages: $(git rev-parse --short HEAD), app $version"
 git -C "$tmp" push -q -f "$(git remote get-url origin)" gh-pages
-echo "publié : https://cwarped.github.io/FriendsLocalizer/join/ (app $version)"
+echo "publié : https://cwarped.github.io/FriendsLocalizer/join/ (app $version, build $build)"
 sha256sum "$apk"

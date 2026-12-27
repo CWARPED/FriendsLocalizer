@@ -370,6 +370,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get replayTutorial => 'Replay the tutorial';
 
   @override
+  String updateAvailable(String version) {
+    return 'Version $version available';
+  }
+
+  @override
+  String get install => 'Install';
+
+  @override
+  String get later => 'Later';
+
+  @override
+  String appVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
   String get settingsTheme => 'Theme';
 
   @override

@@ -371,6 +371,22 @@ class AppLocalizationsNl extends AppLocalizations {
   String get replayTutorial => 'Uitleg opnieuw bekijken';
 
   @override
+  String updateAvailable(String version) {
+    return 'Versie $version beschikbaar';
+  }
+
+  @override
+  String get install => 'Installeren';
+
+  @override
+  String get later => 'Later';
+
+  @override
+  String appVersion(String version) {
+    return 'Versie $version';
+  }
+
+  @override
   String get settingsTheme => 'Thema';
 
   @override

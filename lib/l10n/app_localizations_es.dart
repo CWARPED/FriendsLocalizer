@@ -369,6 +369,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get replayTutorial => 'Volver a ver el tutorial';
 
   @override
+  String updateAvailable(String version) {
+    return 'Versión $version disponible';
+  }
+
+  @override
+  String get install => 'Instalar';
+
+  @override
+  String get later => 'Más tarde';
+
+  @override
+  String appVersion(String version) {
+    return 'Versión $version';
+  }
+
+  @override
   String get settingsTheme => 'Tema';
 
   @override

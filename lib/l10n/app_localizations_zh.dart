@@ -360,6 +360,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get replayTutorial => '重看教程';
 
   @override
+  String updateAvailable(String version) {
+    return '有新版本 $version';
+  }
+
+  @override
+  String get install => '安装';
+
+  @override
+  String get later => '以后再说';
+
+  @override
+  String appVersion(String version) {
+    return '版本 $version';
+  }
+
+  @override
   String get settingsTheme => '主题';
 
   @override

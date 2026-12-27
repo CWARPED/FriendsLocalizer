@@ -370,6 +370,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get replayTutorial => 'إعادة عرض الشرح';
 
   @override
+  String updateAvailable(String version) {
+    return 'الإصدار $version متاح';
+  }
+
+  @override
+  String get install => 'تثبيت';
+
+  @override
+  String get later => 'لاحقًا';
+
+  @override
+  String appVersion(String version) {
+    return 'الإصدار $version';
+  }
+
+  @override
   String get settingsTheme => 'المظهر';
 
   @override

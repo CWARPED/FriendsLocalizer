@@ -365,6 +365,22 @@ class AppLocalizationsTr extends AppLocalizations {
   String get replayTutorial => 'Eğitimi yeniden izle';
 
   @override
+  String updateAvailable(String version) {
+    return '$version sürümü hazır';
+  }
+
+  @override
+  String get install => 'Yükle';
+
+  @override
+  String get later => 'Sonra';
+
+  @override
+  String appVersion(String version) {
+    return 'Sürüm $version';
+  }
+
+  @override
   String get settingsTheme => 'Tema';
 
   @override

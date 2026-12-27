@@ -1,9 +1,11 @@
+import '../../app/version.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import '../../net/url.dart';
 import '../app_scope.dart';
 import '../l10n.dart';
 import '../models.dart';
+import '../theme.dart';
 import '../widgets/app_card.dart';
 import '../widgets/relay_status.dart';
 import 'tutorial_screen.dart';
@@ -208,6 +210,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     const Icon(Icons.chevron_right),
                   ],
                 ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+                child: Text(l.appVersion('$kAppVersion ($kAppBuild)'),
+                    style: TextStyle(
+                        color: Theme.of(context)
+                            .extension<AppPalette>()!
+                            .textMuted,
+                        fontSize: 13)),
               ),
               SectionLabel(l.settingsTheme),
               AppCard(

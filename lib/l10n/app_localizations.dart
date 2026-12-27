@@ -760,6 +760,30 @@ abstract class AppLocalizations {
   /// **'Revoir le tutoriel'**
   String get replayTutorial;
 
+  /// Bandeau de l'accueil : une mise à jour de l'app existe ; version = numéro, ex. 0.3.0
+  ///
+  /// In fr, this message translates to:
+  /// **'Version {version} disponible'**
+  String updateAvailable(String version);
+
+  /// Bouton court : installer la mise à jour
+  ///
+  /// In fr, this message translates to:
+  /// **'Installer'**
+  String get install;
+
+  /// Info-bulle de la croix : écarter cette mise à jour
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus tard'**
+  String get later;
+
+  /// Réglages : version installée ; ex. Version 0.2.1 (9)
+  ///
+  /// In fr, this message translates to:
+  /// **'Version {version}'**
+  String appVersion(String version);
+
   /// Titre de section
   ///
   /// In fr, this message translates to:

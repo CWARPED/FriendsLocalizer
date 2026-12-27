@@ -478,6 +478,32 @@
   "@replayTutorial": {
     "description": "Entrée de menu"
   },
+  "updateAvailable": "Version {version} disponible",
+  "@updateAvailable": {
+    "description": "Bandeau de l'accueil : une mise à jour de l'app existe ; version = numéro, ex. 0.3.0",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "install": "Installer",
+  "@install": {
+    "description": "Bouton court : installer la mise à jour"
+  },
+  "later": "Plus tard",
+  "@later": {
+    "description": "Info-bulle de la croix : écarter cette mise à jour"
+  },
+  "appVersion": "Version {version}",
+  "@appVersion": {
+    "description": "Réglages : version installée ; ex. Version 0.2.1 (9)",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "settingsTheme": "Thème",
   "@settingsTheme": {
     "description": "Titre de section"

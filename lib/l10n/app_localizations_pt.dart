@@ -369,6 +369,22 @@ class AppLocalizationsPt extends AppLocalizations {
   String get replayTutorial => 'Rever o tutorial';
 
   @override
+  String updateAvailable(String version) {
+    return 'Versão $version disponível';
+  }
+
+  @override
+  String get install => 'Instalar';
+
+  @override
+  String get later => 'Mais tarde';
+
+  @override
+  String appVersion(String version) {
+    return 'Versão $version';
+  }
+
+  @override
   String get settingsTheme => 'Tema';
 
   @override

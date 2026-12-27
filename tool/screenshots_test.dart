@@ -27,6 +27,8 @@ import 'package:friends_localizer/ui/l10n.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import '../test/ui/festival_mode_card_test.dart' show FakeFestival;
 import '../test/ui/location_alert_test.dart' show FakeLocationAccess;
+import '../test/ui/update_banner_test.dart' show FakeUpdates;
+import 'package:friends_localizer/app/update.dart';
 import 'package:friends_localizer/ui/widgets/location_alert.dart';
 
 class _Heading implements HeadingProvider {
@@ -292,6 +294,19 @@ void main() {
         repo,
         RadarScreen(
             groupId: 'g0', groupName: 'Festival', headingProvider: _Heading()));
+  });
+
+  testWidgets('accueil : mise à jour disponible', (tester) async {
+    await shot(
+        tester,
+        '2-accueil-mise-a-jour',
+        await _repo(),
+        GroupsScreen(
+            updates: FakeUpdates(const UpdateInfo(
+                build: 99,
+                name: '0.3.0',
+                url:
+                    'https://cwarped.github.io/FriendsLocalizer/FriendsLocalizer.apk'))));
   });
 
   testWidgets('accueil : durée limitée', (tester) async {

@@ -361,6 +361,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String get replayTutorial => 'チュートリアルをもう一度見る';
 
   @override
+  String updateAvailable(String version) {
+    return 'バージョン$versionがあります';
+  }
+
+  @override
+  String get install => 'インストール';
+
+  @override
+  String get later => 'あとで';
+
+  @override
+  String appVersion(String version) {
+    return 'バージョン $version';
+  }
+
+  @override
   String get settingsTheme => 'テーマ';
 
   @override

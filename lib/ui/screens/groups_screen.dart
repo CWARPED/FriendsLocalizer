@@ -7,6 +7,8 @@ import '../theme.dart';
 import '../widgets/app_card.dart';
 import '../widgets/festival_mode_card.dart';
 import '../widgets/relay_status.dart';
+import '../widgets/update_banner.dart';
+import '../update_source.dart';
 import 'create_group_screen.dart';
 import 'join_group_screen.dart';
 import 'radar_screen.dart';
@@ -16,7 +18,10 @@ import 'settings_screen.dart';
 class GroupsScreen extends StatefulWidget {
   /// Injectable pour les tests / captures (sinon le vrai téléphone).
   final FestivalController? festivalController;
-  const GroupsScreen({super.key, this.festivalController});
+
+  /// Source des mises à jour (défaut : la vraie sur Android, aucune ailleurs).
+  final UpdateSource? updates;
+  const GroupsScreen({super.key, this.festivalController, this.updates});
 
   @override
   State<GroupsScreen> createState() => _GroupsScreenState();
@@ -24,6 +29,7 @@ class GroupsScreen extends StatefulWidget {
 
 class _GroupsScreenState extends State<GroupsScreen> {
   bool _started = false;
+  late final UpdateSource? _updates = widget.updates ?? defaultUpdateSource();
 
   @override
   void didChangeDependencies() {
@@ -73,6 +79,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
                   padding: const EdgeInsets.only(bottom: 12),
                   child: RelayAlert(status: status, onFix: _openSettings),
                 ),
+              if (_updates case final updates?) UpdateBanner(source: updates),
               FestivalModeCard(controller: widget.festivalController),
               const SizedBox(height: 18),
               if (groups.isEmpty)

@@ -65,6 +65,7 @@ void main() {
       'meetingPointSetHere': 16,
       'meetingPointRemove': 14,
       'rally': 24,
+      'install': 12,
       'rallyYes': 14,
       'rallyNo': 18,
       'themeAuto': 8,
