@@ -385,6 +385,12 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get checkUpdate => 'Verificar';
+
+  @override
+  String get upToDate => 'Você tem a versão mais recente';
+
+  @override
   String get settingsTheme => 'Tema';
 
   @override

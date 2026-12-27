@@ -381,6 +381,12 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get checkUpdate => 'Denetle';
+
+  @override
+  String get upToDate => 'En son sürümü kullanıyorsun';
+
+  @override
   String get settingsTheme => 'Tema';
 
   @override

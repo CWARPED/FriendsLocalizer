@@ -391,6 +391,12 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get checkUpdate => 'Sprawdź';
+
+  @override
+  String get upToDate => 'Masz najnowszą wersję';
+
+  @override
   String get settingsTheme => 'Motyw';
 
   @override

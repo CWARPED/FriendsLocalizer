@@ -111,6 +111,8 @@
   "install": "Zainstaluj",
   "later": "Później",
   "appVersion": "Wersja {version}",
+  "checkUpdate": "Sprawdź",
+  "upToDate": "Masz najnowszą wersję",
   "settingsTheme": "Motyw",
   "themeAuto": "Auto",
   "themeLight": "Jasny",

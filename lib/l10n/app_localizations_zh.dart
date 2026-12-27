@@ -376,6 +376,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get checkUpdate => '检查';
+
+  @override
+  String get upToDate => '已是最新版本';
+
+  @override
   String get settingsTheme => '主题';
 
   @override

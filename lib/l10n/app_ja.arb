@@ -111,6 +111,8 @@
   "install": "インストール",
   "later": "あとで",
   "appVersion": "バージョン {version}",
+  "checkUpdate": "確認",
+  "upToDate": "最新バージョンです",
   "settingsTheme": "テーマ",
   "themeAuto": "自動",
   "themeLight": "ライト",

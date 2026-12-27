@@ -386,6 +386,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get checkUpdate => 'Check';
+
+  @override
+  String get upToDate => 'You have the latest version';
+
+  @override
   String get settingsTheme => 'Theme';
 
   @override

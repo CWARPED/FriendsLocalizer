@@ -784,6 +784,18 @@ abstract class AppLocalizations {
   /// **'Version {version}'**
   String appVersion(String version);
 
+  /// Bouton court, à côté de la version installée : chercher une mise à jour maintenant
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifier'**
+  String get checkUpdate;
+
+  /// Message bref : aucune mise à jour
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu as la dernière version'**
+  String get upToDate;
+
   /// Titre de section
   ///
   /// In fr, this message translates to:

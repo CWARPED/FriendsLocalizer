@@ -14,8 +14,15 @@ class FakeUpdates implements UpdateSource {
   final List<String> calls = [];
   FakeUpdates(this.info);
 
+  /// Vrai : la vérification demandée échoue (pas de réseau).
+  bool offline = false;
+
   @override
-  Future<UpdateInfo?> available() async => info;
+  Future<UpdateInfo?> available({bool force = false}) async {
+    calls.add(force ? 'check now' : 'check');
+    if (force && offline) throw Exception('hors ligne');
+    return info;
+  }
 
   @override
   Future<void> install(UpdateInfo update) async =>
@@ -58,7 +65,7 @@ void main() {
     expect(find.text('Version 0.3.0 disponible'), findsOneWidget);
     await tester.tap(find.text('Installer'));
     await tester.pumpAndSettle();
-    expect(updates.calls, ['install 12']);
+    expect(updates.calls, ['check', 'install 12']);
   });
 
   testWidgets('« Plus tard » : le bandeau disparaît pour cette version',
@@ -67,7 +74,7 @@ void main() {
     await _home(tester, updates);
     await tester.tap(find.byTooltip('Plus tard'));
     await tester.pumpAndSettle();
-    expect(updates.calls, ['dismiss 12']);
+    expect(updates.calls, ['check', 'dismiss 12']);
     expect(find.text('Version 0.3.0 disponible'), findsNothing);
   });
 
@@ -79,16 +86,53 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('réglages : la version installée est affichée', (tester) async {
+  Future<void> settings(WidgetTester tester, FakeUpdates? updates) async {
     final repo = FakeRepository();
     await repo.createIdentity('Marie');
     await tester.pumpWidget(AppScope(
       repository: repo,
-      child: MaterialApp(theme: buildDarkTheme(), home: const SettingsScreen()),
+      child: MaterialApp(
+          theme: buildDarkTheme(), home: SettingsScreen(updates: updates)),
     ));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.textContaining('Version '), 200,
         scrollable: find.byType(Scrollable).first);
+  }
+
+  testWidgets('réglages : la version installée est affichée', (tester) async {
+    await settings(tester, null);
     expect(find.textContaining('Version '), findsOneWidget);
+    expect(find.text('Vérifier'), findsNothing); // rien à vérifier ici
+  });
+
+  testWidgets('réglages : « Vérifier » sans nouveauté dit que l\'app est à jour',
+      (tester) async {
+    final updates = FakeUpdates(null);
+    await settings(tester, updates);
+    await tester.tap(find.text('Vérifier'));
+    await tester.pumpAndSettle();
+    expect(updates.calls, ['check now']);
+    expect(find.text('Tu as la dernière version'), findsOneWidget);
+  });
+
+  testWidgets('réglages : « Vérifier » avec une mise à jour propose de l\'installer',
+      (tester) async {
+    final updates = FakeUpdates(_update);
+    await settings(tester, updates);
+    await tester.tap(find.text('Vérifier'));
+    await tester.pumpAndSettle();
+    expect(find.text('Version 0.3.0 disponible'), findsOneWidget);
+    await tester.tap(find.text('Installer'));
+    await tester.pumpAndSettle();
+    expect(updates.calls, ['check now', 'install 12']);
+  });
+
+  testWidgets('réglages : « Vérifier » hors ligne le dit', (tester) async {
+    final updates = FakeUpdates(_update)..offline = true;
+    await settings(tester, updates);
+    await tester.tap(find.text('Vérifier'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hors ligne'), findsOneWidget);
+    expect(find.text('Installer'), findsNothing);
   });
 }

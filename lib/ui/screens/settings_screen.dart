@@ -6,6 +6,7 @@ import '../app_scope.dart';
 import '../l10n.dart';
 import '../models.dart';
 import '../theme.dart';
+import '../update_source.dart';
 import '../widgets/app_card.dart';
 import '../widgets/relay_status.dart';
 import 'tutorial_screen.dart';
@@ -13,7 +14,9 @@ import 'tutorial_screen.dart';
 /// Réglages. Pas de bouton « Enregistrer » global : chaque champ s'enregistre
 /// quand on le valide (touche Entrée / coche) ou qu'on le quitte.
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key});
+  /// Source des mises à jour (défaut : la vraie sur Android, aucune ailleurs).
+  final UpdateSource? updates;
+  const SettingsScreen({super.key, this.updates});
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -25,6 +28,37 @@ class _SettingsScreenState extends State<SettingsScreen> {
   late final TextEditingController _lat;
   late final TextEditingController _lon;
   bool _init = false;
+  bool _checking = false;
+  late final UpdateSource? _updates = widget.updates ?? defaultUpdateSource();
+
+  /// « Vérifier » : cherche une mise à jour tout de suite et dit le résultat.
+  Future<void> _checkUpdate(UpdateSource source) async {
+    if (_checking) return;
+    setState(() => _checking = true);
+    final messenger = ScaffoldMessenger.of(context);
+    final l = context.l10n;
+    String text;
+    SnackBarAction? action;
+    try {
+      final update = await source.available(force: true);
+      if (update == null) {
+        text = l.upToDate;
+      } else {
+        text = l.updateAvailable(update.name);
+        action = SnackBarAction(
+            label: l.install, onPressed: () => source.install(update));
+      }
+    } catch (_) {
+      text = l.relayOffline; // « Hors ligne »
+    }
+    if (mounted) setState(() => _checking = false);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+          content: Text(text),
+          action: action,
+          duration: Duration(seconds: action == null ? 4 : 10)));
+  }
 
   @override
   void didChangeDependencies() {
@@ -212,13 +246,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
-                child: Text(l.appVersion('$kAppVersion ($kAppBuild)'),
-                    style: TextStyle(
-                        color: Theme.of(context)
-                            .extension<AppPalette>()!
-                            .textMuted,
-                        fontSize: 13)),
+                padding: const EdgeInsets.fromLTRB(4, 4, 0, 0),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(l.appVersion('$kAppVersion ($kAppBuild)'),
+                          style: TextStyle(
+                              color: Theme.of(context)
+                                  .extension<AppPalette>()!
+                                  .textMuted,
+                              fontSize: 13)),
+                    ),
+                    if (_updates case final source?)
+                      TextButton(
+                        onPressed:
+                            _checking ? null : () => _checkUpdate(source),
+                        child: Text(l.checkUpdate),
+                      )
+                    else
+                      const SizedBox(height: 40),
+                  ],
+                ),
               ),
               SectionLabel(l.settingsTheme),
               AppCard(

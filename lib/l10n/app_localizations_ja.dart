@@ -377,6 +377,12 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get checkUpdate => '確認';
+
+  @override
+  String get upToDate => '最新バージョンです';
+
+  @override
   String get settingsTheme => 'テーマ';
 
   @override

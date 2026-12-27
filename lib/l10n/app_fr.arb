@@ -504,6 +504,14 @@
       }
     }
   },
+  "checkUpdate": "Vérifier",
+  "@checkUpdate": {
+    "description": "Bouton court, à côté de la version installée : chercher une mise à jour maintenant"
+  },
+  "upToDate": "Tu as la dernière version",
+  "@upToDate": {
+    "description": "Message bref : aucune mise à jour"
+  },
   "settingsTheme": "Thème",
   "@settingsTheme": {
     "description": "Titre de section"

@@ -386,6 +386,12 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get checkUpdate => 'تحقق';
+
+  @override
+  String get upToDate => 'لديك أحدث إصدار';
+
+  @override
   String get settingsTheme => 'المظهر';
 
   @override

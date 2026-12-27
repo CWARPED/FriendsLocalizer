@@ -40,9 +40,10 @@ UpdateInfo? parseUpdate(String body, {required int currentBuild}) {
   }
 }
 
-/// Vrai s'il est temps de reposer la question au serveur : une fois par jour
-/// au plus (réseau et batterie).
+/// Vrai s'il est temps de reposer la question au serveur : une fois par heure
+/// au plus. La demande ne part qu'à l'ouverture de l'accueil et pèse une
+/// centaine d'octets : sans effet mesurable sur la batterie.
 bool updateCheckDue({required int? lastCheckMs, required int nowMs}) =>
     lastCheckMs == null ||
     nowMs < lastCheckMs ||
-    nowMs - lastCheckMs >= 24 * 3600 * 1000;
+    nowMs - lastCheckMs >= 3600 * 1000;

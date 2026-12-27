@@ -111,6 +111,8 @@
   "install": "Yükle",
   "later": "Sonra",
   "appVersion": "Sürüm {version}",
+  "checkUpdate": "Denetle",
+  "upToDate": "En son sürümü kullanıyorsun",
   "settingsTheme": "Tema",
   "themeAuto": "Otomatik",
   "themeLight": "Açık",

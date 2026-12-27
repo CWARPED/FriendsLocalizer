@@ -51,11 +51,11 @@ void main() {
         isNull);
   });
 
-  test('une vérification par jour au plus', () {
-    const day = 24 * 3600 * 1000;
+  test('une vérification par heure au plus', () {
+    const hour = 3600 * 1000;
     expect(updateCheckDue(lastCheckMs: null, nowMs: 5), isTrue);
-    expect(updateCheckDue(lastCheckMs: 1000, nowMs: 1000 + day - 1), isFalse);
-    expect(updateCheckDue(lastCheckMs: 1000, nowMs: 1000 + day), isTrue);
+    expect(updateCheckDue(lastCheckMs: 1000, nowMs: 1000 + hour - 1), isFalse);
+    expect(updateCheckDue(lastCheckMs: 1000, nowMs: 1000 + hour), isTrue);
     // Horloge reculée : on revérifie plutôt que d'attendre indéfiniment.
     expect(updateCheckDue(lastCheckMs: 9000, nowMs: 1000), isTrue);
   });

@@ -111,6 +111,8 @@
   "install": "تثبيت",
   "later": "لاحقًا",
   "appVersion": "الإصدار {version}",
+  "checkUpdate": "تحقق",
+  "upToDate": "لديك أحدث إصدار",
   "settingsTheme": "المظهر",
   "themeAuto": "تلقائي",
   "themeLight": "فاتح",

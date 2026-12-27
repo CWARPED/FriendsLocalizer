@@ -10,7 +10,11 @@ import '../app/version.dart';
 /// et capturer le bandeau sans réseau.
 abstract class UpdateSource {
   /// Mise à jour à proposer, ou `null` (à jour, déjà écartée, hors ligne).
-  Future<UpdateInfo?> available();
+  ///
+  /// [force] : vérification demandée par l'utilisateur. Elle interroge le
+  /// serveur tout de suite, repropose une version écartée par « Plus tard »,
+  /// et LÈVE une exception si le serveur est injoignable.
+  Future<UpdateInfo?> available({bool force = false});
 
   /// Lance l'installation (ouvre le téléchargement de l'APK).
   Future<void> install(UpdateInfo update);
@@ -26,7 +30,7 @@ UpdateSource? defaultUpdateSource() =>
 
 /// Lit le fichier de version publié sur la page du projet. ADAPTATEUR DEVICE.
 ///
-/// Une demande par jour au plus, et seulement quand l'accueil s'affiche :
+/// Une demande par heure au plus, et seulement quand l'accueil s'affiche :
 /// rien ne tourne en arrière-plan. La dernière réponse est gardée, pour que le
 /// bandeau reste visible entre deux vérifications.
 class WebUpdateSource implements UpdateSource {
@@ -37,25 +41,29 @@ class WebUpdateSource implements UpdateSource {
   static const _kDismissed = 'update.dismissedBuild';
 
   @override
-  Future<UpdateInfo?> available() async {
+  Future<UpdateInfo?> available({bool force = false}) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final now = DateTime.now().millisecondsSinceEpoch;
-      if (updateCheckDue(lastCheckMs: prefs.getInt(_kLastCheck), nowMs: now)) {
+      if (force ||
+          updateCheckDue(lastCheckMs: prefs.getInt(_kLastCheck), nowMs: now)) {
         final res = await http
             .get(Uri.parse(kUpdateInfoUrl))
             .timeout(const Duration(seconds: 8));
         if (res.statusCode == 200) {
           await prefs.setString(_kLastBody, res.body);
           await prefs.setInt(_kLastCheck, now);
+        } else if (force) {
+          throw Exception('réponse ${res.statusCode}');
         }
       }
       final update = parseUpdate(prefs.getString(_kLastBody) ?? '',
           currentBuild: kAppBuild);
-      if (update == null) return null;
+      if (update == null || force) return update;
       return update.build <= (prefs.getInt(_kDismissed) ?? 0) ? null : update;
     } catch (e) {
       logWarn('vérification de mise à jour', e); // hors ligne : on réessaiera
+      if (force) rethrow;
       return null;
     }
   }

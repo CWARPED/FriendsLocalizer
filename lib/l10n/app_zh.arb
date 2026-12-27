@@ -111,6 +111,8 @@
   "install": "安装",
   "later": "以后再说",
   "appVersion": "版本 {version}",
+  "checkUpdate": "检查",
+  "upToDate": "已是最新版本",
   "settingsTheme": "主题",
   "themeAuto": "自动",
   "themeLight": "浅色",

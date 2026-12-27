@@ -387,6 +387,12 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get checkUpdate => 'Controleren';
+
+  @override
+  String get upToDate => 'Je hebt de nieuwste versie';
+
+  @override
   String get settingsTheme => 'Thema';
 
   @override
