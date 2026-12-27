@@ -46,7 +46,7 @@ class AppLocalizationsAr extends AppLocalizations {
       other: '$count عضو',
       many: '$count عضوًا',
       few: '$count أعضاء',
-      two: 'عضوان اثنان',
+      two: 'عضوان',
       one: 'عضو واحد',
       zero: 'لا أعضاء',
     );

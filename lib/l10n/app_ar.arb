@@ -10,7 +10,7 @@
   "noGroupHint": "أنشئ مجموعتك أو انضم إلى مجموعة صديق.",
   "create": "إنشاء",
   "join": "انضمام",
-  "memberCount": "{count, plural, zero{لا أعضاء} one{عضو واحد} two{عضوان اثنان} few{{count} أعضاء} many{{count} عضوًا} other{{count} عضو}}",
+  "memberCount": "{count, plural, zero{لا أعضاء} one{عضو واحد} two{عضوان} few{{count} أعضاء} many{{count} عضوًا} other{{count} عضو}}",
   "onlyYou": "أنت وحدك حاليًا",
   "newGroup": "مجموعة جديدة",
   "groupName": "اسم المجموعة",
