@@ -333,14 +333,19 @@ class RealRepository extends AppRepository {
       ..addAll(wanted);
   }
 
+  int _subscriptionVersion = 0;
+
   Future<void> _pushSubscriptions() async {
     final t = _transport;
     if (t == null) return;
+    final version = ++_subscriptionVersion;
     final subs = <(String, String)>[];
     for (final g in List.of(_activeGroups)) {
       final k = await g.keys();
       subs.add((k.channelId, k.relayToken));
     }
+    // Un appel plus récent (liste de groupes plus à jour) a pris le relais.
+    if (version != _subscriptionVersion || !identical(t, _transport)) return;
     t.setSubscriptions(subs);
   }
 

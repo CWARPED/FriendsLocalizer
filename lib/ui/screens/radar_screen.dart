@@ -102,10 +102,12 @@ class _RadarScreenState extends State<RadarScreen> {
 
   Future<void> _request({required bool live}) async {
     final repo = AppScope.of(context);
+    // Ma position d'abord, sans attendre le réseau (utile hors ligne).
+    final me = _refreshMe(repo);
     await repo.ensureConnected();
     if (!mounted) return;
     _send(repo, live: live);
-    await _refreshMe(repo); // rafraîchit aussi ma propre position
+    await me;
     if (!mounted || !live) return;
     final startMs = DateTime.now().millisecondsSinceEpoch;
     _lastLiveRequestMs = startMs;

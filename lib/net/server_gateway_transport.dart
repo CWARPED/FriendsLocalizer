@@ -81,12 +81,18 @@ class ServerGatewayTransport implements LinkTransport {
   }
 
   @override
-  Future<void> start() async {
+  Future<void> start() {
     _wantConnected = true;
+    if (_channel != null) return Future.value(); // déjà connecté
     _reconnectTimer?.cancel();
-    if (_channel != null) return; // déjà connecté
-    await _connect();
+    return _connectOnce();
   }
+
+  Future<void>? _connecting;
+
+  /// Une seule tentative à la fois : des appels rapprochés partagent la même.
+  Future<void> _connectOnce() =>
+      _connecting ??= _connect().whenComplete(() => _connecting = null);
 
   Future<void> _connect() async {
     final gen = ++_generation;
@@ -139,7 +145,7 @@ class ServerGatewayTransport implements LinkTransport {
     final delay = _backoffMs;
     _backoffMs = (_backoffMs * 2).clamp(1000, _maxBackoffMs);
     _reconnectTimer = Timer(Duration(milliseconds: delay), () {
-      if (_wantConnected) _connect();
+      if (_wantConnected) _connectOnce();
     });
   }
 
