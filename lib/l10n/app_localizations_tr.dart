@@ -341,9 +341,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get bluetoothSubtitle => 'Deneysel, ağ gerekmez';
 
   @override
-  String get settingsPosition => 'Konumum';
-
-  @override
   String get settingsPositionDesktop => 'Konumum (bilgisayar)';
 
   @override
@@ -351,25 +348,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get longitude => 'Boylam';
-
-  @override
-  String get gpsChecking => 'Bakılıyor…';
-
-  @override
-  String get gpsServiceOff => 'Telefonun konum servisi kapalı';
-
-  @override
-  String get gpsActive => 'GPS konumu etkin';
-
-  @override
-  String get gpsDeniedForever =>
-      'İzin reddedildi (telefon ayarlarından etkinleştir)';
-
-  @override
-  String get gpsNeeded => 'İzin gerekli';
-
-  @override
-  String get allowLocation => 'Konuma izin ver';
 
   @override
   String get settingsHelp => 'Yardım';

@@ -346,9 +346,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bluetoothSubtitle => 'تجريبي، بدون شبكة';
 
   @override
-  String get settingsPosition => 'موقعي';
-
-  @override
   String get settingsPositionDesktop => 'موقعي (حاسوب)';
 
   @override
@@ -356,24 +353,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get longitude => 'خط الطول';
-
-  @override
-  String get gpsChecking => 'جارٍ التحقق…';
-
-  @override
-  String get gpsServiceOff => 'خدمة الموقع في الهاتف متوقفة';
-
-  @override
-  String get gpsActive => 'موقع GPS مفعّل';
-
-  @override
-  String get gpsDeniedForever => 'الإذن مرفوض (فعّله من إعدادات الهاتف)';
-
-  @override
-  String get gpsNeeded => 'الإذن مطلوب';
-
-  @override
-  String get allowLocation => 'السماح بالموقع';
 
   @override
   String get settingsHelp => 'مساعدة';

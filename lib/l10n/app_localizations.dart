@@ -712,12 +712,6 @@ abstract class AppLocalizations {
   /// **'Expérimental, sans réseau'**
   String get bluetoothSubtitle;
 
-  /// Titre de section
-  ///
-  /// In fr, this message translates to:
-  /// **'Ma position'**
-  String get settingsPosition;
-
   /// Titre de section, version ordinateur
   ///
   /// In fr, this message translates to:
@@ -735,42 +729,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Longitude'**
   String get longitude;
-
-  /// État
-  ///
-  /// In fr, this message translates to:
-  /// **'Vérification…'**
-  String get gpsChecking;
-
-  /// État
-  ///
-  /// In fr, this message translates to:
-  /// **'Localisation du téléphone désactivée'**
-  String get gpsServiceOff;
-
-  /// État
-  ///
-  /// In fr, this message translates to:
-  /// **'Position GPS active'**
-  String get gpsActive;
-
-  /// État
-  ///
-  /// In fr, this message translates to:
-  /// **'Autorisation refusée (à activer dans les réglages du téléphone)'**
-  String get gpsDeniedForever;
-
-  /// État
-  ///
-  /// In fr, this message translates to:
-  /// **'Autorisation requise'**
-  String get gpsNeeded;
-
-  /// Bouton
-  ///
-  /// In fr, this message translates to:
-  /// **'Autoriser la localisation'**
-  String get allowLocation;
 
   /// Titre de section
   ///

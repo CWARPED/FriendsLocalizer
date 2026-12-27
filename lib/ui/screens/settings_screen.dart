@@ -5,7 +5,6 @@ import '../app_scope.dart';
 import '../l10n.dart';
 import '../models.dart';
 import '../widgets/app_card.dart';
-import '../widgets/gps_status_card.dart';
 import '../widgets/relay_status.dart';
 import 'tutorial_screen.dart';
 
@@ -157,13 +156,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ],
                 ),
               ),
-              SectionLabel(
-                  isMobile ? l.settingsPosition : l.settingsPositionDesktop),
-              // Mobile : le vrai GPS est utilisé -> on montre son statut.
-              // Desktop : pas de GPS -> on saisit la position à la main.
-              isMobile
-                  ? const GpsStatusCard()
-                  : AppCard(
+              // Ordinateur seulement : pas de GPS, la position se saisit à la
+              // main. Sur téléphone, rien à régler ici : un souci de
+              // localisation s'affiche sur la boussole (LocationAlert).
+              if (!isMobile) ...[
+                SectionLabel(l.settingsPositionDesktop),
+                AppCard(
                       child: Row(
                         children: [
                           Expanded(
@@ -194,6 +192,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ],
                       ),
                     ),
+              ],
               SectionLabel(l.settingsHelp),
               AppCard(
                 onTap: () => Navigator.push(

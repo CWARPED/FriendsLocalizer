@@ -346,9 +346,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bluetoothSubtitle => 'Experimental, no network needed';
 
   @override
-  String get settingsPosition => 'My position';
-
-  @override
   String get settingsPositionDesktop => 'My position (computer)';
 
   @override
@@ -356,25 +353,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get longitude => 'Longitude';
-
-  @override
-  String get gpsChecking => 'Checking…';
-
-  @override
-  String get gpsServiceOff => 'Phone location is turned off';
-
-  @override
-  String get gpsActive => 'GPS position active';
-
-  @override
-  String get gpsDeniedForever =>
-      'Permission denied (enable it in the phone settings)';
-
-  @override
-  String get gpsNeeded => 'Permission required';
-
-  @override
-  String get allowLocation => 'Allow location';
 
   @override
   String get settingsHelp => 'Help';

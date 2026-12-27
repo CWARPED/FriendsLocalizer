@@ -347,9 +347,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get bluetoothSubtitle => 'Experimentell, ohne Netz';
 
   @override
-  String get settingsPosition => 'Mein Standort';
-
-  @override
   String get settingsPositionDesktop => 'Mein Standort (Computer)';
 
   @override
@@ -357,25 +354,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get longitude => 'Längengrad';
-
-  @override
-  String get gpsChecking => 'Prüfe…';
-
-  @override
-  String get gpsServiceOff => 'Standort des Handys ist deaktiviert';
-
-  @override
-  String get gpsActive => 'GPS-Standort aktiv';
-
-  @override
-  String get gpsDeniedForever =>
-      'Berechtigung verweigert (in den Handy-Einstellungen aktivieren)';
-
-  @override
-  String get gpsNeeded => 'Berechtigung nötig';
-
-  @override
-  String get allowLocation => 'Standort erlauben';
 
   @override
   String get settingsHelp => 'Hilfe';

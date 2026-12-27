@@ -336,9 +336,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bluetoothSubtitle => '实验性功能，无需网络';
 
   @override
-  String get settingsPosition => '我的位置';
-
-  @override
   String get settingsPositionDesktop => '我的位置（电脑）';
 
   @override
@@ -346,24 +343,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get longitude => '经度';
-
-  @override
-  String get gpsChecking => '检查中…';
-
-  @override
-  String get gpsServiceOff => '手机定位已关闭';
-
-  @override
-  String get gpsActive => 'GPS 定位已启用';
-
-  @override
-  String get gpsDeniedForever => '权限被拒绝（请在手机设置中开启）';
-
-  @override
-  String get gpsNeeded => '需要权限';
-
-  @override
-  String get allowLocation => '允许定位';
 
   @override
   String get settingsHelp => '帮助';

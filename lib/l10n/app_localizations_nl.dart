@@ -347,9 +347,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get bluetoothSubtitle => 'Experimenteel, zonder netwerk';
 
   @override
-  String get settingsPosition => 'Mijn locatie';
-
-  @override
   String get settingsPositionDesktop => 'Mijn locatie (computer)';
 
   @override
@@ -357,25 +354,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get longitude => 'Lengtegraad';
-
-  @override
-  String get gpsChecking => 'Controleren…';
-
-  @override
-  String get gpsServiceOff => 'Locatie van de telefoon staat uit';
-
-  @override
-  String get gpsActive => 'Gps-locatie actief';
-
-  @override
-  String get gpsDeniedForever =>
-      'Toestemming geweigerd (zet ze aan in de instellingen van je telefoon)';
-
-  @override
-  String get gpsNeeded => 'Toestemming vereist';
-
-  @override
-  String get allowLocation => 'Locatie toestaan';
 
   @override
   String get settingsHelp => 'Hulp';

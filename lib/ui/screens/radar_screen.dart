@@ -14,6 +14,7 @@ import '../l10n.dart';
 import '../theme.dart';
 import '../widgets/compass_view.dart';
 import '../widgets/friend_dot.dart';
+import '../widgets/location_alert.dart';
 import '../widgets/radar_view.dart';
 import '../widgets/relay_status.dart';
 import 'group_detail_screen.dart';
@@ -26,16 +27,18 @@ import 'invite_screen.dart';
 ///  - boussole (défaut) : une flèche vers UN ami (le plus proche, ou celui
 ///    qu'on touche), distance au centre ;
 ///  - radar : tous les amis placés autour de soi.
-/// [headingProvider] est injectable pour les tests.
+/// [headingProvider] et [locationAccess] sont injectables pour les tests.
 class RadarScreen extends StatefulWidget {
   final String groupId;
   final String groupName;
   final HeadingProvider? headingProvider;
+  final LocationAccess locationAccess;
   const RadarScreen({
     super.key,
     required this.groupId,
     required this.groupName,
     this.headingProvider,
+    this.locationAccess = const DeviceLocationAccess(),
   });
 
   @override
@@ -204,6 +207,11 @@ class _RadarScreenState extends State<RadarScreen> {
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
                         child: RelayAlert(status: status),
                       ),
+                    // Localisation coupée : sans elle, ni moi ni mes amis ne
+                    // nous trouvons. Une fois rétablie, on relance.
+                    LocationAlert(
+                        access: widget.locationAccess,
+                        onResolved: () => _request(live: false)),
                     if (reading == null)
                       _note(p, l.compassUnavailable),
                     if (reading != null &&

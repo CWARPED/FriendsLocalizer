@@ -446,10 +446,6 @@
   "@bluetoothSubtitle": {
     "description": "Sous-titre de l'interrupteur"
   },
-  "settingsPosition": "Ma position",
-  "@settingsPosition": {
-    "description": "Titre de section"
-  },
   "settingsPositionDesktop": "Ma position (ordinateur)",
   "@settingsPositionDesktop": {
     "description": "Titre de section, version ordinateur"
@@ -461,30 +457,6 @@
   "longitude": "Longitude",
   "@longitude": {
     "description": "Libellé de champ"
-  },
-  "gpsChecking": "Vérification…",
-  "@gpsChecking": {
-    "description": "État"
-  },
-  "gpsServiceOff": "Localisation du téléphone désactivée",
-  "@gpsServiceOff": {
-    "description": "État"
-  },
-  "gpsActive": "Position GPS active",
-  "@gpsActive": {
-    "description": "État"
-  },
-  "gpsDeniedForever": "Autorisation refusée (à activer dans les réglages du téléphone)",
-  "@gpsDeniedForever": {
-    "description": "État"
-  },
-  "gpsNeeded": "Autorisation requise",
-  "@gpsNeeded": {
-    "description": "État"
-  },
-  "allowLocation": "Autoriser la localisation",
-  "@allowLocation": {
-    "description": "Bouton"
   },
   "settingsHelp": "Aide",
   "@settingsHelp": {

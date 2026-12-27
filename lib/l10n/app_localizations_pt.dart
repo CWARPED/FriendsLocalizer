@@ -345,9 +345,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get bluetoothSubtitle => 'Experimental, sem rede';
 
   @override
-  String get settingsPosition => 'Minha posição';
-
-  @override
   String get settingsPositionDesktop => 'Minha posição (computador)';
 
   @override
@@ -355,25 +352,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get longitude => 'Longitude';
-
-  @override
-  String get gpsChecking => 'Verificando…';
-
-  @override
-  String get gpsServiceOff => 'Localização do telefone desativada';
-
-  @override
-  String get gpsActive => 'Posição GPS ativa';
-
-  @override
-  String get gpsDeniedForever =>
-      'Permissão negada (ative nos ajustes do telefone)';
-
-  @override
-  String get gpsNeeded => 'Permissão necessária';
-
-  @override
-  String get allowLocation => 'Permitir localização';
 
   @override
   String get settingsHelp => 'Ajuda';

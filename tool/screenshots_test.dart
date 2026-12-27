@@ -24,6 +24,8 @@ import 'package:friends_localizer/ui/tutorial.dart';
 import 'package:friends_localizer/ui/l10n.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import '../test/ui/festival_mode_card_test.dart' show FakeFestival;
+import '../test/ui/location_alert_test.dart' show FakeLocationAccess;
+import 'package:friends_localizer/ui/widgets/location_alert.dart';
 
 class _Heading implements HeadingProvider {
   @override
@@ -224,6 +226,18 @@ void main() {
   testWidgets('accueil : prêt pour le festival', (tester) async {
     await shot(tester, '2-accueil-festival-pret', await _repo(),
         GroupsScreen(festivalController: FakeFestival(on: true)));
+  });
+
+  testWidgets('boussole : localisation refusée', (tester) async {
+    await shot(
+        tester,
+        '3-boussole-localisation-refusee',
+        await _repo(),
+        RadarScreen(
+            groupId: 'g0',
+            groupName: 'Amis',
+            headingProvider: _Heading(),
+            locationAccess: FakeLocationAccess(LocationProblem.denied)));
   });
 
   // Une planche par langue : accueil, boussole, tutoriel « Rester trouvable ».

@@ -337,9 +337,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get bluetoothSubtitle => '試験的機能、ネットワーク不要';
 
   @override
-  String get settingsPosition => '自分の位置';
-
-  @override
   String get settingsPositionDesktop => '自分の位置（パソコン）';
 
   @override
@@ -347,24 +344,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get longitude => '経度';
-
-  @override
-  String get gpsChecking => '確認中…';
-
-  @override
-  String get gpsServiceOff => '端末の位置情報がオフです';
-
-  @override
-  String get gpsActive => 'GPSで位置を取得中';
-
-  @override
-  String get gpsDeniedForever => '許可されていません（端末の設定で有効にしてください）';
-
-  @override
-  String get gpsNeeded => '許可が必要です';
-
-  @override
-  String get allowLocation => '位置情報を許可';
 
   @override
   String get settingsHelp => 'ヘルプ';
