@@ -371,6 +371,52 @@ class AppLocalizationsFr extends AppLocalizations {
   String get themeDark => 'Sombre';
 
   @override
+  String autoStopAt(String time) {
+    return 'Arrêt à $time';
+  }
+
+  @override
+  String get noTimeLimit => 'Sans limite';
+
+  @override
+  String get change => 'Changer';
+
+  @override
+  String get stayFindableFor => 'Rester trouvable pendant';
+
+  @override
+  String hoursShort(int n) {
+    return '$n h';
+  }
+
+  @override
+  String get meetingPoint => 'Rendez-vous';
+
+  @override
+  String get meetingPointExplain =>
+      'Pose un repère là où tu es. La boussole de tes amis peut y pointer.';
+
+  @override
+  String get meetingPointName => 'Nom (facultatif)';
+
+  @override
+  String get meetingPointHint => 'Tente, voiture…';
+
+  @override
+  String get meetingPointSetHere => 'Poser ici';
+
+  @override
+  String get meetingPointRemove => 'Retirer';
+
+  @override
+  String meetingPointBy(String name) {
+    return 'posé par $name';
+  }
+
+  @override
+  String get positionUnavailable => 'Position indisponible';
+
+  @override
   String get skip => 'Passer';
 
   @override
@@ -398,7 +444,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tuto3Body =>
-      'Active « Rester trouvable » : tes amis te trouvent même écran éteint. Si un réglage du téléphone gêne, l\'app te dit lequel.';
+      'Active « Rester trouvable » : tes amis te trouvent même écran éteint, pour la durée que tu choisis. Si un réglage du téléphone gêne, l\'app te dit lequel.';
 
   @override
   String get tuto4Title => 'Entre vous seulement';
@@ -406,4 +452,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get tuto4Body =>
       'Ta position est chiffrée : seuls les membres du groupe la lisent. Elle n\'est envoyée que lorsqu\'un ami la demande.';
+
+  @override
+  String get tuto5Title => 'Donnez-vous rendez-vous';
+
+  @override
+  String get tuto5Body =>
+      'Touche le drapeau pour poser un rendez-vous là où tu es. Tes amis le voient et peuvent y pointer leur boussole.';
 }

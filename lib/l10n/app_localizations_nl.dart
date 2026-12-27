@@ -374,6 +374,52 @@ class AppLocalizationsNl extends AppLocalizations {
   String get themeDark => 'Donker';
 
   @override
+  String autoStopAt(String time) {
+    return 'Stopt om $time';
+  }
+
+  @override
+  String get noTimeLimit => 'Geen limiet';
+
+  @override
+  String get change => 'Wijzigen';
+
+  @override
+  String get stayFindableFor => 'Vindbaar blijven voor';
+
+  @override
+  String hoursShort(int n) {
+    return '$n u';
+  }
+
+  @override
+  String get meetingPoint => 'Trefpunt';
+
+  @override
+  String get meetingPointExplain =>
+      'Zet een markering waar je nu bent. Het kompas van je vrienden kan ernaar wijzen.';
+
+  @override
+  String get meetingPointName => 'Naam (optioneel)';
+
+  @override
+  String get meetingPointHint => 'Tent, auto…';
+
+  @override
+  String get meetingPointSetHere => 'Hier zetten';
+
+  @override
+  String get meetingPointRemove => 'Verwijderen';
+
+  @override
+  String meetingPointBy(String name) {
+    return 'gezet door $name';
+  }
+
+  @override
+  String get positionUnavailable => 'Positie niet beschikbaar';
+
+  @override
   String get skip => 'Overslaan';
 
   @override
@@ -401,7 +447,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get tuto3Body =>
-      'Zet ‘Vindbaar blijven’ aan: je vrienden vinden je ook met het scherm uit. Zit een instelling van je telefoon in de weg, dan zegt de app welke.';
+      'Zet ‘Vindbaar blijven’ aan: je vrienden vinden je ook met het scherm uit, zo lang als jij kiest. Zit een telefooninstelling in de weg, dan zegt de app welke.';
 
   @override
   String get tuto4Title => 'Alleen onder elkaar';
@@ -409,4 +455,11 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get tuto4Body =>
       'Je locatie is versleuteld: alleen groepsleden kunnen ze lezen. Ze wordt alleen verstuurd als een vriend erom vraagt.';
+
+  @override
+  String get tuto5Title => 'Spreek een trefpunt af';
+
+  @override
+  String get tuto5Body =>
+      'Tik op de vlag om een trefpunt te zetten waar je nu bent. Je vrienden zien het en kunnen hun kompas erop richten.';
 }

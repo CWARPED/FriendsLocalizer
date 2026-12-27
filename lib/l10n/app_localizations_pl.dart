@@ -378,6 +378,52 @@ class AppLocalizationsPl extends AppLocalizations {
   String get themeDark => 'Ciemny';
 
   @override
+  String autoStopAt(String time) {
+    return 'Koniec o $time';
+  }
+
+  @override
+  String get noTimeLimit => 'Bez limitu';
+
+  @override
+  String get change => 'Zmień';
+
+  @override
+  String get stayFindableFor => 'Daj się znaleźć przez';
+
+  @override
+  String hoursShort(int n) {
+    return '$n godz.';
+  }
+
+  @override
+  String get meetingPoint => 'Miejsce spotkania';
+
+  @override
+  String get meetingPointExplain =>
+      'Zostaw znacznik tam, gdzie jesteś. Kompas znajomych może na niego wskazywać.';
+
+  @override
+  String get meetingPointName => 'Nazwa (opcjonalnie)';
+
+  @override
+  String get meetingPointHint => 'Namiot, auto…';
+
+  @override
+  String get meetingPointSetHere => 'Ustaw tutaj';
+
+  @override
+  String get meetingPointRemove => 'Usuń';
+
+  @override
+  String meetingPointBy(String name) {
+    return 'od: $name';
+  }
+
+  @override
+  String get positionUnavailable => 'Pozycja niedostępna';
+
+  @override
   String get skip => 'Pomiń';
 
   @override
@@ -405,7 +451,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get tuto3Body =>
-      'Włącz „Daj się znaleźć”: znajomi znajdą cię nawet przy wyłączonym ekranie. Jeśli przeszkadza w tym jakieś ustawienie telefonu, aplikacja powie które.';
+      'Włącz „Daj się znaleźć”: znajomi znajdą cię nawet przy wyłączonym ekranie, tak długo, jak chcesz. Jeśli przeszkadza ustawienie telefonu, aplikacja powie które.';
 
   @override
   String get tuto4Title => 'Tylko między wami';
@@ -413,4 +459,11 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get tuto4Body =>
       'Twoja pozycja jest szyfrowana: odczytają ją tylko członkowie grupy. Jest wysyłana dopiero wtedy, gdy poprosi o nią znajomy.';
+
+  @override
+  String get tuto5Title => 'Umówcie miejsce spotkania';
+
+  @override
+  String get tuto5Body =>
+      'Dotknij flagi, aby ustawić miejsce spotkania tam, gdzie jesteś. Znajomi je widzą i mogą skierować na nie kompas.';
 }

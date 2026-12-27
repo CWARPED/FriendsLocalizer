@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:friends_localizer/app/heading.dart';
 import 'package:friends_localizer/app/sensors.dart';
+import 'package:friends_localizer/app/geo.dart';
 import 'package:friends_localizer/ui/app_scope.dart';
 import 'package:friends_localizer/ui/fake_repository.dart';
 import 'package:friends_localizer/ui/models.dart';
@@ -226,6 +227,63 @@ void main() {
   testWidgets('accueil : prêt pour le festival', (tester) async {
     await shot(tester, '2-accueil-festival-pret', await _repo(),
         GroupsScreen(festivalController: FakeFestival(on: true)));
+  });
+
+  testWidgets('boussole : rendez-vous visé', (tester) async {
+    final repo = await _repo();
+    repo.fakeMeetingPoint(
+        'g0', const MeetingSpot(GeoPoint(48.0006, 1.9992), 'Tente', 'Tom', 0));
+    await shot(
+        tester,
+        '3-boussole-rendez-vous',
+        repo,
+        RadarScreen(
+            groupId: 'g0', groupName: 'Festival', headingProvider: _Heading()),
+        after: () => tester.tap(find.widgetWithText(ListTile, 'Tente')));
+  });
+
+  testWidgets('boussole : feuille du rendez-vous', (tester) async {
+    final repo = await _repo();
+    repo.fakeMeetingPoint(
+        'g0', const MeetingSpot(GeoPoint(48.0006, 1.9992), 'Tente', 'Tom', 0));
+    await shot(
+        tester,
+        '3-boussole-rendez-vous-feuille',
+        repo,
+        RadarScreen(
+            groupId: 'g0', groupName: 'Festival', headingProvider: _Heading()),
+        dark: false,
+        after: () => tester.tap(find.byIcon(Icons.flag).first));
+  });
+
+  testWidgets('radar : rendez-vous', (tester) async {
+    final repo = await _repo(radar: true);
+    repo.fakeMeetingPoint(
+        'g0', const MeetingSpot(GeoPoint(48.0006, 1.9992), '', 'Tom', 0));
+    await shot(
+        tester,
+        '3-radar-rendez-vous',
+        repo,
+        RadarScreen(
+            groupId: 'g0', groupName: 'Festival', headingProvider: _Heading()));
+  });
+
+  testWidgets('accueil : durée limitée', (tester) async {
+    await shot(
+        tester,
+        '2-accueil-duree',
+        await _repo(),
+        GroupsScreen(
+            festivalController: FakeFestival(
+                on: true,
+                minutes: 240,
+                untilMs: DateTime(2026, 7, 4, 3, 15).millisecondsSinceEpoch)));
+  });
+
+  testWidgets('accueil : choix de la durée', (tester) async {
+    await shot(tester, '2-accueil-duree-choix', await _repo(),
+        GroupsScreen(festivalController: FakeFestival(on: true)),
+        after: () => tester.tap(find.text('Changer')));
   });
 
   testWidgets('boussole : localisation refusée', (tester) async {

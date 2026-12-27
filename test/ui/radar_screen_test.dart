@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:friends_localizer/app/heading.dart';
 import 'package:friends_localizer/app/heading_providers.dart';
+import 'package:friends_localizer/app/radar.dart';
 import 'package:friends_localizer/app/sensors.dart';
+import 'package:friends_localizer/app/geo.dart';
 import 'package:friends_localizer/ui/app_scope.dart';
 import 'package:friends_localizer/ui/fake_repository.dart';
 import 'package:friends_localizer/ui/models.dart';
@@ -172,5 +174,124 @@ void main() {
     await tester.tap(find.byTooltip('Membres'));
     await tester.pumpAndSettle();
     expect(find.byType(GroupDetailScreen), findsOneWidget);
+  });
+
+  testWidgets('position ancienne : signalée sous la boussole', (tester) async {
+    Future<void> show(int age) async {
+      await tester.pumpWidget(MaterialApp(
+        theme: buildDarkTheme(),
+        home: Scaffold(
+          body: CompassView(guidedId: 'tom', targets: [
+            RadarTarget(
+                memberId: 'tom',
+                name: 'Tom',
+                angleDegrees: 0,
+                radiusFraction: 0.5,
+                distanceMeters: 100,
+                freshnessSeconds: age),
+          ]),
+        ),
+      ));
+      await tester.pumpAndSettle();
+    }
+
+    await show(5);
+    expect(find.byIcon(Icons.history), findsNothing);
+    await show(600);
+    expect(find.byIcon(Icons.history), findsOneWidget);
+    expect(find.textContaining('Tom · il y a 10 min'), findsOneWidget);
+  });
+
+  group('rendez-vous', () {
+    MeetingSpot spot(FakeRepository repo, {String label = 'Tente'}) =>
+        MeetingSpot(
+            GeoPoint(repo.myPosition.latitude + 0.0005,
+                repo.myPosition.longitude),
+            label,
+            'Tom',
+            0);
+
+    testWidgets('le drapeau ouvre la feuille ; « Poser ici » le crée',
+        (tester) async {
+      final repo = await _repoWithGroup();
+      await _open(tester, repo);
+      expect(find.widgetWithText(ListTile, 'Rendez-vous'), findsNothing);
+      await tester.tap(find.byTooltip('Rendez-vous'));
+      await tester.pumpAndSettle();
+      expect(find.text('Retirer'), findsNothing); // rien à retirer
+      await tester.tap(find.text('Poser ici'));
+      await tester.pumpAndSettle();
+      expect(repo.meetingPoint('g0'), isNotNull);
+      expect(find.text('Poser ici'), findsNothing); // feuille refermée
+      expect(find.widgetWithText(ListTile, 'Rendez-vous'), findsOneWidget);
+    });
+
+    testWidgets('avec un nom : il s\'affiche dans la liste', (tester) async {
+      final repo = await _repoWithGroup();
+      await _open(tester, repo);
+      await tester.tap(find.byTooltip('Rendez-vous'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Tente');
+      await tester.tap(find.text('Poser ici'));
+      await tester.pumpAndSettle();
+      expect(repo.meetingPoint('g0')!.label, 'Tente');
+      expect(find.widgetWithText(ListTile, 'Tente'), findsOneWidget);
+    });
+
+    testWidgets('la flèche reste sur un ami tant qu\'on ne le choisit pas',
+        (tester) async {
+      final repo = await _repoWithGroup();
+      repo.fakeMeetingPoint('g0', spot(repo)); // plus près que Tom
+      await _open(tester, repo);
+      expect(find.textContaining('Tom · '), findsOneWidget);
+      expect(find.textContaining('posé par Tom'), findsOneWidget); // liste
+    });
+
+    testWidgets('toucher sa ligne : la boussole y pointe', (tester) async {
+      final repo = await _repoWithGroup();
+      repo.fakeMeetingPoint('g0', spot(repo));
+      await _open(tester, repo);
+      await tester.tap(find.widgetWithText(ListTile, 'Tente'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Tom · '), findsNothing);
+      expect(find.text('56 m'), findsOneWidget); // distance sous la boussole
+      expect(find.byKey(const ValueKey('guided-place')), findsOneWidget);
+    });
+
+    testWidgets('vue radar : toucher sa ligne affiche le guidage',
+        (tester) async {
+      final repo = await _repoWithGroup();
+      repo.fakeMeetingPoint('g0', spot(repo));
+      await _open(tester, repo, radar: true);
+      await tester.tap(find.widgetWithText(ListTile, 'Tente'));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.navigation), findsOneWidget);
+      expect(find.text('56 m'), findsWidgets);
+    });
+
+    testWidgets('« Retirer » le supprime', (tester) async {
+      final repo = await _repoWithGroup();
+      repo.fakeMeetingPoint('g0', spot(repo));
+      await _open(tester, repo);
+      await tester.tap(find.byTooltip('Rendez-vous'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Retirer'));
+      await tester.pumpAndSettle();
+      expect(repo.meetingPoint('g0'), isNull);
+      expect(find.widgetWithText(ListTile, 'Tente'), findsNothing);
+    });
+
+    testWidgets('position inconnue : rien n\'est posé, et on le dit',
+        (tester) async {
+      final repo = await _repoWithGroup()
+        ..fakeHasPosition = false;
+      await _open(tester, repo);
+      await tester.tap(find.byTooltip('Rendez-vous'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Poser ici'));
+      await tester.pumpAndSettle();
+      expect(repo.meetingPoint('g0'), isNull);
+      expect(find.text('Position indisponible'), findsOneWidget);
+    });
   });
 }

@@ -6,6 +6,7 @@ import '../../app/heading.dart';
 import '../../app/member.dart';
 import '../../app/radar.dart';
 import '../../app/sensors.dart';
+import '../../crypto/meeting_point.dart' show kMeetingLabelMax;
 import '../../app/compass_heading_provider.dart';
 import '../app_repository.dart';
 import '../app_scope.dart';
@@ -184,18 +185,28 @@ class _RadarScreenState extends State<RadarScreen> {
                     headingDegrees: headingDeg,
                     inputs: inputs,
                     nowMs: now);
-                final compass = repo.settings.compassView;
-                RadarTarget? guided;
-                for (final t in targets) {
-                  if (t.memberId == _selected) guided = t;
-                }
-                // Boussole : sans choix explicite, on vise l'ami le plus proche.
+                // Boussole : sans choix explicite, on vise l'ami le plus proche
+                // (jamais le rendez-vous : lui, on le choisit).
                 RadarTarget? nearest;
                 for (final t in targets) {
                   if (nearest == null ||
                       t.distanceMeters < nearest.distanceMeters) {
                     nearest = t;
                   }
+                }
+                // Rendez-vous du groupe : un endroit, dessiné avec les amis.
+                final spot = repo.meetingPoint(widget.groupId);
+                if (spot != null) {
+                  targets.add(placeTarget(
+                      me: me,
+                      headingDegrees: headingDeg,
+                      place: spot.point,
+                      name: spot.label.isEmpty ? l.meetingPoint : spot.label));
+                }
+                final compass = repo.settings.compassView;
+                RadarTarget? guided;
+                for (final t in targets) {
+                  if (t.memberId == _selected) guided = t;
                 }
                 final status = repo.relayStatus;
                 return Column(
@@ -248,7 +259,8 @@ class _RadarScreenState extends State<RadarScreen> {
                     members.isEmpty
                         ? _alone(context, p)
                         : _list(context, repo, members, me, now, p,
-                            compass ? (guided ?? nearest)?.memberId : _selected),
+                            compass ? (guided ?? nearest)?.memberId : _selected,
+                            spot),
                   ],
                 );
               },
@@ -294,6 +306,13 @@ class _RadarScreenState extends State<RadarScreen> {
                 repo.settings.copyWith(compassView: !compass)),
           ),
           IconButton(
+            tooltip: l.meetingPoint,
+            icon: Icon(repo.meetingPoint(widget.groupId) == null
+                ? Icons.flag_outlined
+                : Icons.flag),
+            onPressed: () => _openMeetingSheet(repo),
+          ),
+          IconButton(
             tooltip: l.members,
             icon: const Icon(Icons.group_outlined),
             onPressed: () => Navigator.push(
@@ -307,9 +326,34 @@ class _RadarScreenState extends State<RadarScreen> {
     );
   }
 
+  /// Feuille du rendez-vous : le poser LÀ OÙ JE SUIS (nom facultatif), ou le
+  /// retirer. Deux gestes : drapeau, puis « Poser ici ».
+  Future<void> _openMeetingSheet(AppRepository repo) async {
+    final existing = repo.meetingPoint(widget.groupId);
+    final result = await showModalBottomSheet<(bool, String)>(
+      context: context,
+      isScrollControlled: true, // suit le clavier
+      showDragHandle: true,
+      builder: (_) => _MeetingSheet(existing: existing),
+    );
+    if (!mounted || result == null) return;
+    final (remove, label) = result;
+    if (remove) {
+      await repo.clearMeetingPoint(widget.groupId);
+      if (mounted && _selected == kPlaceTargetId) {
+        setState(() => _selected = null);
+      }
+      return;
+    }
+    final ok = await repo.setMeetingPoint(widget.groupId, label: label);
+    if (!mounted || ok) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.positionUnavailable)));
+  }
+
   /// Guidage vers l'ami choisi : grosse flèche dans sa direction + distance.
   Widget _guidance(BuildContext context, AppPalette p, RadarTarget t) {
-    final color = friendColor(context, t.memberId);
+    final color = t.isPlace ? p.textPrimary : friendColor(context, t.memberId);
     final l = context.l10n;
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 4, 16, 0),
@@ -333,7 +377,10 @@ class _RadarScreenState extends State<RadarScreen> {
                         fontSize: 30,
                         height: 1.1,
                         fontWeight: FontWeight.w700)),
-                Text('${t.name} · ${ageLabel(l, t.freshnessSeconds)}',
+                Text(
+                    t.isPlace
+                        ? t.name
+                        : '${t.name} · ${ageLabel(l, t.freshnessSeconds)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: p.textMuted, fontSize: 14)),
@@ -426,7 +473,7 @@ class _RadarScreenState extends State<RadarScreen> {
 
   Widget _list(BuildContext context, AppRepository repo,
       List<GroupMember> members, GeoPoint me, int now, AppPalette p,
-      String? highlighted) {
+      String? highlighted, MeetingSpot? spot) {
     final shownCount =
         members.where((m) => !_hidden.contains(m.memberId)).length;
     return Material(
@@ -459,6 +506,8 @@ class _RadarScreenState extends State<RadarScreen> {
                 shrinkWrap: true,
                 padding: EdgeInsets.zero,
                 children: [
+                  if (spot != null)
+                    _placeRow(spot, me, p, highlighted == kPlaceTargetId),
                   for (final m in members)
                     _row(repo, m, repo.located(m.memberId), me, now, p,
                         m.memberId == highlighted),
@@ -470,15 +519,42 @@ class _RadarScreenState extends State<RadarScreen> {
     );
   }
 
+  /// Ligne du rendez-vous, en tête de liste : la toucher y pointe la flèche.
+  Widget _placeRow(MeetingSpot spot, GeoPoint me, AppPalette p, bool selected) {
+    final l = context.l10n;
+    final distance = distanceLabel(l, distanceMeters(me, spot.point));
+    return ListTile(
+      dense: true,
+      selected: selected,
+      selectedTileColor: p.raised,
+      leading: Icon(Icons.flag, size: 22, color: p.textPrimary),
+      onTap: () => setState(() => _selected =
+          _selected == kPlaceTargetId ? null : kPlaceTargetId),
+      title: Text(spot.label.isEmpty ? l.meetingPoint : spot.label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(color: p.textPrimary, fontSize: 15)),
+      subtitle: Text(
+          spot.byName.isEmpty
+              ? distance
+              : '$distance · ${l.meetingPointBy(spot.byName)}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(color: p.textMuted, fontSize: 13)),
+    );
+  }
+
   Widget _row(AppRepository repo, GroupMember m, LocatedPosition? fix,
       GeoPoint me, int now, AppPalette p, bool selected) {
     final shown = !_hidden.contains(m.memberId);
     final l = context.l10n;
     final String subtitle;
+    var stale = false;
     if (fix == null) {
       subtitle = l.waiting;
     } else {
       final age = ((now - fix.timestampMs) / 1000).floor();
+      stale = age > kStaleAfterSeconds;
       subtitle =
           '${distanceLabel(l, distanceMeters(me, fix.point))} · ${ageLabel(l, age < 0 ? 0 : age)}';
     }
@@ -500,8 +576,9 @@ class _RadarScreenState extends State<RadarScreen> {
                 : _toggleSelect(m.memberId),
         title:
             Text(m.name, style: TextStyle(color: p.textPrimary, fontSize: 15)),
-        subtitle:
-            Text(subtitle, style: TextStyle(color: p.textMuted, fontSize: 13)),
+        subtitle: Text(subtitle,
+            style: TextStyle(
+                color: stale ? p.warn : p.textMuted, fontSize: 13)),
         trailing: Checkbox(
           value: shown,
           onChanged: (v) => setState(() {
@@ -519,4 +596,76 @@ class _RadarScreenState extends State<RadarScreen> {
 
   static String _mmss(int s) =>
       '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+}
+
+/// Contenu de la feuille du rendez-vous. Se ferme en renvoyant
+/// `(retirer, nom)`.
+class _MeetingSheet extends StatefulWidget {
+  final MeetingSpot? existing;
+  const _MeetingSheet({required this.existing});
+
+  @override
+  State<_MeetingSheet> createState() => _MeetingSheetState();
+}
+
+class _MeetingSheetState extends State<_MeetingSheet> {
+  late final TextEditingController _name =
+      TextEditingController(text: widget.existing?.label ?? '');
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  void _set() => Navigator.pop(context, (false, _name.text));
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final p = Theme.of(context).extension<AppPalette>()!;
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+            24, 0, 24, 16 + MediaQuery.viewInsetsOf(context).bottom),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l.meetingPoint, style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 6),
+            Text(l.meetingPointExplain,
+                style: TextStyle(color: p.textMuted, fontSize: 14)),
+            const SizedBox(height: 14),
+            TextField(
+              controller: _name,
+              maxLength: kMeetingLabelMax,
+              textCapitalization: TextCapitalization.sentences,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _set(),
+              decoration: InputDecoration(
+                labelText: l.meetingPointName,
+                hintText: l.meetingPointHint,
+                counterText: '',
+              ),
+            ),
+            const SizedBox(height: 14),
+            FilledButton.icon(
+              icon: const Icon(Icons.flag),
+              label: Text(l.meetingPointSetHere),
+              onPressed: _set,
+            ),
+            if (widget.existing != null) ...[
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.delete_outline),
+                label: Text(l.meetingPointRemove),
+                onPressed: () => Navigator.pop(context, (true, '')),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
 }

@@ -16,7 +16,7 @@ import 'widgets/festival_mode_card.dart';
 ///
 /// Augmenter [kTutorialVersion] quand le contenu change assez pour mériter
 /// d'être remontré une fois à ceux qui l'ont déjà vu.
-const int kTutorialVersion = 1;
+const int kTutorialVersion = 2;
 
 class TutorialPage {
   final String Function(AppLocalizations) title;
@@ -64,10 +64,40 @@ final List<TutorialPage> tutorialPages = [
   TutorialPage(
     title: (l) => l.tuto3Title,
     body: (l) => l.tuto3Body,
+    // La carte a une hauteur fixe : sur petit écran, on la réduit pour
+    // qu'elle tienne au-dessus du texte.
     illustration: (context) => const IgnorePointer(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [FestivalModeCard(controller: _DemoFestival())],
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: SizedBox(
+            width: 320, child: FestivalModeCard(controller: _DemoFestival())),
+      ),
+    ),
+  ),
+  TutorialPage(
+    title: (l) => l.tuto5Title,
+    body: (l) => l.tuto5Body,
+    illustration: (context) => IgnorePointer(
+      child: CompassView(
+        headingDegrees: 20,
+        guidedId: kPlaceTargetId,
+        targets: [
+          const RadarTarget(
+              memberId: 'tom',
+              name: 'Tom',
+              angleDegrees: 250,
+              radiusFraction: 0.8,
+              distanceMeters: 340,
+              freshnessSeconds: 3),
+          RadarTarget(
+              memberId: kPlaceTargetId,
+              name: context.l10n.meetingPoint,
+              angleDegrees: 320,
+              radiusFraction: 0.6,
+              distanceMeters: 85,
+              freshnessSeconds: 0,
+              isPlace: true),
+        ],
       ),
     ),
   ),
@@ -129,6 +159,8 @@ class _DemoFestival implements FestivalController {
   Future<bool> start() async => true;
   @override
   Future<void> stop() async {}
+  @override
+  Future<void> setDuration(int minutes) async {}
   @override
   Future<void> fixGps() async {}
   @override

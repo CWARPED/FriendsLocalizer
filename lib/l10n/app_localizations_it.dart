@@ -373,6 +373,52 @@ class AppLocalizationsIt extends AppLocalizations {
   String get themeDark => 'Scuro';
 
   @override
+  String autoStopAt(String time) {
+    return 'Si ferma: $time';
+  }
+
+  @override
+  String get noTimeLimit => 'Senza limite';
+
+  @override
+  String get change => 'Cambia';
+
+  @override
+  String get stayFindableFor => 'Fatti trovare per';
+
+  @override
+  String hoursShort(int n) {
+    return '$n h';
+  }
+
+  @override
+  String get meetingPoint => 'Punto d\'incontro';
+
+  @override
+  String get meetingPointExplain =>
+      'Metti un segnaposto dove sei. La bussola dei tuoi amici può puntarlo.';
+
+  @override
+  String get meetingPointName => 'Nome (facoltativo)';
+
+  @override
+  String get meetingPointHint => 'Tenda, auto…';
+
+  @override
+  String get meetingPointSetHere => 'Metti qui';
+
+  @override
+  String get meetingPointRemove => 'Rimuovi';
+
+  @override
+  String meetingPointBy(String name) {
+    return 'messo da $name';
+  }
+
+  @override
+  String get positionUnavailable => 'Posizione non disponibile';
+
+  @override
   String get skip => 'Salta';
 
   @override
@@ -400,7 +446,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get tuto3Body =>
-      'Attiva «Fatti trovare»: gli amici ti trovano anche a schermo spento. Se un\'impostazione del telefono lo impedisce, l\'app ti dice quale.';
+      'Attiva «Fatti trovare»: gli amici ti trovano anche a schermo spento, per il tempo che scegli. Se un\'impostazione del telefono lo impedisce, l\'app ti dice quale.';
 
   @override
   String get tuto4Title => 'Solo tra di voi';
@@ -408,4 +454,11 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get tuto4Body =>
       'La tua posizione è cifrata: la leggono solo i membri del gruppo. Viene inviata solo quando un amico la richiede.';
+
+  @override
+  String get tuto5Title => 'Datevi un punto d\'incontro';
+
+  @override
+  String get tuto5Body =>
+      'Tocca la bandierina per mettere un punto d\'incontro dove sei. I tuoi amici lo vedono e possono puntarci la bussola.';
 }

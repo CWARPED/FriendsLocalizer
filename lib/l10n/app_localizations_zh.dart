@@ -363,6 +363,51 @@ class AppLocalizationsZh extends AppLocalizations {
   String get themeDark => '深色';
 
   @override
+  String autoStopAt(String time) {
+    return '$time 停止';
+  }
+
+  @override
+  String get noTimeLimit => '不限时';
+
+  @override
+  String get change => '更改';
+
+  @override
+  String get stayFindableFor => '保持可定位时长';
+
+  @override
+  String hoursShort(int n) {
+    return '$n 小时';
+  }
+
+  @override
+  String get meetingPoint => '集合点';
+
+  @override
+  String get meetingPointExplain => '在你所在的位置放一个标记，朋友的指南针可以指向它。';
+
+  @override
+  String get meetingPointName => '名称（可选）';
+
+  @override
+  String get meetingPointHint => '帐篷、车…';
+
+  @override
+  String get meetingPointSetHere => '设在这里';
+
+  @override
+  String get meetingPointRemove => '移除';
+
+  @override
+  String meetingPointBy(String name) {
+    return '由$name设置';
+  }
+
+  @override
+  String get positionUnavailable => '无法获取位置';
+
+  @override
   String get skip => '跳过';
 
   @override
@@ -387,11 +432,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tuto3Title => '保持可定位';
 
   @override
-  String get tuto3Body => '开启“保持可定位”：熄屏时朋友也能找到你。如果手机的某项设置有妨碍，应用会告诉你是哪一项。';
+  String get tuto3Body =>
+      '开启“保持可定位”：熄屏时朋友也能找到你，时长由你选择。如果手机的某项设置有妨碍，应用会告诉你是哪一项。';
 
   @override
   String get tuto4Title => '只在你们之间';
 
   @override
   String get tuto4Body => '你的位置已加密：只有群组成员能读取。只有朋友请求时才会发送。';
+
+  @override
+  String get tuto5Title => '约个集合点';
+
+  @override
+  String get tuto5Body => '点一下旗子，在你所在的位置设一个集合点。朋友们都能看到，并让指南针指向它。';
 }

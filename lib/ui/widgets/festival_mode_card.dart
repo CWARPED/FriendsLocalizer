@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import '../festival_controller.dart';
+import '../festival_deadline.dart';
 import '../l10n.dart';
 import '../theme.dart';
 import 'app_card.dart';
@@ -22,6 +24,10 @@ class _FestivalModeCardState extends State<FestivalModeCard>
   FestivalStatus _status = const FestivalStatus(on: false);
   bool _busy = false;
 
+  /// Réveil unique à l'heure d'arrêt, pour que la carte repasse à « éteint »
+  /// si elle est restée à l'écran.
+  Timer? _expiry;
+
   late final FestivalController _controller =
       widget.controller ?? const DeviceFestivalController();
 
@@ -39,6 +45,7 @@ class _FestivalModeCardState extends State<FestivalModeCard>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _expiry?.cancel();
     super.dispose();
   }
 
@@ -51,7 +58,53 @@ class _FestivalModeCardState extends State<FestivalModeCard>
 
   Future<void> _refresh() async {
     final s = await _controller.status();
-    if (mounted) setState(() => _status = s);
+    if (!mounted) return;
+    setState(() => _status = s);
+    _expiry?.cancel();
+    _expiry = null;
+    final until = s.untilMs;
+    if (s.on && until != null) {
+      final left = until - DateTime.now().millisecondsSinceEpoch;
+      // Le service vérifie toutes les 30 s : on relit un peu après.
+      if (left > 0) {
+        _expiry = Timer(Duration(milliseconds: left + 40000), _refresh);
+      }
+    }
+  }
+
+  /// Feuille de choix de la durée ; l'heure d'arrêt repart de maintenant.
+  Future<void> _pickDuration() async {
+    final l = context.l10n;
+    final current = _status.untilMs == null ? 0 : _status.durationMinutes;
+    final picked = await showModalBottomSheet<int>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(l.stayFindableFor,
+                    style: Theme.of(context).textTheme.titleMedium),
+              ),
+            ),
+            for (final m in [...kFestivalDurationsMin, 0])
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+                title: Text(m == 0 ? l.noTimeLimit : l.hoursShort(m ~/ 60)),
+                trailing: m == current ? const Icon(Icons.check) : null,
+                onTap: () => Navigator.pop(context, m),
+              ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    await _fix(() => _controller.setDuration(picked));
   }
 
   Future<void> _toggle(bool v) async {
@@ -124,6 +177,7 @@ class _FestivalModeCardState extends State<FestivalModeCard>
           ),
           if (s.on) ...[
             const SizedBox(height: 10),
+            _durationLine(p, s),
             if (s.ready)
               _line(p, ok: true, text: l.allReady)
             else ...[
@@ -156,6 +210,31 @@ class _FestivalModeCardState extends State<FestivalModeCard>
           ],
         ],
       ),
+    );
+  }
+
+  /// Durée : « Arrêt à 03:15 » ou « Sans limite », avec le bouton Changer.
+  Widget _durationLine(AppPalette p, FestivalStatus s) {
+    final l = context.l10n;
+    final until = s.untilMs;
+    final text = until == null
+        ? l.noTimeLimit
+        : l.autoStopAt(TimeOfDay.fromDateTime(
+                DateTime.fromMillisecondsSinceEpoch(until))
+            .format(context));
+    return Row(
+      children: [
+        Icon(Icons.timer_outlined, size: 20, color: p.textMuted),
+        const SizedBox(width: 10),
+        Expanded(
+          child:
+              Text(text, style: TextStyle(color: p.textPrimary, fontSize: 14)),
+        ),
+        TextButton(
+          onPressed: _busy ? null : _pickDuration,
+          child: Text(l.change),
+        ),
+      ],
     );
   }
 

@@ -67,4 +67,14 @@ abstract class AppRepository extends ChangeNotifier {
   });
 
   LocatedPosition? located(String responderId);
+
+  /// Rendez-vous du groupe (`null` = aucun).
+  MeetingSpot? meetingPoint(String groupId);
+
+  /// Pose le rendez-vous du groupe LÀ OÙ JE SUIS (remplace l'ancien) et le
+  /// partage, chiffré, avec le groupe. False si ma position est inconnue.
+  Future<bool> setMeetingPoint(String groupId, {String label = ''});
+
+  /// Retire le rendez-vous du groupe, pour tout le monde.
+  Future<void> clearMeetingPoint(String groupId);
 }

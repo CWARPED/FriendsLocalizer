@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'festival_deadline.dart';
 import 'festival_task_handler.dart';
 import 'l10n.dart';
 
@@ -56,10 +57,59 @@ class FestivalMode {
     final notif = await FlutterForegroundTask.requestNotificationPermission();
     if (notif != NotificationPermission.granted) return false;
 
-    // 3) Démarrage du service.
+    // 3) Heure d'arrêt, écrite AVANT le démarrage : le service la lit en
+    //    démarrant. Elle reprend la dernière durée choisie.
+    final prefs = await SharedPreferences.getInstance();
+    await _writeUntil(
+        prefs,
+        festivalUntil(DateTime.now().millisecondsSinceEpoch,
+            prefs.getInt(kFestivalDurationKey) ?? 0));
+
+    // 4) Démarrage du service.
     final ok = await _startService();
-    if (ok) await _setEnabled(true); // mémorise l'intention (relance au démarrage)
+    if (ok) {
+      await _setEnabled(true); // mémorise l'intention (relance au démarrage)
+    } else {
+      await _writeUntil(prefs, null);
+    }
     return ok;
+  }
+
+  static Future<void> _writeUntil(SharedPreferences prefs, int? untilMs) async {
+    if (untilMs == null) {
+      await prefs.remove(kFestivalUntilKey);
+    } else {
+      await prefs.setInt(kFestivalUntilKey, untilMs);
+    }
+  }
+
+  /// Heure d'arrêt automatique en cours (`null` = sans limite).
+  static Future<int?> untilMs() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.reload(); // le service a pu l'effacer en s'arrêtant
+    return prefs.getInt(kFestivalUntilKey);
+  }
+
+  /// Dernière durée choisie, en minutes (0 = sans limite).
+  static Future<int> durationMinutes() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getInt(kFestivalDurationKey) ?? 0;
+  }
+
+  /// Choisit la durée. Si le mode tourne, l'heure d'arrêt repart de
+  /// maintenant et le service en est prévenu.
+  static Future<void> setDuration(int minutes) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(kFestivalDurationKey, minutes);
+    if (!Platform.isAndroid && !Platform.isIOS) return;
+    if (!await FlutterForegroundTask.isRunningService) return;
+    await _writeUntil(prefs,
+        festivalUntil(DateTime.now().millisecondsSinceEpoch, minutes));
+    try {
+      FlutterForegroundTask.sendDataToTask(kFestivalDeadline);
+    } catch (_) {
+      // service arrêté entre-temps : rien à prévenir
+    }
   }
 
   static Future<bool> _startService() async {
@@ -73,6 +123,7 @@ class FestivalMode {
 
   static Future<void> stop() async {
     await _setEnabled(false);
+    await _writeUntil(await SharedPreferences.getInstance(), null);
     if (!await FlutterForegroundTask.isRunningService) return;
     await FlutterForegroundTask.stopService();
   }
@@ -90,7 +141,7 @@ class FestivalMode {
     }
   }
 
-  static const String _kEnabledKey = 'festivalModeEnabled';
+  static const String _kEnabledKey = kFestivalEnabledKey;
 
   static Future<void> _setEnabled(bool v) async {
     final prefs = await SharedPreferences.getInstance();
@@ -104,8 +155,16 @@ class FestivalMode {
     if (!Platform.isAndroid && !Platform.isIOS) return;
     try {
       final prefs = await SharedPreferences.getInstance();
+      await prefs.reload(); // le service a pu s'arrêter tout seul (durée)
       if (prefs.getBool(_kEnabledKey) != true) return;
       if (await FlutterForegroundTask.isRunningService) return; // déjà actif
+      // Durée écoulée pendant que tout était éteint : on ne relance pas.
+      if (festivalExpired(prefs.getInt(kFestivalUntilKey),
+          DateTime.now().millisecondsSinceEpoch)) {
+        await prefs.setBool(_kEnabledKey, false);
+        await prefs.remove(kFestivalUntilKey);
+        return;
+      }
       final perm = await Geolocator.checkPermission();
       if (perm == LocationPermission.denied ||
           perm == LocationPermission.deniedForever) {

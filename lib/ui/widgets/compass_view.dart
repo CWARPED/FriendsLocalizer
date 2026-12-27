@@ -68,9 +68,8 @@ class _CompassViewState extends State<CompassView>
     for (final t in widget.targets) {
       if (t.memberId == widget.guidedId) guided = t;
     }
-    final guidedColor = guided == null
-        ? p.textMuted
-        : colorForMember(guided.memberId, brightness: brightness);
+    final guidedColor =
+        guided == null ? p.textMuted : _colorOf(guided, brightness, p);
     final dial = AspectRatio(
       aspectRatio: 1,
       child: LayoutBuilder(
@@ -134,15 +133,7 @@ class _CompassViewState extends State<CompassView>
                     height: 1.05,
                     fontWeight: FontWeight.w800),
               ),
-              Text(
-                '${guided.name} · ${ageLabel(l, guided.freshnessSeconds)}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                    color: guidedColor,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700),
-              ),
+              _who(guided, guidedColor, p, l),
             ],
           );
     return Column(
@@ -155,15 +146,90 @@ class _CompassViewState extends State<CompassView>
     );
   }
 
+  /// Un ami a sa couleur ; le rendez-vous (un endroit) est en couleur neutre
+  /// pour ne ressembler à aucun ami.
+  Color _colorOf(RadarTarget t, Brightness brightness, AppPalette p) => t.isPlace
+      ? p.textPrimary
+      : colorForMember(t.memberId, brightness: brightness);
+
+  /// Prénom + âge de la position. Une position ancienne (l'ami a pu bouger)
+  /// est signalée : horloge et âge en couleur d'alerte.
+  Widget _who(RadarTarget t, Color color, AppPalette p, AppLocalizations l) {
+    final stale = t.freshnessSeconds > kStaleAfterSeconds;
+    final style =
+        TextStyle(color: color, fontSize: 18, fontWeight: FontWeight.w700);
+    if (t.isPlace) {
+      // Un endroit ne bouge pas : son nom suffit, sans âge.
+      return Row(
+        key: const ValueKey('guided-place'),
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.flag, size: 20, color: color),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(t.name,
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
+          ),
+        ],
+      );
+    }
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (stale) ...[
+          Icon(Icons.history, size: 20, color: p.warn),
+          const SizedBox(width: 6),
+        ],
+        Flexible(
+          child: Text.rich(
+            TextSpan(children: [
+              TextSpan(text: '${t.name} · '),
+              TextSpan(
+                  text: ageLabel(l, t.freshnessSeconds),
+                  style: stale ? TextStyle(color: p.warn) : null),
+            ]),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: style,
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _marker(RadarTarget t, double size, double rim, Brightness brightness,
       AppPalette p) {
     final a = t.angleDegrees * math.pi / 180;
     final cx = size / 2 + rim * math.sin(a);
     final cy = size / 2 - rim * math.cos(a);
-    final color = colorForMember(t.memberId, brightness: brightness);
+    final color = _colorOf(t, brightness, p);
     final guided = t.memberId == widget.guidedId;
     final stale = t.freshnessSeconds > kStaleAfterSeconds;
     final d = guided ? 26.0 : 20.0;
+    // Rendez-vous : un drapeau dans une pastille, pas un point d'ami.
+    final Widget dot = t.isPlace
+        ? Container(
+            width: d + 6,
+            height: d + 6,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: p.radarFace,
+              shape: BoxShape.circle,
+              border: Border.all(color: color, width: guided ? 3 : 2),
+            ),
+            child: Icon(Icons.flag, size: d - 6, color: color),
+          )
+        : Container(
+            width: d,
+            height: d,
+            decoration: BoxDecoration(
+              color: stale ? p.radarFace : color,
+              shape: BoxShape.circle,
+              border: Border.all(
+                  color: guided ? p.textPrimary : color,
+                  width: guided ? 3 : (stale ? 3 : 0)),
+            ),
+          );
     const hit = 44.0; // zone tactile confortable
     return Positioned(
       left: cx - hit / 2,
@@ -178,19 +244,7 @@ class _CompassViewState extends State<CompassView>
           onTap: widget.onSelect == null
               ? null
               : () => widget.onSelect!(t.memberId),
-          child: Center(
-            child: Container(
-              width: d,
-              height: d,
-              decoration: BoxDecoration(
-                color: stale ? p.radarFace : color,
-                shape: BoxShape.circle,
-                border: Border.all(
-                    color: guided ? p.textPrimary : color,
-                    width: guided ? 3 : (stale ? 3 : 0)),
-              ),
-            ),
-          ),
+          child: Center(child: dot),
         ),
       ),
     );

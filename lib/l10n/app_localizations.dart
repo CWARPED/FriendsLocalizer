@@ -766,6 +766,84 @@ abstract class AppLocalizations {
   /// **'Sombre'**
   String get themeDark;
 
+  /// « Rester trouvable » s'arrêtera tout seul à cette heure ; time = heure, ex. 03:15
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrêt à {time}'**
+  String autoStopAt(String time);
+
+  /// Choix de durée : pas d'arrêt automatique. Court
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans limite'**
+  String get noTimeLimit;
+
+  /// Bouton court
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer'**
+  String get change;
+
+  /// Titre de la liste des durées (1 h, 4 h, 12 h, Sans limite)
+  ///
+  /// In fr, this message translates to:
+  /// **'Rester trouvable pendant'**
+  String get stayFindableFor;
+
+  /// Durée en heures, abréviation ; ex. 4 h
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} h'**
+  String hoursShort(int n);
+
+  /// NOM DE LA FONCTION : un repère posé pour le groupe, vers lequel la boussole peut pointer. 1-2 mots
+  ///
+  /// In fr, this message translates to:
+  /// **'Rendez-vous'**
+  String get meetingPoint;
+
+  /// Explication dans la feuille du rendez-vous, 1-2 lignes
+  ///
+  /// In fr, this message translates to:
+  /// **'Pose un repère là où tu es. La boussole de tes amis peut y pointer.'**
+  String get meetingPointExplain;
+
+  /// Libellé de champ : nom du rendez-vous
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom (facultatif)'**
+  String get meetingPointName;
+
+  /// Exemples de noms de rendez-vous, dans le champ vide
+  ///
+  /// In fr, this message translates to:
+  /// **'Tente, voiture…'**
+  String get meetingPointHint;
+
+  /// Bouton : poser le rendez-vous à ma position actuelle. Court
+  ///
+  /// In fr, this message translates to:
+  /// **'Poser ici'**
+  String get meetingPointSetHere;
+
+  /// Bouton : supprimer le rendez-vous. Court
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get meetingPointRemove;
+
+  /// Qui a posé le rendez-vous ; minuscule, s'affiche après une distance
+  ///
+  /// In fr, this message translates to:
+  /// **'posé par {name}'**
+  String meetingPointBy(String name);
+
+  /// Message bref : le GPS n'a pas encore de position
+  ///
+  /// In fr, this message translates to:
+  /// **'Position indisponible'**
+  String get positionUnavailable;
+
   /// Bouton du tutoriel
   ///
   /// In fr, this message translates to:
@@ -817,7 +895,7 @@ abstract class AppLocalizations {
   /// Tutoriel 3, texte (170 caractères max). Le nom entre guillemets doit être IDENTIQUE à la clé stayFindable
   ///
   /// In fr, this message translates to:
-  /// **'Active « Rester trouvable » : tes amis te trouvent même écran éteint. Si un réglage du téléphone gêne, l\'app te dit lequel.'**
+  /// **'Active « Rester trouvable » : tes amis te trouvent même écran éteint, pour la durée que tu choisis. Si un réglage du téléphone gêne, l\'app te dit lequel.'**
   String get tuto3Body;
 
   /// Tutoriel 4, titre (28 caractères max)
@@ -831,6 +909,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ta position est chiffrée : seuls les membres du groupe la lisent. Elle n\'est envoyée que lorsqu\'un ami la demande.'**
   String get tuto4Body;
+
+  /// Tutoriel, page du rendez-vous : titre (28 caractères max)
+  ///
+  /// In fr, this message translates to:
+  /// **'Donnez-vous rendez-vous'**
+  String get tuto5Title;
+
+  /// Tutoriel, page du rendez-vous : texte (170 caractères max). Le drapeau est le bouton en haut de la boussole
+  ///
+  /// In fr, this message translates to:
+  /// **'Touche le drapeau pour poser un rendez-vous là où tu es. Tes amis le voient et peuvent y pointer leur boussole.'**
+  String get tuto5Body;
 }
 
 class _AppLocalizationsDelegate

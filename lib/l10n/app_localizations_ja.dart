@@ -364,6 +364,51 @@ class AppLocalizationsJa extends AppLocalizations {
   String get themeDark => 'ダーク';
 
   @override
+  String autoStopAt(String time) {
+    return '$timeに停止';
+  }
+
+  @override
+  String get noTimeLimit => '制限なし';
+
+  @override
+  String get change => '変更';
+
+  @override
+  String get stayFindableFor => '見つかる状態を続ける時間';
+
+  @override
+  String hoursShort(int n) {
+    return '$n時間';
+  }
+
+  @override
+  String get meetingPoint => '待ち合わせ場所';
+
+  @override
+  String get meetingPointExplain => '今いる場所に目印を置きます。友達のコンパスがそこを指せます。';
+
+  @override
+  String get meetingPointName => '名前（任意）';
+
+  @override
+  String get meetingPointHint => 'テント、車…';
+
+  @override
+  String get meetingPointSetHere => 'ここに置く';
+
+  @override
+  String get meetingPointRemove => '削除';
+
+  @override
+  String meetingPointBy(String name) {
+    return '$nameさんが設定';
+  }
+
+  @override
+  String get positionUnavailable => '位置情報を取得できません';
+
+  @override
   String get skip => 'スキップ';
 
   @override
@@ -390,7 +435,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tuto3Body =>
-      '「いつでも見つかる」をオンにすると、画面がオフでも友達があなたを見つけられます。端末の設定が妨げになっているときは、アプリがどの設定かをお知らせします。';
+      '「いつでも見つかる」をオンにすると、画面がオフでも、選んだ時間のあいだ友達があなたを見つけられます。端末の設定が妨げになっているときは、アプリがお知らせします。';
 
   @override
   String get tuto4Title => '仲間だけの共有';
@@ -398,4 +443,11 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get tuto4Body =>
       'あなたの位置は暗号化され、グループのメンバーしか読めません。送信されるのは、友達がリクエストしたときだけです。';
+
+  @override
+  String get tuto5Title => '待ち合わせ場所を決めよう';
+
+  @override
+  String get tuto5Body =>
+      '旗をタップすると、今いる場所に待ち合わせ場所を置けます。友達にも表示され、コンパスをそこに向けられます。';
 }

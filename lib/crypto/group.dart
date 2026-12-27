@@ -26,11 +26,17 @@ class GroupKeys {
   /// Le relais le voit, mais il ne sert à rien d'autre qu'à parler au relais.
   final String relayToken;
 
+  /// Emplacement du rendez-vous du groupe dans l'annuaire du relais (info
+  /// "fl-rdv-slot", 64 hex) : même forme qu'un emplacement de membre, le
+  /// relais ne peut pas les distinguer.
+  final String meetingSlot;
+
   const GroupKeys({
     required this.encryption,
     required this.directory,
     required this.channelId,
     required this.relayToken,
+    required this.meetingSlot,
   });
 }
 
@@ -67,12 +73,14 @@ class Group {
   Future<GroupKeys> _computeKeys() async {
     final chan = await _derive('fl-chan', 16);
     final auth = await _derive('fl-auth', 32);
+    final rdv = await _derive('fl-rdv-slot', 32);
     return GroupKeys(
       encryption: await _derive('fl-enc', 32),
       directory: await _derive('fl-dir', 32),
       channelId:
           chan.map((b) => b.toRadixString(16).padLeft(2, '0')).join(),
       relayToken: base64Url.encode(auth).replaceAll('=', ''),
+      meetingSlot: rdv.map((b) => b.toRadixString(16).padLeft(2, '0')).join(),
     );
   }
 

@@ -24,6 +24,12 @@ class FestivalStatus {
   /// le réseau écran éteint).
   final bool batteryUnrestricted;
 
+  /// Heure d'arrêt automatique (ms depuis 1970) ; `null` = sans limite.
+  final int? untilMs;
+
+  /// Durée choisie, en minutes (0 = sans limite).
+  final int durationMinutes;
+
   const FestivalStatus({
     required this.on,
     this.gpsOn = true,
@@ -31,6 +37,8 @@ class FestivalStatus {
     this.locationAlways = true,
     this.notifications = true,
     this.batteryUnrestricted = true,
+    this.untilMs,
+    this.durationMinutes = 0,
   });
 
   bool get ready =>
@@ -50,6 +58,10 @@ abstract class FestivalController {
   Future<bool> start();
   Future<void> stop();
 
+  /// Choisit la durée (minutes ; 0 = sans limite). Si le mode tourne, l'heure
+  /// d'arrêt repart de maintenant.
+  Future<void> setDuration(int minutes);
+
   Future<void> fixGps();
   Future<void> fixLocation();
   Future<void> fixNotifications();
@@ -68,7 +80,12 @@ class DeviceFestivalController implements FestivalController {
         locationAlways: await FestivalMode.isAlways(),
         notifications: await FestivalMode.notificationsGranted(),
         batteryUnrestricted: await FestivalMode.isBatteryUnrestricted(),
+        untilMs: await FestivalMode.untilMs(),
+        durationMinutes: await FestivalMode.durationMinutes(),
       );
+
+  @override
+  Future<void> setDuration(int minutes) => FestivalMode.setDuration(minutes);
 
   @override
   Future<bool> start() => FestivalMode.start();

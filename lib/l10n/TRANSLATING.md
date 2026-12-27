@@ -35,6 +35,9 @@ Positions are end-to-end encrypted.
 9. `stayFindable` is the NAME of a feature (stay locatable by friends even
    with the screen off). Pick a short natural name, and use exactly that same
    name, in your language's quotation marks, inside `tuto3Body`.
+    `meetingPoint` is the NAME of another feature: a marker dropped for the
+    group ("let's meet here") that the compass can point to. One or two words,
+    reused as is in `tuto5Title` / `tuto5Body`.
 10. `compassN/E/S/W`: the single letter or character your language prints on a
     compass (German N O S W, Japanese 北 東 南 西, Arabic ش ق ج غ…).
 11. `distanceMeters` / `distanceKm`: keep `{n}` and use the unit symbol people

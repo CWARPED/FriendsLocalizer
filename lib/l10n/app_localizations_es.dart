@@ -372,6 +372,52 @@ class AppLocalizationsEs extends AppLocalizations {
   String get themeDark => 'Oscuro';
 
   @override
+  String autoStopAt(String time) {
+    return 'Se detiene: $time';
+  }
+
+  @override
+  String get noTimeLimit => 'Sin límite';
+
+  @override
+  String get change => 'Cambiar';
+
+  @override
+  String get stayFindableFor => 'Seguir localizable durante';
+
+  @override
+  String hoursShort(int n) {
+    return '$n h';
+  }
+
+  @override
+  String get meetingPoint => 'Punto de encuentro';
+
+  @override
+  String get meetingPointExplain =>
+      'Deja una marca donde estás. La brújula de tus amigos puede apuntar a ella.';
+
+  @override
+  String get meetingPointName => 'Nombre (opcional)';
+
+  @override
+  String get meetingPointHint => 'Tienda, coche…';
+
+  @override
+  String get meetingPointSetHere => 'Marcar aquí';
+
+  @override
+  String get meetingPointRemove => 'Quitar';
+
+  @override
+  String meetingPointBy(String name) {
+    return 'puesto por $name';
+  }
+
+  @override
+  String get positionUnavailable => 'Posición no disponible';
+
+  @override
   String get skip => 'Omitir';
 
   @override
@@ -399,7 +445,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tuto3Body =>
-      'Activa «Seguir localizable»: tus amigos te encuentran incluso con la pantalla apagada. Si algún ajuste del teléfono lo impide, la app te dice cuál.';
+      'Activa «Seguir localizable»: tus amigos te encuentran con la pantalla apagada, el tiempo que elijas. Si un ajuste del teléfono lo impide, la app te dice cuál.';
 
   @override
   String get tuto4Title => 'Solo entre amigos';
@@ -407,4 +453,11 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get tuto4Body =>
       'Tu posición está cifrada: solo los miembros del grupo pueden leerla. Solo se envía cuando un amigo la pide.';
+
+  @override
+  String get tuto5Title => 'Queda con tus amigos';
+
+  @override
+  String get tuto5Body =>
+      'Toca la bandera para fijar un punto de encuentro donde estás. Tus amigos lo ven y pueden apuntar su brújula hacia él.';
 }

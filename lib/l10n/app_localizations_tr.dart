@@ -368,6 +368,52 @@ class AppLocalizationsTr extends AppLocalizations {
   String get themeDark => 'Koyu';
 
   @override
+  String autoStopAt(String time) {
+    return 'Bitiş: $time';
+  }
+
+  @override
+  String get noTimeLimit => 'Süresiz';
+
+  @override
+  String get change => 'Değiştir';
+
+  @override
+  String get stayFindableFor => 'Bulunabilir kalma süresi';
+
+  @override
+  String hoursShort(int n) {
+    return '$n sa';
+  }
+
+  @override
+  String get meetingPoint => 'Buluşma noktası';
+
+  @override
+  String get meetingPointExplain =>
+      'Bulunduğun yere bir işaret bırak. Arkadaşlarının pusulası onu gösterebilir.';
+
+  @override
+  String get meetingPointName => 'Ad (isteğe bağlı)';
+
+  @override
+  String get meetingPointHint => 'Çadır, araba…';
+
+  @override
+  String get meetingPointSetHere => 'Buraya koy';
+
+  @override
+  String get meetingPointRemove => 'Kaldır';
+
+  @override
+  String meetingPointBy(String name) {
+    return '$name koydu';
+  }
+
+  @override
+  String get positionUnavailable => 'Konum alınamıyor';
+
+  @override
   String get skip => 'Geç';
 
   @override
@@ -395,7 +441,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get tuto3Body =>
-      '“Bulunabilir kal” özelliğini aç: arkadaşların ekran kapalıyken bile seni bulur. Bir telefon ayarı engel olursa uygulama hangisi olduğunu söyler.';
+      '“Bulunabilir kal” özelliğini aç: arkadaşların ekran kapalıyken bile, seçtiğin süre boyunca seni bulur. Bir telefon ayarı engel olursa uygulama hangisi olduğunu söyler.';
 
   @override
   String get tuto4Title => 'Yalnızca aranızda';
@@ -403,4 +449,11 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get tuto4Body =>
       'Konumun şifrelenir: yalnızca grup üyeleri okuyabilir. Yalnızca bir arkadaşın istediğinde gönderilir.';
+
+  @override
+  String get tuto5Title => 'Buluşma noktası belirleyin';
+
+  @override
+  String get tuto5Body =>
+      'Bulunduğun yere buluşma noktası koymak için bayrağa dokun. Arkadaşların onu görür ve pusulalarını ona çevirebilir.';
 }

@@ -374,6 +374,52 @@ class AppLocalizationsDe extends AppLocalizations {
   String get themeDark => 'Dunkel';
 
   @override
+  String autoStopAt(String time) {
+    return 'Endet um $time';
+  }
+
+  @override
+  String get noTimeLimit => 'Ohne Limit';
+
+  @override
+  String get change => 'Ändern';
+
+  @override
+  String get stayFindableFor => 'Auffindbar bleiben für';
+
+  @override
+  String hoursShort(int n) {
+    return '$n Std.';
+  }
+
+  @override
+  String get meetingPoint => 'Treffpunkt';
+
+  @override
+  String get meetingPointExplain =>
+      'Setze eine Markierung dort, wo du bist. Der Kompass deiner Freunde kann darauf zeigen.';
+
+  @override
+  String get meetingPointName => 'Name (optional)';
+
+  @override
+  String get meetingPointHint => 'Zelt, Auto …';
+
+  @override
+  String get meetingPointSetHere => 'Hier setzen';
+
+  @override
+  String get meetingPointRemove => 'Entfernen';
+
+  @override
+  String meetingPointBy(String name) {
+    return 'gesetzt von $name';
+  }
+
+  @override
+  String get positionUnavailable => 'Standort nicht verfügbar';
+
+  @override
   String get skip => 'Überspringen';
 
   @override
@@ -401,7 +447,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get tuto3Body =>
-      'Aktiviere „Auffindbar bleiben“: Freunde finden dich auch bei ausgeschaltetem Bildschirm. Stört eine Handy-Einstellung, sagt dir die App, welche.';
+      'Aktiviere „Auffindbar bleiben“: Freunde finden dich auch bei ausgeschaltetem Bildschirm, so lange du willst. Stört eine Handy-Einstellung, sagt dir die App, welche.';
 
   @override
   String get tuto4Title => 'Nur unter euch';
@@ -409,4 +455,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get tuto4Body =>
       'Dein Standort ist verschlüsselt: Nur Gruppenmitglieder können ihn lesen. Er wird nur gesendet, wenn ein Freund danach fragt.';
+
+  @override
+  String get tuto5Title => 'Macht einen Treffpunkt aus';
+
+  @override
+  String get tuto5Body =>
+      'Tippe auf die Fahne, um dort, wo du bist, einen Treffpunkt zu setzen. Deine Freunde sehen ihn und können ihren Kompass darauf richten.';
 }

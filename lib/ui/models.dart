@@ -1,3 +1,19 @@
+import '../app/geo.dart';
+
+/// Rendez-vous d'un groupe, tel qu'affiché : un endroit vers lequel la
+/// boussole peut pointer.
+class MeetingSpot {
+  final GeoPoint point;
+
+  /// Nom libre (« Tente »…), éventuellement vide.
+  final String label;
+
+  /// Prénom de celui qui l'a posé ('' si inconnu).
+  final String byName;
+  final int timestampMs;
+  const MeetingSpot(this.point, this.label, this.byName, this.timestampMs);
+}
+
 /// Préférence de thème de l'utilisateur.
 enum AppThemeChoice { auto, light, dark }
 

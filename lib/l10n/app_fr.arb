@@ -482,6 +482,73 @@
   "@themeDark": {
     "description": "Choix de thème. Très court"
   },
+  "autoStopAt": "Arrêt à {time}",
+  "@autoStopAt": {
+    "description": "« Rester trouvable » s'arrêtera tout seul à cette heure ; time = heure, ex. 03:15",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "noTimeLimit": "Sans limite",
+  "@noTimeLimit": {
+    "description": "Choix de durée : pas d'arrêt automatique. Court"
+  },
+  "change": "Changer",
+  "@change": {
+    "description": "Bouton court"
+  },
+  "stayFindableFor": "Rester trouvable pendant",
+  "@stayFindableFor": {
+    "description": "Titre de la liste des durées (1 h, 4 h, 12 h, Sans limite)"
+  },
+  "hoursShort": "{n} h",
+  "@hoursShort": {
+    "description": "Durée en heures, abréviation ; ex. 4 h",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "meetingPoint": "Rendez-vous",
+  "@meetingPoint": {
+    "description": "NOM DE LA FONCTION : un repère posé pour le groupe, vers lequel la boussole peut pointer. 1-2 mots"
+  },
+  "meetingPointExplain": "Pose un repère là où tu es. La boussole de tes amis peut y pointer.",
+  "@meetingPointExplain": {
+    "description": "Explication dans la feuille du rendez-vous, 1-2 lignes"
+  },
+  "meetingPointName": "Nom (facultatif)",
+  "@meetingPointName": {
+    "description": "Libellé de champ : nom du rendez-vous"
+  },
+  "meetingPointHint": "Tente, voiture…",
+  "@meetingPointHint": {
+    "description": "Exemples de noms de rendez-vous, dans le champ vide"
+  },
+  "meetingPointSetHere": "Poser ici",
+  "@meetingPointSetHere": {
+    "description": "Bouton : poser le rendez-vous à ma position actuelle. Court"
+  },
+  "meetingPointRemove": "Retirer",
+  "@meetingPointRemove": {
+    "description": "Bouton : supprimer le rendez-vous. Court"
+  },
+  "meetingPointBy": "posé par {name}",
+  "@meetingPointBy": {
+    "description": "Qui a posé le rendez-vous ; minuscule, s'affiche après une distance",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "positionUnavailable": "Position indisponible",
+  "@positionUnavailable": {
+    "description": "Message bref : le GPS n'a pas encore de position"
+  },
   "skip": "Passer",
   "@skip": {
     "description": "Bouton du tutoriel"
@@ -514,7 +581,7 @@
   "@tuto3Title": {
     "description": "Tutoriel 3, titre (28 caractères max)"
   },
-  "tuto3Body": "Active « Rester trouvable » : tes amis te trouvent même écran éteint. Si un réglage du téléphone gêne, l'app te dit lequel.",
+  "tuto3Body": "Active « Rester trouvable » : tes amis te trouvent même écran éteint, pour la durée que tu choisis. Si un réglage du téléphone gêne, l'app te dit lequel.",
   "@tuto3Body": {
     "description": "Tutoriel 3, texte (170 caractères max). Le nom entre guillemets doit être IDENTIQUE à la clé stayFindable"
   },
@@ -525,5 +592,13 @@
   "tuto4Body": "Ta position est chiffrée : seuls les membres du groupe la lisent. Elle n'est envoyée que lorsqu'un ami la demande.",
   "@tuto4Body": {
     "description": "Tutoriel 4, texte (170 caractères max)"
+  },
+  "tuto5Title": "Donnez-vous rendez-vous",
+  "@tuto5Title": {
+    "description": "Tutoriel, page du rendez-vous : titre (28 caractères max)"
+  },
+  "tuto5Body": "Touche le drapeau pour poser un rendez-vous là où tu es. Tes amis le voient et peuvent y pointer leur boussole.",
+  "@tuto5Body": {
+    "description": "Tutoriel, page du rendez-vous : texte (170 caractères max). Le drapeau est le bouton en haut de la boussole"
   }
 }

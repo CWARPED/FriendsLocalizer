@@ -43,6 +43,10 @@ class RadarTarget {
   final double radiusFraction; // 0..1
   final double distanceMeters;
   final int freshnessSeconds;
+
+  /// Vrai pour un ENDROIT (le rendez-vous du groupe), faux pour un ami. Un
+  /// endroit ne bouge pas : pas d'âge, jamais « ancien », dessiné en drapeau.
+  final bool isPlace;
   const RadarTarget({
     required this.memberId,
     required this.name,
@@ -50,7 +54,31 @@ class RadarTarget {
     required this.radiusFraction,
     required this.distanceMeters,
     required this.freshnessSeconds,
+    this.isPlace = false,
   });
+}
+
+/// Identifiant de cible du rendez-vous (ne peut pas être celui d'un membre :
+/// ceux-ci sont en hexadécimal).
+const String kPlaceTargetId = '@rdv';
+
+/// Cible « endroit » (rendez-vous) à dessiner comme un ami sur le radar.
+RadarTarget placeTarget({
+  required GeoPoint me,
+  required double headingDegrees,
+  required GeoPoint place,
+  required String name,
+}) {
+  final d = distanceMeters(me, place);
+  return RadarTarget(
+    memberId: kPlaceTargetId,
+    name: name,
+    angleDegrees: radarAngleDegrees(me, place, headingDegrees),
+    radiusFraction: radarRadiusFraction(d),
+    distanceMeters: d,
+    freshnessSeconds: 0,
+    isPlace: true,
+  );
 }
 
 /// Entrée d'assemblage : un membre et sa dernière position connue (ou null).

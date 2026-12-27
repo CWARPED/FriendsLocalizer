@@ -373,6 +373,52 @@ class AppLocalizationsAr extends AppLocalizations {
   String get themeDark => 'داكن';
 
   @override
+  String autoStopAt(String time) {
+    return 'يتوقف عند $time';
+  }
+
+  @override
+  String get noTimeLimit => 'بلا حد';
+
+  @override
+  String get change => 'تغيير';
+
+  @override
+  String get stayFindableFor => 'البقاء ظاهرًا لمدة';
+
+  @override
+  String hoursShort(int n) {
+    return '$n س';
+  }
+
+  @override
+  String get meetingPoint => 'نقطة اللقاء';
+
+  @override
+  String get meetingPointExplain =>
+      'ضع علامة حيث أنت. يمكن لبوصلة أصدقائك أن تشير إليها.';
+
+  @override
+  String get meetingPointName => 'الاسم (اختياري)';
+
+  @override
+  String get meetingPointHint => 'خيمة، سيارة…';
+
+  @override
+  String get meetingPointSetHere => 'ضع هنا';
+
+  @override
+  String get meetingPointRemove => 'إزالة';
+
+  @override
+  String meetingPointBy(String name) {
+    return 'وضعها $name';
+  }
+
+  @override
+  String get positionUnavailable => 'الموقع غير متاح';
+
+  @override
   String get skip => 'تخطي';
 
   @override
@@ -400,7 +446,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tuto3Body =>
-      'فعّل «البقاء ظاهرًا»: يجدك أصدقاؤك حتى والشاشة مطفأة. وإن أعاق ذلك أحد إعدادات الهاتف، أخبرك التطبيق به.';
+      'فعّل «البقاء ظاهرًا»: يجدك أصدقاؤك حتى والشاشة مطفأة، للمدة التي تختارها. وإن أعاق ذلك أحد إعدادات الهاتف، أخبرك التطبيق به.';
 
   @override
   String get tuto4Title => 'بينكم فقط';
@@ -408,4 +454,11 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get tuto4Body =>
       'موقعك مشفّر: لا يقرؤه إلا أعضاء المجموعة. ولا يُرسَل إلا عندما يطلبه صديق.';
+
+  @override
+  String get tuto5Title => 'اتفقوا على نقطة لقاء';
+
+  @override
+  String get tuto5Body =>
+      'اضغط على العلم لوضع نقطة لقاء حيث أنت. يراها أصدقاؤك ويمكنهم توجيه بوصلتهم إليها.';
 }

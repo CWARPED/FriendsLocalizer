@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import '../crypto/directory_card.dart';
 import '../crypto/identity.dart';
 import '../crypto/group.dart';
+import '../crypto/meeting_point.dart';
 import '../app/fixed_location.dart';
 import '../app/geolocator_location_provider.dart';
 import '../app/location_service.dart';
@@ -83,6 +84,10 @@ class RealRepository extends AppRepository {
   final Map<String, LocatedPosition> _located = {};
   final _random = Random.secure();
 
+  /// Dernier rendez-vous connu par groupe, y compris « retiré » (pour ne pas
+  /// ressusciter un ancien). Sa forme scellée est gardée dans `groups.json`.
+  final Map<String, MeetingPoint> _meeting = {};
+
   RealRepository._(
       this._store, this.readOnly, this.bleFactory, this.defaultRelayUrl);
 
@@ -144,6 +149,17 @@ class RealRepository extends AppRepository {
       logWarn('réglages illisibles', e); // réglages par défaut conservés
     }
     _syncActiveGroups();
+    // Rendez-vous gardés sur le téléphone (visibles même sans réseau).
+    for (final g in _groups) {
+      final b64 = g.rdvB64;
+      if (b64 == null) continue;
+      try {
+        final mp = await MeetingPoint.open(base64.decode(b64), _cryptoGroup(g));
+        if (mp != null) _meeting[g.id] = mp;
+      } catch (e) {
+        logWarn('rendez-vous du groupe ${g.id} illisible', e);
+      }
+    }
   }
 
   void _notify() {
@@ -228,6 +244,7 @@ class RealRepository extends AppRepository {
     unawaited(_announceLeave(_cryptoGroup(g))); // au mieux, sans bloquer
     _groups.remove(g);
     _crypto.remove(groupId);
+    _meeting.remove(groupId);
     await _groupsChanged(sync: false);
   }
 
@@ -505,9 +522,18 @@ class RealRepository extends AppRepository {
         );
         final blobs =
             await dir.cards(channel: keys.channelId, token: keys.relayToken);
+        var relayRdvTs = -1; // âge du rendez-vous connu du relais
         for (final blob in blobs) {
           final card = await DirectoryCard.open(blob, group);
-          if (card == null) continue; // fiche illisible ou fausse : ignorée
+          if (card == null) {
+            // Pas une fiche de membre : peut-être le rendez-vous du groupe.
+            final mp = await MeetingPoint.open(blob, group);
+            if (mp != null) {
+              if (mp.timestampMs > relayRdvTs) relayRdvTs = mp.timestampMs;
+              if (_adoptMeeting(g, mp, blob)) changed = true;
+            }
+            continue; // sinon : illisible ou faux, ignoré
+          }
           final pubB64 = base64.encode(card.signPublicKey);
           if (pubB64 == myPubB64) continue;
           final i = g.roster.indexWhere((m) => m.pubB64 == pubB64);
@@ -529,6 +555,21 @@ class RealRepository extends AppRepository {
           ..clear()
           ..addAll(g.roster
               .map((m) => Member(m.name, base64.decode(m.pubB64))));
+        // Le relais ne garde rien sur disque : s'il a perdu le rendez-vous
+        // (redémarrage) ou n'a pas reçu le mien (posé hors ligne), je le
+        // redépose. Tel quel : il reste signé par celui qui l'a posé.
+        final mine = _meeting[g.id];
+        final sealed = g.rdvB64;
+        if (!readOnly &&
+            mine != null &&
+            sealed != null &&
+            mine.timestampMs > relayRdvTs) {
+          await dir.publish(
+              channel: keys.channelId,
+              token: keys.relayToken,
+              slot: keys.meetingSlot,
+              card: base64.decode(sealed));
+        }
       } catch (e) {
         allOk = false; // relais indisponible : on réessaiera
         logWarn('annuaire du groupe ${g.id}', e);
@@ -575,6 +616,11 @@ class RealRepository extends AppRepository {
     location.onLocated = (p) {
       _located[p.responderId] = p;
       _notify();
+    };
+    location.onMessage = (group, type, payload) {
+      if (type == kTypeMeetingPoint) {
+        unawaited(_onMeetingMessage(group, payload));
+      }
     };
     _node = MeshNode(
       scheduler: RealScheduler(),
@@ -627,6 +673,113 @@ class RealRepository extends AppRepository {
   @override
   LocatedPosition? located(String responderId) => _located[responderId];
 
+  // --- Rendez-vous ---
+
+  @override
+  MeetingSpot? meetingPoint(String groupId) {
+    final mp = _meeting[groupId];
+    final g = _groupById(groupId);
+    if (mp == null || mp.cleared || g == null) return null;
+    final pubB64 = base64.encode(mp.signPublicKey);
+    var by = '';
+    for (final m in g.roster) {
+      if (m.pubB64 == pubB64) by = m.name;
+    }
+    return MeetingSpot(
+        GeoPoint(mp.latitude, mp.longitude), mp.label, by, mp.timestampMs);
+  }
+
+  /// Retient [mp] s'il est plus récent que celui qu'on connaît. Ne fait rien
+  /// dans le service d'arrière-plan (il n'affiche rien et n'écrit jamais).
+  bool _adoptMeeting(_StoredGroup g, MeetingPoint mp, Uint8List sealed) {
+    if (readOnly) return false;
+    final known = _meeting[g.id];
+    if (known != null && known.timestampMs >= mp.timestampMs) return false;
+    _meeting[g.id] = mp;
+    g.rdvB64 = base64.encode(sealed);
+    return true;
+  }
+
+  /// Rendez-vous reçu en direct d'un membre du groupe.
+  Future<void> _onMeetingMessage(Group group, Uint8List sealed) async {
+    final g = _groupById(group.groupId);
+    if (g == null || _disposed) return;
+    final mp = await MeetingPoint.open(sealed, group);
+    if (mp == null || !_adoptMeeting(g, mp, sealed)) return;
+    await _persistGroups();
+    _notify();
+  }
+
+  @override
+  Future<bool> setMeetingPoint(String groupId, {String label = ''}) async {
+    LocationFix? fix;
+    try {
+      fix = await _provider().current();
+    } catch (e) {
+      logWarn('position pour le rendez-vous', e);
+    }
+    if (fix == null) return false; // on ne pose pas un rendez-vous au hasard
+    return _publishMeeting(groupId,
+        latitude: fix.point.latitude,
+        longitude: fix.point.longitude,
+        label: label);
+  }
+
+  @override
+  Future<void> clearMeetingPoint(String groupId) async {
+    if (meetingPoint(groupId) == null) return;
+    await _publishMeeting(groupId,
+        latitude: 0, longitude: 0, label: '', cleared: true);
+  }
+
+  Future<bool> _publishMeeting(
+    String groupId, {
+    required double latitude,
+    required double longitude,
+    required String label,
+    bool cleared = false,
+  }) async {
+    final me = _identity;
+    final g = _groupById(groupId);
+    if (me == null || g == null || readOnly) return false;
+    final group = _cryptoGroup(g);
+    // Toujours plus récent que celui qu'on remplace, même si l'horloge d'un
+    // autre téléphone avance.
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final known = _meeting[groupId]?.timestampMs ?? 0;
+    final sealed = await MeetingPoint.seal(
+      me: me,
+      group: group,
+      latitude: latitude,
+      longitude: longitude,
+      label: label,
+      timestampMs: now > known ? now : known + 1,
+      cleared: cleared,
+    );
+    final mp = await MeetingPoint.open(sealed, group);
+    if (mp == null || !_adoptMeeting(g, mp, sealed)) return false;
+    await _persistGroups(); // d'abord chez moi : marche aussi hors ligne
+    _notify();
+    // Puis au groupe : en direct pour ceux qui sont connectés, et sur le
+    // relais pour ceux qui ouvriront l'app plus tard. Sans bloquer l'écran ;
+    // en cas d'échec, la prochaine synchronisation le redépose.
+    unawaited(_location?.send(
+        groupId: groupId, type: kTypeMeetingPoint, payload: sealed));
+    unawaited(() async {
+      try {
+        final keys = await group.keys();
+        await _directoryClient()?.publish(
+            channel: keys.channelId,
+            token: keys.relayToken,
+            slot: keys.meetingSlot,
+            card: sealed);
+      } catch (e) {
+        logWarn('dépôt du rendez-vous', e);
+      }
+    }());
+    return true;
+  }
+
   @override
   Future<void> dispose() async {
     if (_disposed) return;
@@ -654,12 +807,16 @@ class _StoredGroup {
   final String name;
   final String secretB64;
   final List<_StoredMember> roster;
-  const _StoredGroup(this.id, this.name, this.secretB64, this.roster);
+
+  /// Rendez-vous du groupe sous sa forme scellée (signée + chiffrée), ou null.
+  String? rdvB64;
+  _StoredGroup(this.id, this.name, this.secretB64, this.roster, {this.rdvB64});
   Map<String, dynamic> toJson() => {
         'id': id,
         'name': name,
         'secret': secretB64,
         'roster': roster.map((m) => m.toJson()).toList(),
+        'rdv': ?rdvB64,
       };
   factory _StoredGroup.fromJson(Map<String, dynamic> j) => _StoredGroup(
         j['id'] as String,
@@ -668,5 +825,6 @@ class _StoredGroup {
         (j['roster'] as List)
             .map((e) => _StoredMember.fromJson(e as Map<String, dynamic>))
             .toList(),
+        rdvB64: j['rdv'] as String?,
       );
 }

@@ -89,10 +89,10 @@ class _RadarViewState extends State<RadarView>
                 ),
                 Positioned.fill(
                     child: CustomPaint(
-                        painter: _RadarLines(
-                            widget.targets, brightness, widget.selectedId))),
+                        painter: _RadarLines(widget.targets, brightness,
+                            widget.selectedId, p.textPrimary))),
                 for (final t in widget.targets)
-                  ..._dotWidgets(t, size, brightness),
+                  ..._dotWidgets(t, size, brightness, p),
               ],
             ),
           );
@@ -101,9 +101,13 @@ class _RadarViewState extends State<RadarView>
     );
   }
 
-  List<Widget> _dotWidgets(RadarTarget t, double size, Brightness brightness) {
+  List<Widget> _dotWidgets(
+      RadarTarget t, double size, Brightness brightness, AppPalette p) {
     final o = radarOffset(t.angleDegrees, t.radiusFraction, size);
-    final color = colorForMember(t.memberId, brightness: brightness);
+    // Le rendez-vous (un endroit) : drapeau en couleur neutre.
+    final color = t.isPlace
+        ? p.textPrimary
+        : colorForMember(t.memberId, brightness: brightness);
     final selected = widget.selectedId == t.memberId;
     final dimmed = widget.selectedId != null && !selected;
     final stale = t.freshnessSeconds > kStaleAfterSeconds;
@@ -124,16 +128,20 @@ class _RadarViewState extends State<RadarView>
               mainAxisSize: MainAxisSize.min,
               children: [
                 const SizedBox(height: 6),
-                Container(
-                  width: d,
-                  height: d,
-                  decoration: BoxDecoration(
-                    // Position ancienne : point creux.
-                    color: stale ? Colors.transparent : color,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: color, width: 3),
+                if (t.isPlace)
+                  SizedBox(
+                      height: d, child: Icon(Icons.flag, size: d + 4, color: color))
+                else
+                  Container(
+                    width: d,
+                    height: d,
+                    decoration: BoxDecoration(
+                      // Position ancienne : point creux.
+                      color: stale ? Colors.transparent : color,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: color, width: 3),
+                    ),
                   ),
-                ),
                 const SizedBox(height: 2),
                 // Nom et distance sur deux lignes distinctes : la distance
                 // s'affiche toujours ; seul un nom très long est abrégé.
@@ -249,7 +257,8 @@ class _RadarLines extends CustomPainter {
   final List<RadarTarget> targets;
   final Brightness brightness;
   final String? selectedId;
-  _RadarLines(this.targets, this.brightness, this.selectedId);
+  final Color placeColor;
+  _RadarLines(this.targets, this.brightness, this.selectedId, this.placeColor);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -258,7 +267,9 @@ class _RadarLines extends CustomPainter {
       final o = radarOffset(t.angleDegrees, t.radiusFraction, size.width);
       final selected = selectedId == t.memberId;
       final paint = Paint()
-        ..color = colorForMember(t.memberId, brightness: brightness)
+        ..color = (t.isPlace
+                ? placeColor
+                : colorForMember(t.memberId, brightness: brightness))
             .withValues(alpha: selected ? 0.8 : 0.3)
         ..strokeWidth = selected ? 3 : 1.5;
       canvas.drawLine(c, Offset(o.dx, o.dy), paint);

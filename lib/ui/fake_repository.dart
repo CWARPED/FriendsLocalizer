@@ -179,4 +179,33 @@ class FakeRepository extends AppRepository {
 
   @override
   LocatedPosition? located(String responderId) => _located[responderId];
+
+  final Map<String, MeetingSpot> _meeting = {};
+
+  /// Pose un rendez-vous à un endroit précis (tests / captures).
+  void fakeMeetingPoint(String groupId, MeetingSpot spot) {
+    _meeting[groupId] = spot;
+    notifyListeners();
+  }
+
+  /// Faux quand la position est indisponible (modifiable par les tests).
+  bool fakeHasPosition = true;
+
+  @override
+  MeetingSpot? meetingPoint(String groupId) => _meeting[groupId];
+
+  @override
+  Future<bool> setMeetingPoint(String groupId, {String label = ''}) async {
+    if (!fakeHasPosition) return false;
+    _meeting[groupId] = MeetingSpot(myPosition, label.trim(),
+        _identity?.name ?? '', DateTime.now().millisecondsSinceEpoch);
+    notifyListeners();
+    return true;
+  }
+
+  @override
+  Future<void> clearMeetingPoint(String groupId) async {
+    _meeting.remove(groupId);
+    notifyListeners();
+  }
 }

@@ -2,11 +2,15 @@ import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../app/log.dart';
 import '../net/url.dart';
+import 'festival_deadline.dart';
 import 'real_repository.dart';
 import 'secure_store.dart';
 
 /// Message envoyé par l'écran au service quand les groupes / le relais changent.
 const String kFestivalReload = 'reload';
+
+/// Message envoyé par l'écran quand l'heure d'arrêt automatique change.
+const String kFestivalDeadline = 'deadline';
 
 /// Point d'entrée de l'isolate d'arrière-plan. DOIT être une fonction top-level
 /// annotée `vm:entry-point`, sinon le service ne démarre pas.
@@ -30,6 +34,42 @@ class FestivalTaskHandler extends TaskHandler {
   bool _loading = false;
   bool _reloadAgain = false;
 
+  /// Heure d'arrêt automatique (`null` = sans limite).
+  int? _untilMs;
+  bool _stopping = false;
+
+  Future<void> _readDeadline() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.reload(); // écrit par l'écran, dans un autre isolate
+      _untilMs = prefs.getInt(kFestivalUntilKey);
+    } catch (e) {
+      logWarn('lecture de l\'heure d\'arrêt', e);
+    }
+  }
+
+  /// Durée écoulée : le service s'arrête de lui-même. Vérifié sur le réveil
+  /// existant (toutes les 30 s) : aucun minuteur en plus, donc aucun coût.
+  Future<bool> _stopIfExpired() async {
+    if (_stopping) return true;
+    if (!festivalExpired(_untilMs, DateTime.now().millisecondsSinceEpoch)) {
+      return false;
+    }
+    _stopping = true;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(kFestivalEnabledKey, false); // pas de relance
+      await prefs.remove(kFestivalUntilKey);
+    } catch (e) {
+      logWarn('arrêt automatique', e);
+    }
+    final repo = _repo;
+    _repo = null;
+    await repo?.dispose();
+    await FlutterForegroundTask.stopService();
+    return true;
+  }
+
   Future<void> _reload() async {
     if (_loading) {
       _reloadAgain = true; // un changement est arrivé pendant le chargement
@@ -49,6 +89,10 @@ class FestivalTaskHandler extends TaskHandler {
             readOnly: true,
             defaultRelayUrl: kDefaultRelayUrl);
         await repo.ensureConnected(); // connecte au relais + commence à répondre
+        if (_stopping) {
+          await repo.dispose(); // durée écoulée pendant le chargement
+          return;
+        }
         _repo = repo;
       } while (_reloadAgain);
     } catch (e) {
@@ -59,22 +103,33 @@ class FestivalTaskHandler extends TaskHandler {
   }
 
   @override
-  Future<void> onStart(DateTime timestamp, TaskStarter starter) => _reload();
+  Future<void> onStart(DateTime timestamp, TaskStarter starter) async {
+    await _readDeadline();
+    // Relancé après un redémarrage du téléphone alors que la durée est passée.
+    if (await _stopIfExpired()) return;
+    await _reload();
+  }
 
   @override
   void onRepeatEvent(DateTime timestamp) {
+    _tick();
+  }
+
+  Future<void> _tick() async {
+    if (await _stopIfExpired()) return;
     // Idempotent ; ne lève jamais ; reconnecte si la connexion est tombée.
     final repo = _repo;
     if (repo == null) {
-      _reload(); // le premier chargement a échoué : on réessaie
+      await _reload(); // le premier chargement a échoué : on réessaie
     } else {
-      repo.ensureConnected();
+      await repo.ensureConnected();
     }
   }
 
   @override
   void onReceiveData(Object data) {
     if (data == kFestivalReload) _reload();
+    if (data == kFestivalDeadline) _readDeadline().then((_) => _stopIfExpired());
   }
 
   @override

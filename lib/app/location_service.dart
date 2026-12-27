@@ -12,6 +12,10 @@ import 'sensors.dart';
 const int kTypeRequest = 1;
 const int kTypeResponse = 2;
 
+/// Rendez-vous du groupe (posé / déplacé / retiré). Le contenu est un
+/// `MeetingPoint` scellé ; ce service se contente de le remettre à [onMessage].
+const int kTypeMeetingPoint = 3;
+
 /// Position localisée d'un ami, remontée au demandeur.
 class LocatedPosition {
   final String responderId;
@@ -41,6 +45,10 @@ class LocationService {
   final Map<String, int> _answered = {};
 
   void Function(LocatedPosition position)? onLocated;
+
+  /// Message d'un autre type que demande/réponse, déjà authentifié (émetteur
+  /// membre du groupe, signature vérifiée) et déchiffré.
+  void Function(Group group, int type, Uint8List payload)? onMessage;
 
   LocationService({
     required this.identity,
@@ -99,6 +107,20 @@ class LocationService {
     broadcast(env.toBytes());
   }
 
+  /// Diffuse au groupe un message d'un autre type (ex. rendez-vous).
+  Future<void> send({
+    required String groupId,
+    required int type,
+    required Uint8List payload,
+  }) async {
+    final group = _groupById(groupId);
+    if (group == null) return;
+    final env = await Envelope.seal(
+      type: type, ttl: defaultTtl, sender: identity, group: group,
+      payload: payload, msgId: generateMsgId(random), timestampMs: nowMs());
+    broadcast(env.toBytes());
+  }
+
   /// Reçoit une trame livrée par le mesh. Tente de l'ouvrir contre chaque groupe.
   Future<void> handleIncoming(Uint8List frame) async {
     final Envelope env;
@@ -120,6 +142,8 @@ class LocationService {
         await _onRequest(group, env.timestampMs, env.senderPub, payload);
       } else if (env.type == kTypeResponse) {
         _onResponse(payload);
+      } else if (!_bytesEqual(env.senderPub, identity.signPublicKey)) {
+        onMessage?.call(group, env.type, payload);
       }
       return;
     }

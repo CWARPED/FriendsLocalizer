@@ -372,6 +372,52 @@ class AppLocalizationsPt extends AppLocalizations {
   String get themeDark => 'Escuro';
 
   @override
+  String autoStopAt(String time) {
+    return 'Desliga às $time';
+  }
+
+  @override
+  String get noTimeLimit => 'Sem limite';
+
+  @override
+  String get change => 'Alterar';
+
+  @override
+  String get stayFindableFor => 'Ficar localizável por';
+
+  @override
+  String hoursShort(int n) {
+    return '$n h';
+  }
+
+  @override
+  String get meetingPoint => 'Ponto de encontro';
+
+  @override
+  String get meetingPointExplain =>
+      'Marque o lugar onde você está. A bússola dos seus amigos pode apontar para ele.';
+
+  @override
+  String get meetingPointName => 'Nome (opcional)';
+
+  @override
+  String get meetingPointHint => 'Barraca, carro…';
+
+  @override
+  String get meetingPointSetHere => 'Marcar aqui';
+
+  @override
+  String get meetingPointRemove => 'Remover';
+
+  @override
+  String meetingPointBy(String name) {
+    return 'marcado por $name';
+  }
+
+  @override
+  String get positionUnavailable => 'Posição indisponível';
+
+  @override
   String get skip => 'Pular';
 
   @override
@@ -399,7 +445,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get tuto3Body =>
-      'Ative “Ficar localizável”: seus amigos encontram você mesmo com a tela desligada. Se algum ajuste do telefone atrapalhar, o app diz qual.';
+      'Ative “Ficar localizável”: seus amigos encontram você mesmo com a tela desligada, pelo tempo que escolher. Se um ajuste do telefone atrapalhar, o app diz qual.';
 
   @override
   String get tuto4Title => 'Só entre vocês';
@@ -407,4 +453,11 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get tuto4Body =>
       'Sua posição é criptografada: só os membros do grupo conseguem ler. Ela só é enviada quando um amigo pede.';
+
+  @override
+  String get tuto5Title => 'Combine um ponto de encontro';
+
+  @override
+  String get tuto5Body =>
+      'Toque na bandeira para marcar um ponto de encontro onde você está. Seus amigos veem e podem apontar a bússola para ele.';
 }

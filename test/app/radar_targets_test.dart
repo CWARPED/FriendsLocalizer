@@ -19,4 +19,18 @@ void main() {
     expect(targets.first.distanceMeters, greaterThan(0));
     expect(targets.first.freshnessSeconds, 8); // (108000-100000)/1000
   });
+
+  test('placeTarget : le rendez-vous est un endroit, au nord, sans âge', () {
+    final t = placeTarget(
+        me: const GeoPoint(0, 0),
+        headingDegrees: 90,
+        place: const GeoPoint(0.001, 0),
+        name: 'Tente');
+    expect(t.isPlace, isTrue);
+    expect(t.memberId, kPlaceTargetId);
+    expect(t.name, 'Tente');
+    expect(t.angleDegrees, closeTo(270, 0.5)); // nord, téléphone tourné à l'est
+    expect(t.distanceMeters, closeTo(111, 2));
+    expect(t.freshnessSeconds, 0);
+  });
 }

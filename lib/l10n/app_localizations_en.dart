@@ -373,6 +373,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeDark => 'Dark';
 
   @override
+  String autoStopAt(String time) {
+    return 'Stops at $time';
+  }
+
+  @override
+  String get noTimeLimit => 'No limit';
+
+  @override
+  String get change => 'Change';
+
+  @override
+  String get stayFindableFor => 'Stay findable for';
+
+  @override
+  String hoursShort(int n) {
+    return '$n h';
+  }
+
+  @override
+  String get meetingPoint => 'Meeting point';
+
+  @override
+  String get meetingPointExplain =>
+      'Drop a marker where you are. Your friends\' compass can point to it.';
+
+  @override
+  String get meetingPointName => 'Name (optional)';
+
+  @override
+  String get meetingPointHint => 'Tent, car…';
+
+  @override
+  String get meetingPointSetHere => 'Set here';
+
+  @override
+  String get meetingPointRemove => 'Remove';
+
+  @override
+  String meetingPointBy(String name) {
+    return 'set by $name';
+  }
+
+  @override
+  String get positionUnavailable => 'Position unavailable';
+
+  @override
   String get skip => 'Skip';
 
   @override
@@ -400,7 +446,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tuto3Body =>
-      'Turn on “Stay findable”: friends can find you even with the screen off. If a phone setting gets in the way, the app tells you which.';
+      'Turn on “Stay findable”: friends can find you even with the screen off, for as long as you choose. If a phone setting gets in the way, the app tells you which.';
 
   @override
   String get tuto4Title => 'Just between you';
@@ -408,4 +454,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tuto4Body =>
       'Your position is encrypted: only group members can read it. It\'s only sent when a friend asks for it.';
+
+  @override
+  String get tuto5Title => 'Pick a meeting point';
+
+  @override
+  String get tuto5Body =>
+      'Tap the flag to set a meeting point where you are. Your friends see it and can point their compass to it.';
 }
