@@ -7,16 +7,18 @@ import 'package:friends_localizer/ui/theme.dart';
 import 'package:friends_localizer/ui/screens/invite_screen.dart';
 
 void main() {
-  testWidgets('affiche les membres et les actions de localisation', (tester) async {
+  testWidgets('affiche les membres (moi repéré) et le bouton d\'invitation', (tester) async {
     final repo = FakeRepository();
     await repo.createIdentity('Marie');
     final g = await repo.createGroup('Festival');
     await tester.pumpWidget(AppScope(
       repository: repo,
-      child: MaterialApp(home: GroupDetailScreen(groupId: g.id)),
+      child: MaterialApp(
+          theme: buildDarkTheme(), home: GroupDetailScreen(groupId: g.id)),
     ));
     expect(find.text('Tom'), findsOneWidget);
-    expect(find.text('Localiser'), findsOneWidget);
+    expect(find.text('moi'), findsOneWidget);
+    expect(find.text('Ajouter des membres'), findsOneWidget);
   });
 
   testWidgets('le menu permet de voir l\'invitation', (tester) async {
@@ -42,6 +44,7 @@ void main() {
     await tester.pumpWidget(AppScope(
       repository: repo,
       child: MaterialApp(
+        theme: buildDarkTheme(),
         home: Navigator(
           onGenerateRoute: (_) => MaterialPageRoute(
               builder: (_) => GroupDetailScreen(groupId: g.id)),

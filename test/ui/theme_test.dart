@@ -17,7 +17,7 @@ void main() {
     expect(t.brightness, Brightness.light);
     final p = t.extension<AppPalette>()!;
     expect(p.screen, const Color(0xFFFBFCFE));
-    expect(p.textPrimary, const Color(0xFF2B3040));
+    expect(p.textPrimary, const Color(0xFF1F2433));
   });
 
   test('lerp(t=0) renvoie la première palette', () {

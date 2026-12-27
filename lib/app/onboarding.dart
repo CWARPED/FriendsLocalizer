@@ -10,12 +10,17 @@ class GroupInvite {
   final String creatorName;
   final Uint8List creatorSignPublicKey;   // 32 octets Ed25519
 
+  /// Adresse du relais utilisé par le groupe ('' si inconnue). Évite à l'invité
+  /// de la saisir à la main.
+  final String relayUrl;
+
   GroupInvite({
     required this.groupId,
     required this.groupName,
     required this.groupSecret,
     required this.creatorName,
     required this.creatorSignPublicKey,
+    this.relayUrl = '',
   });
 
   /// Sérialise en JSON puis base64 (texte compact pour un QR / une URL).
@@ -27,6 +32,7 @@ class GroupInvite {
       'k': base64.encode(groupSecret),
       'n': creatorName,
       'p': base64.encode(creatorSignPublicKey),
+      if (relayUrl.isNotEmpty) 's': relayUrl,
     };
     return base64.encode(utf8.encode(json.encode(map)));
   }
@@ -37,18 +43,27 @@ class GroupInvite {
       if ((map['v'] as int?) != 1) {
         throw FormatException('version non supportée : ${map['v']}');
       }
+      final secret = base64.decode(map['k'] as String);
+      final pub = base64.decode(map['p'] as String);
+      if (secret.length != 32 || pub.length != 32) {
+        throw const FormatException('clé de taille invalide');
+      }
       return GroupInvite(
         groupId: map['g'] as String,
         groupName: map['gn'] as String,
-        groupSecret: base64.decode(map['k'] as String),
+        groupSecret: secret,
         creatorName: map['n'] as String,
-        creatorSignPublicKey: base64.decode(map['p'] as String),
+        creatorSignPublicKey: pub,
+        relayUrl: (map['s'] as String?)?.trim() ?? '',
       );
     } catch (e) {
       throw FormatException('invitation invalide : $e');
     }
   }
 }
+
+/// Lien d'invitation partageable pour un payload encodé.
+String inviteLink(String payload) => 'fl://join#$payload';
 
 /// Extrait le payload d'un lien `fl://join#<payload>` ou d'un payload nu
 /// (la partie après `#`, sinon la chaîne nettoyée).

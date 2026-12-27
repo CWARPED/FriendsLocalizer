@@ -219,4 +219,112 @@ void main() {
     await _settle();
     expect(got, isNull);
   });
+
+  group('fiabilité', () {
+    late Identity idA, idB;
+    late String bId;
+    late Group group;
+
+    setUp(() async {
+      idA = await Identity.generate();
+      idB = await Identity.generate();
+      bId = memberId(idB.signPublicKey);
+      group = Group('g1', Uint8List.fromList(List<int>.generate(32, (i) => i)),
+          [Member('A', idA.signPublicKey), Member('B', idB.signPublicKey)]);
+    });
+
+    test('une position ancienne garde son âge réel', () async {
+      late LocationService a, b;
+      a = LocationService(
+        identity: idA, myId: memberId(idA.signPublicKey), groups: [group],
+        location: FakeLocation(const GeoPoint(0, 0)),
+        random: Random(1), nowMs: () => 100000,
+        broadcast: (f) => b.handleIncoming(f),
+      );
+      b = LocationService(
+        identity: idB, myId: bId, groups: [group],
+        location: _OldFix(), // dernière position connue, vieille de 40 s
+        random: Random(2), nowMs: () => 100000,
+        broadcast: (f) => a.handleIncoming(f),
+      );
+      LocatedPosition? got;
+      a.onLocated = (p) => got = p;
+      await a.requestLocation(groupId: 'g1', targetId: bId);
+      await _settle();
+      expect(got!.timestampMs, 60000); // pas « maintenant » (100000)
+    });
+
+    test('horloges décalées de 2 min : la demande est quand même servie',
+        () async {
+      late LocationService a, b;
+      a = LocationService(
+        identity: idA, myId: memberId(idA.signPublicKey), groups: [group],
+        location: FakeLocation(const GeoPoint(0, 0)),
+        random: Random(1), nowMs: () => 1000000,
+        broadcast: (f) => b.handleIncoming(f),
+      );
+      b = LocationService(
+        identity: idB, myId: bId, groups: [group],
+        location: FakeLocation(const GeoPoint(1, 1)),
+        random: Random(2), nowMs: () => 1000000 + 120000,
+        broadcast: (f) => a.handleIncoming(f),
+      );
+      LocatedPosition? got;
+      a.onLocated = (p) => got = p;
+      await a.requestLocation(groupId: 'g1', targetId: bId);
+      await _settle();
+      expect(got, isNotNull);
+    });
+
+    test('une demande rejouée ne déclenche qu\'une réponse', () async {
+      final requests = <Uint8List>[];
+      var responses = 0;
+      final a = LocationService(
+        identity: idA, myId: memberId(idA.signPublicKey), groups: [group],
+        location: FakeLocation(const GeoPoint(0, 0)),
+        random: Random(1), nowMs: () => 1000,
+        broadcast: requests.add,
+      );
+      final b = LocationService(
+        identity: idB, myId: bId, groups: [group],
+        location: FakeLocation(const GeoPoint(1, 1)),
+        random: Random(2), nowMs: () => 1000,
+        broadcast: (_) => responses++,
+      );
+      await a.requestLocation(groupId: 'g1', targetId: bId);
+      await b.handleIncoming(requests.single);
+      await b.handleIncoming(requests.single); // rejeu par le réseau
+      await _settle();
+      expect(responses, 1);
+    });
+
+    test('un groupe ajouté à chaud à la liste est pris en compte', () async {
+      final groups = <Group>[];
+      var responses = 0;
+      final requests = <Uint8List>[];
+      final a = LocationService(
+        identity: idA, myId: memberId(idA.signPublicKey), groups: [group],
+        location: FakeLocation(const GeoPoint(0, 0)),
+        random: Random(1), nowMs: () => 1000, broadcast: requests.add,
+      );
+      final b = LocationService(
+        identity: idB, myId: bId, groups: groups,
+        location: FakeLocation(const GeoPoint(1, 1)),
+        random: Random(2), nowMs: () => 1000, broadcast: (_) => responses++,
+      );
+      await a.requestLocation(groupId: 'g1', targetId: bId);
+      await b.handleIncoming(requests.single);
+      expect(responses, 0); // B n'a pas encore le groupe
+      groups.add(group);
+      await a.requestLocation(groupId: 'g1', targetId: bId);
+      await b.handleIncoming(requests.last);
+      expect(responses, 1);
+    });
+  });
+}
+
+class _OldFix implements LocationProvider {
+  @override
+  Future<LocationFix?> current() async =>
+      const LocationFix(GeoPoint(3, 4), 30, timestampMs: 60000);
 }

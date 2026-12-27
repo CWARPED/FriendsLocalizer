@@ -36,6 +36,10 @@ class LocationService {
 
   final Map<String, _PendingRequest> _pending = {};
 
+  /// Demandes déjà traitées (requestId -> expiration) : une même demande
+  /// rejouée par le réseau ne déclenche pas une deuxième réponse.
+  final Map<String, int> _answered = {};
+
   void Function(LocatedPosition position)? onLocated;
 
   LocationService({
@@ -46,7 +50,9 @@ class LocationService {
     required this.random,
     required this.nowMs,
     required this.broadcast,
-    this.replayWindowMs = 30000,
+    // Large : tolère des horloges de téléphones décalées de quelques minutes.
+    // Le rejeu est bloqué par [_answered], pas par cette fenêtre.
+    this.replayWindowMs = 300000,
     this.defaultTtl = 8,
     this.pendingTtlMs = 300000,
   });
@@ -64,6 +70,7 @@ class LocationService {
   void _prunePending() {
     final now = nowMs();
     _pending.removeWhere((_, p) => p.expiry <= now);
+    _answered.removeWhere((_, exp) => exp <= now);
   }
 
   static bool _bytesEqual(List<int> a, List<int> b) {
@@ -100,7 +107,8 @@ class LocationService {
     } catch (_) {
       return;
     }
-    for (final group in groups) {
+    // Copie : la liste peut changer (groupe rejoint/quitté) pendant les awaits.
+    for (final group in List.of(groups)) {
       Uint8List payload;
       try {
         payload = await env.open(group);
@@ -122,6 +130,8 @@ class LocationService {
     final req = LocationRequest.decode(payload);
     if ((nowMs() - requestTs).abs() > replayWindowMs) return; // rejette le passé ET le futur (anti-skew)
     if (req.targetId != kAllMembers && req.targetId != myId) return;
+    if (_answered.containsKey(req.requestId)) return; // rejeu : déjà répondu
+    _answered[req.requestId] = nowMs() + 2 * replayWindowMs;
     final fix = await location.current();
     if (fix == null) return; // pas de position fiable -> on ne répond pas
     final respPayload = LocationResponse(
@@ -130,7 +140,8 @@ class LocationService {
       latitude: fix.point.latitude,
       longitude: fix.point.longitude,
       accuracyMeters: fix.accuracyMeters,
-      timestampMs: nowMs(),
+      // Âge réel de la mesure (une « dernière position connue » peut dater).
+      timestampMs: fix.timestampMs ?? nowMs(),
     ).encode();
     final env = await Envelope.seal(
       type: kTypeResponse, ttl: defaultTtl, sender: identity, group: group,

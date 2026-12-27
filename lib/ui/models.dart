@@ -1,6 +1,17 @@
 /// Préférence de thème de l'utilisateur.
 enum AppThemeChoice { auto, light, dark }
 
+/// État du lien avec le relais, tel qu'affiché à l'utilisateur.
+enum RelayStatus {
+  /// Aucune adresse de relais : rien ne peut fonctionner.
+  notConfigured,
+  connecting,
+  connected,
+
+  /// Relais injoignable (pas de réseau, adresse fausse, relais arrêté).
+  offline,
+}
+
 class AppIdentity {
   final String name;
   final String memberId; // hex
@@ -21,16 +32,18 @@ class GroupMember {
 }
 
 class AppSettings {
+  /// Adresse du relais (`wss://…`). Vide = non configuré.
   final String serverUrl;
-  final bool internetEnabled;
+
+  /// Maillage Bluetooth (expérimental, Android).
   final bool bluetoothEnabled;
   final double myLat;
   final double myLon;
   final AppThemeChoice themeMode;
+
   const AppSettings({
     this.serverUrl = '',
-    this.internetEnabled = true,
-    this.bluetoothEnabled = true,
+    this.bluetoothEnabled = false,
     this.myLat = 0,
     this.myLon = 0,
     this.themeMode = AppThemeChoice.auto,
@@ -38,7 +51,6 @@ class AppSettings {
 
   AppSettings copyWith({
     String? serverUrl,
-    bool? internetEnabled,
     bool? bluetoothEnabled,
     double? myLat,
     double? myLon,
@@ -46,7 +58,6 @@ class AppSettings {
   }) =>
       AppSettings(
         serverUrl: serverUrl ?? this.serverUrl,
-        internetEnabled: internetEnabled ?? this.internetEnabled,
         bluetoothEnabled: bluetoothEnabled ?? this.bluetoothEnabled,
         myLat: myLat ?? this.myLat,
         myLon: myLon ?? this.myLon,

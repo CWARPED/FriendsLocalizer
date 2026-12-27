@@ -30,14 +30,16 @@ class GeolocatorLocationProvider implements LocationProvider {
               accuracy: LocationAccuracy.high,
               timeLimit: Duration(seconds: 8)),
         );
-        return LocationFix(GeoPoint(pos.latitude, pos.longitude), pos.accuracy);
+        return LocationFix(GeoPoint(pos.latitude, pos.longitude), pos.accuracy,
+            timestampMs: pos.timestamp.millisecondsSinceEpoch);
       } catch (_) {
         // GPS lent/indisponible : repli sur la dernière position connue plutôt
         // que de rester muet (on renvoie quelque chose, même un peu ancien).
         final last = await Geolocator.getLastKnownPosition();
         if (last != null) {
           return LocationFix(
-              GeoPoint(last.latitude, last.longitude), last.accuracy);
+              GeoPoint(last.latitude, last.longitude), last.accuracy,
+              timestampMs: last.timestamp.millisecondsSinceEpoch);
         }
         return null;
       }

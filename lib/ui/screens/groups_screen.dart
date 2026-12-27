@@ -1,74 +1,56 @@
 import 'package:flutter/material.dart';
 import '../app_scope.dart';
+import '../models.dart';
 import '../theme.dart';
 import '../widgets/app_card.dart';
 import '../widgets/festival_mode_card.dart';
+import '../widgets/relay_status.dart';
 import 'create_group_screen.dart';
 import 'join_group_screen.dart';
-import 'group_detail_screen.dart';
+import 'radar_screen.dart';
 import 'settings_screen.dart';
 
+/// Accueil : mes groupes. Toucher un groupe ouvre directement son radar.
 class GroupsScreen extends StatefulWidget {
   const GroupsScreen({super.key});
+
   @override
   State<GroupsScreen> createState() => _GroupsScreenState();
 }
 
 class _GroupsScreenState extends State<GroupsScreen> {
-  bool _refreshed = false;
+  bool _started = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_refreshed) return;
-    _refreshed = true;
-    // Met à jour le nombre de membres dès l'affichage de la liste, sans
-    // attendre l'écran Localiser. Échoue silencieusement hors-ligne.
-    AppScope.of(context).refreshGroups();
+    if (_started) return;
+    _started = true;
+    // Ouvre le lien avec le relais dès l'accueil (et met à jour les membres).
+    AppScope.of(context).ensureConnected();
   }
 
-  void _openCreateJoin(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.qr_code),
-              title: const Text('Créer un groupe'),
-              onTap: () {
-                Navigator.pop(sheetContext);
-                Navigator.push(context, MaterialPageRoute(
-                    builder: (_) => const CreateGroupScreen()));
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.group_add),
-              title: const Text('Rejoindre un groupe'),
-              onTap: () {
-                Navigator.pop(sheetContext);
-                Navigator.push(context, MaterialPageRoute(
-                    builder: (_) => const JoinGroupScreen()));
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  void _openSettings() => Navigator.push(
+      context, MaterialPageRoute(builder: (_) => const SettingsScreen()));
+
+  void _create() => Navigator.push(
+      context, MaterialPageRoute(builder: (_) => const CreateGroupScreen()));
+
+  void _join() => Navigator.push(
+      context, MaterialPageRoute(builder: (_) => const JoinGroupScreen()));
 
   @override
   Widget build(BuildContext context) {
     final repo = AppScope.of(context);
+    final p = Theme.of(context).extension<AppPalette>()!;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Mes groupes'),
         actions: [
           IconButton(
+            tooltip: 'Réglages',
             icon: const Icon(Icons.tune),
-            onPressed: () => Navigator.push(context,
-                MaterialPageRoute(builder: (_) => const SettingsScreen())),
+            onPressed: _openSettings,
           ),
         ],
       ),
@@ -76,70 +58,101 @@ class _GroupsScreenState extends State<GroupsScreen> {
         listenable: repo,
         builder: (context, _) {
           final groups = repo.groups;
-          if (groups.isEmpty) {
-            return ListView(
-              padding: const EdgeInsets.all(16),
-              children: const [
-                FestivalModeCard(),
-                SizedBox(height: 24),
-                Center(child: Text('Aucun groupe pour l\'instant')),
-              ],
-            );
-          }
+          final status = repo.relayStatus;
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
             children: [
-              const Padding(
-                padding: EdgeInsets.only(bottom: 14),
-                child: FestivalModeCard(),
-              ),
+              if (status == RelayStatus.notConfigured ||
+                  status == RelayStatus.offline)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: RelayAlert(status: status, onFix: _openSettings),
+                ),
+              const FestivalModeCard(),
+              const SizedBox(height: 18),
+              if (groups.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 28),
+                  child: Column(
+                    children: [
+                      Icon(Icons.groups_outlined, size: 44, color: p.textMuted),
+                      const SizedBox(height: 10),
+                      Text('Aucun groupe pour l\'instant',
+                          style: TextStyle(color: p.textPrimary, fontSize: 16)),
+                      const SizedBox(height: 4),
+                      Text('Crée le tien ou rejoins celui d\'un ami.',
+                          style: TextStyle(color: p.textMuted, fontSize: 14)),
+                    ],
+                  ),
+                ),
               for (final g in groups)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
-                  child: Builder(builder: (context) {
-                    final p = Theme.of(context).extension<AppPalette>()!;
-                    return AppCard(
-                      onTap: () => Navigator.push(context, MaterialPageRoute(
-                          builder: (_) => GroupDetailScreen(groupId: g.id))),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 40,
-                            height: 40,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                                color: p.raised,
-                                borderRadius: BorderRadius.circular(11)),
-                            child: Icon(Icons.group,
-                                size: 20, color: p.accentSoft),
+                  child: AppCard(
+                    onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => RadarScreen(
+                                groupId: g.id, groupName: g.name))),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 44,
+                          height: 44,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                              color: p.raised,
+                              borderRadius: BorderRadius.circular(12)),
+                          child:
+                              Icon(Icons.radar, size: 22, color: p.accentSoft),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(g.name,
+                                  style: TextStyle(
+                                      color: p.textPrimary,
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.w600)),
+                              Text(
+                                  g.memberCount > 1
+                                      ? '${g.memberCount} membres'
+                                      : 'Toi seul pour l\'instant',
+                                  style: TextStyle(
+                                      color: p.textMuted, fontSize: 13)),
+                            ],
                           ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(g.name,
-                                    style: TextStyle(
-                                        color: p.textPrimary, fontSize: 15)),
-                                Text('${g.memberCount} membres',
-                                    style: TextStyle(
-                                        color: p.textMuted, fontSize: 12)),
-                              ],
-                            ),
-                          ),
-                          Icon(Icons.chevron_right, color: p.textMuted),
-                        ],
-                      ),
-                    );
-                  }),
+                        ),
+                        Icon(Icons.chevron_right, color: p.textMuted),
+                      ],
+                    ),
+                  ),
                 ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: FilledButton.icon(
+                      icon: const Icon(Icons.add),
+                      label: const Text('Créer'),
+                      onPressed: _create,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      icon: const Icon(Icons.qr_code_scanner),
+                      label: const Text('Rejoindre'),
+                      onPressed: _join,
+                    ),
+                  ),
+                ],
+              ),
             ],
           );
         },
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _openCreateJoin(context),
-        child: const Icon(Icons.add),
       ),
     );
   }

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../app/geo.dart';
 import '../../app/heading.dart';
@@ -8,12 +9,17 @@ import '../../app/sensors.dart';
 import '../../app/compass_heading_provider.dart';
 import '../app_repository.dart';
 import '../app_scope.dart';
+import '../friend_colors.dart';
 import '../theme.dart';
+import '../widgets/friend_dot.dart';
 import '../widgets/radar_view.dart';
+import '../widgets/relay_status.dart';
+import 'group_detail_screen.dart';
+import 'invite_screen.dart';
 
-/// Écran radar : oriente selon le cap (repli nord-en-haut), affiche plusieurs
-/// amis colorés, liste rétractable de sélection, localisation momentanée /
-/// session 5 min. [headingProvider] est injectable pour les tests.
+/// Écran radar d'un groupe. Dès l'ouverture il demande la position des amis ;
+/// « Suivre 5 min » la redemande toutes les 10 s. Toucher un ami affiche une
+/// flèche de guidage vers lui. [headingProvider] est injectable pour les tests.
 class RadarScreen extends StatefulWidget {
   final String groupId;
   final String groupName;
@@ -33,12 +39,14 @@ class _RadarScreenState extends State<RadarScreen> {
   late final HeadingProvider _heading;
   late final Stream<HeadingReading> _headingStream;
   final Set<String> _hidden = {};
+  String? _selected; // ami guidé (flèche)
   bool _listExpanded = true;
   int? _sessionEndMs;
   Timer? _ticker;
   int _lastLiveRequestMs = 0; // dernière re-demande pendant la session
+  int _pingTick = 0; // +1 à chaque demande envoyée (onde sur le radar)
   GeoPoint? _me; // ma position courante (GPS sur mobile) ; null tant qu'inconnue
-  bool _meInit = false;
+  bool _started = false;
   StreamSubscription<GeoPoint>? _posSub; // suit ma position tant que l'écran vit
 
   /// Pendant une session, on redemande la position des amis à cet intervalle
@@ -57,17 +65,15 @@ class _RadarScreenState extends State<RadarScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_meInit) return;
-    _meInit = true;
-    _startPositionUpdates();
+    if (_started) return;
+    _started = true;
+    _start(AppScope.of(context));
   }
 
-  /// Fix immédiat puis suivi continu de ma position tant que l'écran est ouvert,
-  /// pour que le centre du radar (et donc la distance affichée) reste à jour même
-  /// sur une demande momentanée.
-  Future<void> _startPositionUpdates() async {
-    final repo = AppScope.of(context);
-    await _refreshMe(); // valeur immédiate + déclenche la demande de permission
+  /// À l'ouverture : demande tout de suite la position des amis, puis suit la
+  /// mienne tant que l'écran est ouvert (centre du radar toujours à jour).
+  Future<void> _start(AppRepository repo) async {
+    await _request(live: false);
     if (!mounted) return;
     _posSub = repo.positionUpdates().listen((g) {
       if (mounted) setState(() => _me = g);
@@ -75,9 +81,7 @@ class _RadarScreenState extends State<RadarScreen> {
   }
 
   /// Met à jour [_me] avec ma position courante (vrai GPS sur mobile).
-  Future<void> _refreshMe() async {
-    final repo = AppScope.of(context);
-    await repo.ensureConnected();
+  Future<void> _refreshMe(AppRepository repo) async {
     final pos = await repo.currentPosition();
     if (!mounted) return;
     setState(() => _me = pos);
@@ -90,43 +94,50 @@ class _RadarScreenState extends State<RadarScreen> {
     super.dispose();
   }
 
+  void _send(AppRepository repo, {required bool live}) {
+    repo.requestLocation(
+        groupId: widget.groupId, targetId: kAllMembers, live: live);
+    if (mounted) setState(() => _pingTick++);
+  }
+
   Future<void> _request({required bool live}) async {
     final repo = AppScope.of(context);
     await repo.ensureConnected();
-    await repo.requestLocation(
-        groupId: widget.groupId, targetId: kAllMembers, live: live);
     if (!mounted) return;
-    await _refreshMe(); // rafraîchit aussi ma propre position (centre du radar)
-    if (!mounted) return;
-    if (live) {
-      final startMs = DateTime.now().millisecondsSinceEpoch;
-      _lastLiveRequestMs = startMs;
-      setState(() => _sessionEndMs = startMs + kSessionDurationMs);
-      _ticker?.cancel();
-      _ticker = Timer.periodic(const Duration(seconds: 1), (t) {
-        final nowMs = DateTime.now().millisecondsSinceEpoch;
-        final end = _sessionEndMs;
-        if (!mounted || end == null || nowMs >= end) {
-          t.cancel();
-          if (mounted) setState(() => _sessionEndMs = null);
-          return;
-        }
-        // Redemande régulièrement pour rafraîchir la position des amis.
-        if (nowMs - _lastLiveRequestMs >= _liveRequestIntervalMs) {
-          _lastLiveRequestMs = nowMs;
-          AppScope.of(context).requestLocation(
-              groupId: widget.groupId, targetId: kAllMembers, live: true);
-        }
-        setState(() {}); // décompte + fraîcheur ; ma position via _posSub
-      });
-    }
+    _send(repo, live: live);
+    await _refreshMe(repo); // rafraîchit aussi ma propre position
+    if (!mounted || !live) return;
+    final startMs = DateTime.now().millisecondsSinceEpoch;
+    _lastLiveRequestMs = startMs;
+    setState(() => _sessionEndMs = startMs + kSessionDurationMs);
+    _ticker?.cancel();
+    _ticker = Timer.periodic(const Duration(seconds: 1), (t) {
+      final nowMs = DateTime.now().millisecondsSinceEpoch;
+      final end = _sessionEndMs;
+      if (!mounted || end == null || nowMs >= end) {
+        t.cancel();
+        if (mounted) setState(() => _sessionEndMs = null);
+        return;
+      }
+      // Redemande régulièrement pour rafraîchir la position des amis.
+      if (nowMs - _lastLiveRequestMs >= _liveRequestIntervalMs) {
+        _lastLiveRequestMs = nowMs;
+        _send(repo, live: true);
+      }
+      setState(() {}); // décompte + fraîcheur ; ma position via _posSub
+    });
   }
 
-  /// Arrête la session en cours (le bouton compteur).
+  /// Arrête la session en cours.
   void _stopSession() {
     _ticker?.cancel();
     setState(() => _sessionEndMs = null);
   }
+
+  void _toggleSelect(String memberId) => setState(() {
+        _selected = _selected == memberId ? null : memberId;
+        _hidden.remove(memberId);
+      });
 
   @override
   Widget build(BuildContext context) {
@@ -160,24 +171,42 @@ class _RadarScreenState extends State<RadarScreen> {
                     headingDegrees: headingDeg,
                     inputs: inputs,
                     nowMs: now);
+                RadarTarget? guided;
+                for (final t in targets) {
+                  if (t.memberId == _selected) guided = t;
+                }
+                final status = repo.relayStatus;
                 return Column(
                   children: [
-                    _banner(context, p),
+                    _topBar(context, p, status),
+                    if (status == RelayStatus.notConfigured ||
+                        status == RelayStatus.offline)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                        child: RelayAlert(status: status),
+                      ),
                     if (reading == null)
                       _note(p, 'Boussole indisponible — radar nord en haut'),
                     if (reading != null &&
                         reading.reliability != HeadingReliability.good)
                       _note(p, 'Boussole peu fiable — calibre-la (geste en 8)'),
+                    if (guided != null) _guidance(context, p, guided),
                     Expanded(
                       child: Padding(
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                         child: Center(
                             child: RadarView(
                                 targets: targets,
-                                headingDegrees: headingDeg)),
+                                headingDegrees: headingDeg,
+                                selectedId: _selected,
+                                onSelect: _toggleSelect,
+                                pingTick: _pingTick)),
                       ),
                     ),
-                    _list(context, repo, members, me, now, p),
+                    _actions(p),
+                    members.isEmpty
+                        ? _alone(context, p)
+                        : _list(context, repo, members, me, now, p),
                   ],
                 );
               },
@@ -188,43 +217,117 @@ class _RadarScreenState extends State<RadarScreen> {
     );
   }
 
-  Widget _banner(BuildContext context, AppPalette p) {
+  Widget _topBar(BuildContext context, AppPalette p, RelayStatus status) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+      child: Row(
+        children: [
+          IconButton(
+            tooltip: 'Retour',
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () => Navigator.pop(context),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(widget.groupName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        color: p.textPrimary,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700)),
+                RelayStatusLabel(status),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: 'Membres',
+            icon: const Icon(Icons.group_outlined),
+            onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (_) =>
+                        GroupDetailScreen(groupId: widget.groupId))),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Guidage vers l'ami choisi : grosse flèche dans sa direction + distance.
+  Widget _guidance(BuildContext context, AppPalette p, RadarTarget t) {
+    final color = friendColor(context, t.memberId);
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+      padding: const EdgeInsets.fromLTRB(16, 10, 6, 10),
+      decoration: BoxDecoration(
+          color: p.card, borderRadius: BorderRadius.circular(16)),
+      child: Row(
+        children: [
+          Transform.rotate(
+            angle: t.angleDegrees * math.pi / 180,
+            child: Icon(Icons.navigation, size: 46, color: color),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(RadarView.formatDistance(t.distanceMeters),
+                    style: TextStyle(
+                        color: p.textPrimary,
+                        fontSize: 30,
+                        height: 1.1,
+                        fontWeight: FontWeight.w700)),
+                Text('${t.name} · ${_freshness(t.freshnessSeconds)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: p.textMuted, fontSize: 14)),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: 'Arrêter le guidage',
+            icon: const Icon(Icons.close),
+            onPressed: () => setState(() => _selected = null),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _actions(AppPalette p) {
     final end = _sessionEndMs;
     final remaining = end == null
         ? null
         : sessionRemainingSeconds(end, DateTime.now().millisecondsSinceEpoch);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
       child: Row(
         children: [
-          IconButton(
-            icon: const Icon(Icons.arrow_back),
-            onPressed: () => Navigator.pop(context),
-          ),
           Expanded(
-            child: Text(widget.groupName,
-                style: TextStyle(
-                    color: p.textPrimary,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600)),
-          ),
-          IconButton(
-            tooltip: 'Localisation momentanée',
-            icon: const Icon(Icons.place_outlined),
-            onPressed: () => _request(live: false),
-          ),
-          if (remaining == null)
-            IconButton(
-              tooltip: 'Session 5 min',
-              icon: const Icon(Icons.timer_outlined),
-              onPressed: () => _request(live: true),
-            )
-          else
-            TextButton.icon(
-              icon: const Icon(Icons.stop_circle_outlined, size: 18),
-              label: Text(_mmss(remaining)),
-              onPressed: _stopSession,
+            child: OutlinedButton.icon(
+              icon: const Icon(Icons.refresh),
+              label: const Text('Actualiser'),
+              onPressed: () => _request(live: false),
             ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: remaining == null
+                ? FilledButton.icon(
+                    icon: const Icon(Icons.timer_outlined),
+                    label: const Text('Suivre 5 min'),
+                    onPressed: () => _request(live: true),
+                  )
+                : FilledButton.tonalIcon(
+                    icon: const Icon(Icons.stop_circle_outlined),
+                    label: Text('Arrêter ${_mmss(remaining)}'),
+                    onPressed: _stopSession,
+                  ),
+          ),
         ],
       ),
     );
@@ -236,30 +339,58 @@ class _RadarScreenState extends State<RadarScreen> {
         padding: const EdgeInsets.all(10),
         decoration:
             BoxDecoration(color: p.card, borderRadius: BorderRadius.circular(10)),
-        child: Text(text, style: TextStyle(color: p.textMuted, fontSize: 12)),
+        child: Text(text, style: TextStyle(color: p.textMuted, fontSize: 13)),
+      );
+
+  Widget _alone(BuildContext context, AppPalette p) => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: p.card,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+        ),
+        child: Column(
+          children: [
+            Text('Tu es seul dans ce groupe.',
+                style: TextStyle(color: p.textPrimary, fontSize: 15)),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                icon: const Icon(Icons.person_add_alt),
+                label: const Text('Inviter des amis'),
+                onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => InviteScreen(
+                            groupId: widget.groupId,
+                            groupName: widget.groupName))),
+              ),
+            ),
+          ],
+        ),
       );
 
   Widget _list(BuildContext context, AppRepository repo,
       List<GroupMember> members, GeoPoint me, int now, AppPalette p) {
     final shownCount =
         members.where((m) => !_hidden.contains(m.memberId)).length;
-    return Container(
-      decoration: BoxDecoration(
-        color: p.card,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-      ),
+    return Material(
+      color: p.card,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+      clipBehavior: Clip.antiAlias,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           InkWell(
             onTap: () => setState(() => _listExpanded = !_listExpanded),
             child: Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.fromLTRB(16, 12, 12, 8),
               child: Row(
                 children: [
                   Expanded(
                     child: Text('Amis · $shownCount affichés',
-                        style: TextStyle(color: p.textPrimary, fontSize: 13)),
+                        style: TextStyle(color: p.textMuted, fontSize: 13)),
                   ),
                   Icon(_listExpanded ? Icons.expand_less : Icons.expand_more,
                       color: p.textMuted),
@@ -269,11 +400,13 @@ class _RadarScreenState extends State<RadarScreen> {
           ),
           if (_listExpanded)
             ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 220),
+              constraints: const BoxConstraints(maxHeight: 200),
               child: ListView(
                 shrinkWrap: true,
+                padding: EdgeInsets.zero,
                 children: [
-                  for (final m in members) _row(m, repo.located(m.memberId), me, now, p),
+                  for (final m in members)
+                    _row(m, repo.located(m.memberId), me, now, p),
                 ],
               ),
             ),
@@ -285,22 +418,28 @@ class _RadarScreenState extends State<RadarScreen> {
   Widget _row(GroupMember m, LocatedPosition? fix, GeoPoint me, int now,
       AppPalette p) {
     final shown = !_hidden.contains(m.memberId);
+    final selected = _selected == m.memberId;
     final String subtitle;
     if (fix == null) {
       subtitle = 'en attente…';
     } else {
       final age = ((now - fix.timestampMs) / 1000).floor();
       subtitle =
-          '${RadarView.formatDistance(distanceMeters(me, fix.point))} · il y a ${_freshness(age < 0 ? 0 : age)}';
+          '${RadarView.formatDistance(distanceMeters(me, fix.point))} · ${_freshness(age < 0 ? 0 : age)}';
     }
     return Opacity(
       opacity: shown ? 1 : 0.45,
       child: ListTile(
         dense: true,
+        selected: selected,
+        selectedTileColor: p.raised,
+        leading: FriendDot(m.memberId, size: 20),
+        // Toucher la ligne : guidage (flèche) vers cet ami.
+        onTap: fix == null ? null : () => _toggleSelect(m.memberId),
         title:
-            Text(m.name, style: TextStyle(color: p.textPrimary, fontSize: 13)),
+            Text(m.name, style: TextStyle(color: p.textPrimary, fontSize: 15)),
         subtitle:
-            Text(subtitle, style: TextStyle(color: p.textMuted, fontSize: 11)),
+            Text(subtitle, style: TextStyle(color: p.textMuted, fontSize: 13)),
         trailing: Checkbox(
           value: shown,
           onChanged: (v) => setState(() {
@@ -308,6 +447,7 @@ class _RadarScreenState extends State<RadarScreen> {
               _hidden.remove(m.memberId);
             } else {
               _hidden.add(m.memberId);
+              if (_selected == m.memberId) _selected = null;
             }
           }),
         ),
@@ -316,9 +456,10 @@ class _RadarScreenState extends State<RadarScreen> {
   }
 
   static String _freshness(int seconds) {
-    if (seconds < 60) return '$seconds s';
-    if (seconds < 3600) return '${seconds ~/ 60} min';
-    return '${seconds ~/ 3600} h';
+    if (seconds < 10) return 'à l\'instant';
+    if (seconds < 60) return 'il y a $seconds s';
+    if (seconds < 3600) return 'il y a ${seconds ~/ 60} min';
+    return 'il y a ${seconds ~/ 3600} h';
   }
 
   static String _mmss(int s) =>

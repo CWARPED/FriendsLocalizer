@@ -5,7 +5,9 @@ import 'package:friends_localizer/app/heading_providers.dart';
 import 'package:friends_localizer/app/sensors.dart';
 import 'package:friends_localizer/ui/app_scope.dart';
 import 'package:friends_localizer/ui/fake_repository.dart';
+import 'package:friends_localizer/ui/models.dart';
 import 'package:friends_localizer/ui/theme.dart';
+import 'package:friends_localizer/ui/screens/group_detail_screen.dart';
 import 'package:friends_localizer/ui/screens/radar_screen.dart';
 
 class _LowHeading implements HeadingProvider {
@@ -26,112 +28,107 @@ Future<FakeRepository> _repoWithGroup() async {
   return repo;
 }
 
-Widget _wrap(FakeRepository repo, Widget child) => AppScope(
-      repository: repo,
-      child: MaterialApp(theme: buildDarkTheme(), home: child),
-    );
+Future<void> _open(WidgetTester tester, FakeRepository repo,
+    {HeadingProvider heading = const NullHeadingProvider()}) async {
+  await tester.pumpWidget(AppScope(
+    repository: repo,
+    child: MaterialApp(
+        theme: buildDarkTheme(),
+        home: RadarScreen(
+            groupId: 'g0', groupName: 'Festival', headingProvider: heading)),
+  ));
+  await tester.pumpAndSettle();
+}
 
 void main() {
   testWidgets('sans boussole -> note "indisponible"', (tester) async {
-    final repo = await _repoWithGroup();
-    await tester.pumpWidget(_wrap(
-        repo,
-        const RadarScreen(
-            groupId: 'g0',
-            groupName: 'Festival',
-            headingProvider: NullHeadingProvider())));
-    await tester.pump();
+    await _open(tester, await _repoWithGroup());
     expect(find.textContaining('Boussole indisponible'), findsOneWidget);
   });
 
   testWidgets('boussole peu fiable -> note calibration', (tester) async {
-    final repo = await _repoWithGroup();
-    await tester.pumpWidget(_wrap(
-        repo,
-        RadarScreen(
-            groupId: 'g0',
-            groupName: 'Festival',
-            headingProvider: _LowHeading())));
-    await tester.pump();
+    await _open(tester, await _repoWithGroup(), heading: _LowHeading());
     expect(find.textContaining('calibre'), findsOneWidget);
   });
 
   testWidgets('boussole non calibrée (unknown) -> note calibration',
       (tester) async {
-    final repo = await _repoWithGroup();
-    await tester.pumpWidget(_wrap(
-        repo,
-        RadarScreen(
-            groupId: 'g0',
-            groupName: 'Festival',
-            headingProvider: _UnknownHeading())));
-    await tester.pump();
+    await _open(tester, await _repoWithGroup(), heading: _UnknownHeading());
     expect(find.textContaining('calibre'), findsOneWidget);
   });
 
-  testWidgets('momentané -> les amis apparaissent sur le radar', (tester) async {
+  testWidgets('dès l\'ouverture, la demande part et les amis apparaissent',
+      (tester) async {
     final repo = await _repoWithGroup();
-    await tester.pumpWidget(_wrap(
-        repo,
-        const RadarScreen(
-            groupId: 'g0',
-            groupName: 'Festival',
-            headingProvider: NullHeadingProvider())));
-    await tester.pump();
-    await tester.tap(find.byTooltip('Localisation momentanée'));
-    await tester.pump();
-    expect(find.textContaining('Tom'), findsWidgets);
+    await _open(tester, repo);
+    expect(repo.requestCount, 1);
+    // Tom : libellé du radar + ligne de la liste.
+    expect(find.textContaining('Tom'), findsNWidgets(2));
+  });
+
+  testWidgets('Actualiser renvoie une demande', (tester) async {
+    final repo = await _repoWithGroup();
+    await _open(tester, repo);
+    await tester.tap(find.text('Actualiser'));
+    await tester.pumpAndSettle();
+    expect(repo.requestCount, 2);
   });
 
   testWidgets('décocher un ami retire son point du radar', (tester) async {
-    final repo = await _repoWithGroup();
-    await tester.pumpWidget(_wrap(
-        repo,
-        const RadarScreen(
-            groupId: 'g0',
-            groupName: 'Festival',
-            headingProvider: NullHeadingProvider())));
-    await tester.pump();
-    await tester.tap(find.byTooltip('Localisation momentanée'));
-    await tester.pump();
-    // Tom apparaît 2 fois : libellé du radar + ligne de la liste.
+    await _open(tester, await _repoWithGroup());
     expect(find.textContaining('Tom'), findsNWidgets(2));
-    // Décocher Tom dans la liste.
-    final tomCheckbox = find.descendant(
+    await tester.tap(find.descendant(
         of: find.widgetWithText(ListTile, 'Tom'),
-        matching: find.byType(Checkbox));
-    await tester.tap(tomCheckbox);
-    await tester.pump();
+        matching: find.byType(Checkbox)));
+    await tester.pumpAndSettle();
     // Plus que la ligne de liste (le point du radar a disparu).
     expect(find.textContaining('Tom'), findsOneWidget);
   });
 
-  testWidgets('session 5 min affiche un décompte', (tester) async {
-    final repo = await _repoWithGroup();
-    await tester.pumpWidget(_wrap(
-        repo,
-        const RadarScreen(
-            groupId: 'g0',
-            groupName: 'Festival',
-            headingProvider: NullHeadingProvider())));
+  testWidgets('toucher un ami affiche le guidage (flèche + distance)',
+      (tester) async {
+    await _open(tester, await _repoWithGroup());
+    expect(find.byIcon(Icons.navigation), findsNothing);
+    await tester.tap(find.widgetWithText(ListTile, 'Tom'));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.navigation), findsOneWidget);
+    expect(find.textContaining('Tom · à l\'instant'), findsOneWidget);
+    await tester.tap(find.byTooltip('Arrêter le guidage'));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.navigation), findsNothing);
+  });
+
+  testWidgets('Suivre 5 min affiche un décompte puis s\'arrête', (tester) async {
+    await _open(tester, await _repoWithGroup());
+    await tester.tap(find.text('Suivre 5 min'));
     await tester.pump();
-    await tester.tap(find.byTooltip('Session 5 min'));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.textContaining('Arrêter 5:00'), findsOneWidget);
+    await tester.tap(find.textContaining('Arrêter'));
     await tester.pump();
-    expect(find.text('5:00'), findsOneWidget);
+    expect(find.text('Suivre 5 min'), findsOneWidget);
     // Démonte l'écran pour annuler le Timer périodique (évite "pending timer").
     await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('on ne se voit pas soi-même', (tester) async {
-    final repo = await _repoWithGroup(); // identité = Marie
-    await tester.pumpWidget(_wrap(
-        repo,
-        const RadarScreen(
-            groupId: 'g0',
-            groupName: 'Festival',
-            headingProvider: NullHeadingProvider())));
-    await tester.pump();
+    await _open(tester, await _repoWithGroup()); // identité = Marie
     expect(find.text('Marie'), findsNothing); // soi-même exclu
-    expect(find.text('Tom'), findsOneWidget);
+    expect(find.text('Tom'), findsWidgets);
+  });
+
+  testWidgets('hors ligne : alerte visible sur le radar', (tester) async {
+    final repo = await _repoWithGroup();
+    repo.fakeRelayStatus = RelayStatus.offline;
+    await _open(tester, repo);
+    expect(find.textContaining('injoignable'), findsOneWidget);
+    expect(find.text('Hors ligne'), findsOneWidget);
+  });
+
+  testWidgets('le bouton Membres ouvre le détail du groupe', (tester) async {
+    await _open(tester, await _repoWithGroup());
+    await tester.tap(find.byTooltip('Membres'));
+    await tester.pumpAndSettle();
+    expect(find.byType(GroupDetailScreen), findsOneWidget);
   });
 }

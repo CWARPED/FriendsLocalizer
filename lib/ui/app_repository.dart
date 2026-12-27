@@ -7,24 +7,33 @@ export 'models.dart';
 export '../app/geo.dart' show GeoPoint;
 export '../app/location_service.dart' show LocatedPosition;
 
-/// Source de données de l'app, observable. Implémentation fake (ce plan) puis
-/// réelle (crypto/mesh/stockage) plus tard, sans toucher les écrans.
+/// Source de données de l'app, observable. Implémentation fake (tests/dev) et
+/// réelle (crypto/mesh/stockage), sans toucher les écrans.
 abstract class AppRepository extends ChangeNotifier {
   AppIdentity? get identity;
   Future<void> createIdentity(String name);
 
+  /// Change mon prénom affiché (et le republie aux groupes).
+  Future<void> renameIdentity(String name);
+
   List<GroupSummary> get groups;
   List<GroupMember> members(String groupId);
   Future<GroupSummary> createGroup(String name);
-
   String inviteFor(String groupId);
-  Future<void> joinFromInvite(String payload);
 
-  /// Quitte un groupe (le retire localement).
+  /// Rejoint le groupe de l'invitation. Si je n'ai pas encore de relais,
+  /// j'adopte celui de l'invitation. Si j'en ai déjà un différent, je ne le
+  /// change que si [adoptRelay] est vrai.
+  Future<void> joinFromInvite(String payload, {bool adoptRelay = false});
+
+  /// Quitte un groupe (le retire localement et prévient les autres).
   Future<void> leaveGroup(String groupId);
 
   AppSettings get settings;
   void updateSettings(AppSettings settings);
+
+  /// État du lien avec le relais.
+  RelayStatus get relayStatus;
 
   GeoPoint get myPosition;
 
@@ -39,11 +48,12 @@ abstract class AppRepository extends ChangeNotifier {
   /// Flux vide sur desktop/test (position manuelle, pas de mouvement).
   Stream<GeoPoint> positionUpdates();
 
+  /// Ouvre (ou rétablit) le lien avec le relais. Ne lève jamais : hors-ligne,
+  /// l'état se lit dans [relayStatus].
   Future<void> ensureConnected();
 
-  /// Rafraîchit le nombre de membres des groupes affichés en interrogeant
-  /// l'annuaire du serveur (sans démarrer le moteur de localisation). À appeler
-  /// quand on ouvre la liste des groupes. Échoue silencieusement hors-ligne.
+  /// Publie ma fiche et récupère la liste des membres de mes groupes depuis
+  /// l'annuaire du relais. Échoue silencieusement hors-ligne.
   Future<void> refreshGroups();
 
   Future<void> requestLocation({
@@ -51,5 +61,6 @@ abstract class AppRepository extends ChangeNotifier {
     required String targetId,
     bool live = false,
   });
+
   LocatedPosition? located(String responderId);
 }

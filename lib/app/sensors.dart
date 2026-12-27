@@ -5,7 +5,12 @@ import 'heading.dart';
 class LocationFix {
   final GeoPoint point;
   final double accuracyMeters;
-  const LocationFix(this.point, this.accuracyMeters);
+
+  /// Instant RÉEL de la mesure (ms epoch). `null` = mesurée à l'instant.
+  /// Renseigné quand on renvoie une position ancienne (dernière connue), pour
+  /// que l'ami qui la reçoit voie son vrai âge au lieu de « à l'instant ».
+  final int? timestampMs;
+  const LocationFix(this.point, this.accuracyMeters, {this.timestampMs});
 }
 
 /// Source de position GPS (abstraite : adaptateur réel = device).

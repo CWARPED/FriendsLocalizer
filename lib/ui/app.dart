@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'app_scope.dart';
+import 'deep_link.dart';
+import 'join_flow.dart';
 import 'models.dart';
 import 'theme.dart';
 import 'screens/onboarding_screen.dart';
@@ -34,8 +36,47 @@ class FriendsApp extends StatelessWidget {
   }
 }
 
-class Gate extends StatelessWidget {
+class Gate extends StatefulWidget {
   const Gate({super.key});
+
+  @override
+  State<Gate> createState() => _GateState();
+}
+
+class _GateState extends State<Gate> {
+  String? _pendingLink; // lien d'invitation reçu, pas encore traité
+  bool _handling = false;
+
+  @override
+  void initState() {
+    super.initState();
+    DeepLinks.listen(_onLink);
+    DeepLinks.initial().then((l) {
+      if (l != null) _onLink(l);
+    });
+  }
+
+  void _onLink(String link) {
+    _pendingLink = link;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _processLink());
+  }
+
+  /// Traite le lien en attente dès qu'une identité existe (sinon il attend la
+  /// fin de l'onboarding).
+  Future<void> _processLink() async {
+    if (!mounted || _handling) return;
+    final link = _pendingLink;
+    final repo = AppScope.of(context);
+    if (link == null || repo.identity == null) return;
+    _pendingLink = null;
+    _handling = true;
+    final messenger = ScaffoldMessenger.of(context);
+    final joined = await confirmAndJoin(context, repo, link);
+    _handling = false;
+    if (joined != null) {
+      messenger.showSnackBar(const SnackBar(content: Text('Groupe rejoint')));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -43,9 +84,12 @@ class Gate extends StatelessWidget {
     return ListenableBuilder(
       listenable: repo,
       builder: (context, _) {
-        return repo.identity == null
-            ? const OnboardingScreen()
-            : const GroupsScreen();
+        if (repo.identity == null) return const OnboardingScreen();
+        if (_pendingLink != null) {
+          WidgetsBinding.instance
+              .addPostFrameCallback((_) => _processLink());
+        }
+        return const GroupsScreen();
       },
     );
   }

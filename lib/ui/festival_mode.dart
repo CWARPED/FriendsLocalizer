@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../app/festival_task_handler.dart';
+import 'festival_task_handler.dart';
 
 /// Contrôle le service avant-plan « mode festival » : rend l'appareil
 /// localisable même appli en arrière-plan. ADAPTATEUR DEVICE (Android d'abord).
@@ -75,6 +75,17 @@ class FestivalMode {
   }
 
   static Future<bool> isOn() => FlutterForegroundTask.isRunningService;
+
+  /// Demande au service d'arrière-plan de recharger groupes et réglages (après
+  /// un changement fait à l'écran). Sans effet s'il ne tourne pas.
+  static void notifyReload() {
+    if (!Platform.isAndroid && !Platform.isIOS) return;
+    try {
+      FlutterForegroundTask.sendDataToTask(kFestivalReload);
+    } catch (_) {
+      // service arrêté : rien à prévenir
+    }
+  }
 
   static const String _kEnabledKey = 'festivalModeEnabled';
 

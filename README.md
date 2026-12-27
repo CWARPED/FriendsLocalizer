@@ -10,17 +10,27 @@ qu'il ne peut pas lire.
 - **Chiffrement E2E** : les clés de groupe et d'identité restent **sur les
   appareils**. Le relais ne déchiffre jamais les positions.
 - **Le relais est un simple relais, non fiable par conception.** Il transporte
-  des messages chiffrés et héberge un annuaire de **données publiques** (nom
-  affiché, clé publique, identifiant de groupe) servant à l'échange de clés.
+  des messages chiffrés et garde un annuaire de **fiches chiffrées** (prénom +
+  clé publique de chaque membre) qu'il ne peut pas lire.
+- Chaque groupe est un **canal** : identifiant imprévisible + jeton, dérivés
+  du secret de groupe. Sans le jeton, on ne peut ni lire ni écrire le canal,
+  et le relais ne transmet les messages qu'aux membres du même canal.
 - Aucune position n'est stockée côté serveur.
+- Sur le téléphone, clé privée et secrets de groupe sont dans le coffre du
+  système (Android Keystore).
+
+Ce que le relais voit quand même : les adresses IP, la clé publique de
+l'émetteur de chaque message et le rythme des échanges (métadonnées).
 
 ## Fonctions
 
-- Groupes (création, invitation par lien ou **QR code**).
-- **Radar** orienté (boussole), points colorés par ami, distances.
+- Groupes (création, invitation par lien `fl://join#…` ou **QR code** ;
+  l'invitation contient l'adresse du relais, l'invité n'a rien à saisir).
+- **Radar** orienté (boussole), points colorés par ami, distances, flèche de
+  guidage vers un ami.
 - **GPS réel** sur mobile.
 - **Mode festival** : reste localisable même appli en arrière-plan (Android).
-- Bluetooth maillé (BLE) : prévu.
+- Bluetooth maillé (BLE) : **expérimental**, désactivé par défaut (réglages).
 
 ## Architecture
 
@@ -37,8 +47,20 @@ App mobile  ──WebSocket chiffré──►  Relais (shelf/Dart)  ◄── au
 
 ```bash
 flutter pub get
+flutter test
 flutter build apk --debug   # build/app/outputs/flutter-apk/app-debug.apk
 ```
+
+Sans Flutter installé (podman suffit) : `tool/fl test`, `tool/fl analyze`,
+`tool/fl apk`.
+
+Release signée : créer `android/key.properties` (non versionné) avec
+`storeFile`, `storePassword`, `keyAlias`, `keyPassword`. Sans ce fichier, la
+release est signée avec la clé de debug.
+
+**Compatibilité** : l'app 0.2 parle un protocole de relais différent de la 0.1
+(canaux + annuaire chiffré). Il faut un relais 0.2 ; une app 0.1 ne voit plus
+une app 0.2.
 
 ## Lancer le relais
 

@@ -133,7 +133,7 @@ class _FestivalModeCardState extends State<FestivalModeCard>
                     color: _on ? p.accentSoft : p.raised,
                     borderRadius: BorderRadius.circular(11)),
                 child: Icon(_on ? Icons.podcasts : Icons.podcasts_outlined,
-                    size: 20, color: _on ? p.accent : p.textMuted),
+                    size: 20, color: _on ? p.screen : p.textMuted),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -141,12 +141,15 @@ class _FestivalModeCardState extends State<FestivalModeCard>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('Mode festival',
-                        style: TextStyle(color: p.textPrimary, fontSize: 15)),
+                        style: TextStyle(
+                            color: p.textPrimary,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w600)),
                     Text(
                       _on
-                          ? 'Localisable en arrière-plan'
-                          : 'Autoriser ma localisation en arrière-plan',
-                      style: TextStyle(color: p.textMuted, fontSize: 12),
+                          ? 'Tes amis te trouvent, écran éteint'
+                          : 'Reste localisable écran éteint',
+                      style: TextStyle(color: p.textMuted, fontSize: 13),
                     ),
                   ],
                 ),

@@ -5,10 +5,14 @@ import 'package:friends_localizer/ui/widgets/friend_dot.dart';
 
 void main() {
   testWidgets('FriendDot utilise la couleur du membre', (tester) async {
-    await tester.pumpWidget(const MaterialApp(
-        home: Scaffold(body: FriendDot('tom00'))));
-    final box = tester.widget<Container>(find.byType(Container));
-    final deco = box.decoration as BoxDecoration;
-    expect(deco.color, colorForMember('tom00'));
+    for (final b in Brightness.values) {
+      await tester.pumpWidget(MaterialApp(
+          theme: ThemeData(brightness: b),
+          home: const Scaffold(body: FriendDot('tom00'))));
+      await tester.pumpAndSettle();
+      final box = tester.widget<Container>(find.byType(Container));
+      final deco = box.decoration as BoxDecoration;
+      expect(deco.color, colorForMember('tom00', brightness: b));
+    }
   });
 }

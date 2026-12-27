@@ -38,4 +38,30 @@ void main() {
     })));
     expect(() => GroupInvite.decode(payload), throwsFormatException);
   });
+
+  test('l\'adresse du relais voyage dans l\'invitation (optionnelle)', () {
+    GroupInvite make(String relay) => GroupInvite(
+          groupId: 'g1',
+          groupName: 'Festival',
+          groupSecret: Uint8List(32),
+          creatorName: 'Alice',
+          creatorSignPublicKey: Uint8List(32),
+          relayUrl: relay,
+        );
+    expect(GroupInvite.decode(make('wss://d.example/fl').encode()).relayUrl,
+        'wss://d.example/fl');
+    expect(GroupInvite.decode(make('').encode()).relayUrl, '');
+    expect(extractInvitePayload(inviteLink('abc')), 'abc');
+  });
+
+  test('clé de mauvaise taille : invitation refusée', () {
+    final bad = GroupInvite(
+      groupId: 'g1',
+      groupName: 'x',
+      groupSecret: Uint8List(8),
+      creatorName: 'Alice',
+      creatorSignPublicKey: Uint8List(32),
+    ).encode();
+    expect(tryDecodeInvite(bad), isNull);
+  });
 }

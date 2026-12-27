@@ -69,17 +69,18 @@ void main() {
     final repo = await RealRepository.load(store); // ne doit PAS lever
     expect(repo.identity, isNull);
     expect(repo.groups, isEmpty);
-    expect(repo.settings.serverUrl, 'ws://127.0.0.1:8080'); // défaut conservé
+    expect(repo.settings.serverUrl, ''); // défaut conservé : pas de relais
   });
 
   test('les réglages (adresse serveur) sont persistés', () async {
     final store = MemoryStore();
     final repo = await RealRepository.load(store);
     repo.updateSettings(const AppSettings(
-        serverUrl: 'ws://relay:9000', internetEnabled: false));
+        serverUrl: 'ws://relay:9000', bluetoothEnabled: true));
     final repo2 = await RealRepository.load(store);
     expect(repo2.settings.serverUrl, 'ws://relay:9000');
-    expect(repo2.settings.internetEnabled, isFalse);
+    expect(repo2.settings.bluetoothEnabled, isTrue);
+    await repo.dispose();
   });
 
   test('la position desktop (lat/lon) est persistée', () async {

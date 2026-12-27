@@ -1,5 +1,5 @@
 name: friends_localizer
-description: "A new Flutter project."
+description: "Localisateur d'amis chiffré de bout en bout pour festivals."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -16,10 +16,10 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 0.1.0+1
+version: 0.2.0+2
 
 environment:
-  sdk: ^3.12.1
+  sdk: ^3.12.0
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -48,6 +48,7 @@ dependencies:
   flutter_compass: ^0.8.1
   geolocator: ^13.0.1
   flutter_foreground_task: ^8.17.0
+  flutter_secure_storage: ^10.3.4
 
 dev_dependencies:
   flutter_test:

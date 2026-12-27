@@ -6,74 +6,101 @@ import 'package:shelf/shelf_io.dart' as io;
 import 'package:web_socket_channel/io.dart';
 import 'package:friends_localizer/crypto/envelope.dart';
 import 'package:friends_localizer/mesh/scheduler.dart';
-import 'package:friends_localizer/server/server.dart';
+import 'package:friends_localizer/server/channel_registry.dart';
 import 'package:friends_localizer/server/relay_hub.dart';
-import 'package:friends_localizer/server/key_directory.dart';
+import 'package:friends_localizer/server/server.dart';
 
-Uint8List buildFrame(Uint8List msgId, int ttl) => Envelope(
-      msgId: msgId, type: 1, ttl: ttl, timestampMs: 0,
-      senderPub: Uint8List(32), ciphertext: Uint8List.fromList([1, 2, 3]),
-      signature: Uint8List(64)).toBytes();
+const chanA = '00112233445566778899aabbccddeeff';
+const tokA = 'tokenAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+const tokB = 'tokenBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB';
+final slot = 'ab' * 32;
 
 void main() {
   late dynamic server;
+  late String base;
   late int port;
-  late RelayHub hub;
-  late KeyDirectory dir;
 
   setUp(() async {
-    hub = RelayHub(scheduler: VirtualScheduler());
-    dir = KeyDirectory();
-    server = await io.serve(buildServer(hub: hub, directory: dir), 'localhost', 0);
+    final sched = VirtualScheduler();
+    server = await io.serve(
+        buildServer(
+            hub: RelayHub(
+                scheduler: sched,
+                registry: ChannelRegistry(nowMs: sched.nowMs))),
+        'localhost',
+        0);
     port = server.port as int;
+    base = 'http://localhost:$port';
+  });
+  tearDown(() async => server.close(force: true));
+
+  Map<String, String> auth(String t) => {'authorization': 'Bearer $t'};
+
+  test('/health répond ok', () async {
+    expect((await http.get(Uri.parse('$base/health'))).body, 'ok');
   });
 
-  tearDown(() async {
-    await server.close(force: true);
+  test('annuaire : dépôt puis lecture avec le jeton', () async {
+    final put = await http.put(Uri.parse('$base/directory/$chanA/$slot'),
+        headers: auth(tokA), body: Uint8List.fromList([9, 8, 7]));
+    expect(put.statusCode, 204);
+    final get = await http.get(Uri.parse('$base/directory/$chanA'),
+        headers: auth(tokA));
+    expect(get.statusCode, 200);
+    expect(json.decode(get.body), [
+      base64.encode([9, 8, 7])
+    ]);
   });
 
-  test('GET /health renvoie ok', () async {
-    final res = await http.get(Uri.parse('http://localhost:$port/health'));
-    expect(res.statusCode, 200);
-    expect(res.body, 'ok');
+  test('annuaire : sans jeton 401, mauvais jeton 403, trop gros 413', () async {
+    await http.put(Uri.parse('$base/directory/$chanA/$slot'),
+        headers: auth(tokA), body: Uint8List(3));
+    expect(
+        (await http.get(Uri.parse('$base/directory/$chanA'))).statusCode, 401);
+    expect(
+        (await http.get(Uri.parse('$base/directory/$chanA'),
+                headers: auth(tokB)))
+            .statusCode,
+        403);
+    expect(
+        (await http.put(Uri.parse('$base/directory/$chanA/$slot'),
+                headers: auth(tokA), body: Uint8List(5000)))
+            .statusCode,
+        413);
   });
 
-  test('POST /directory puis GET /directory/<group> liste le membre', () async {
-    await http.post(
-      Uri.parse('http://localhost:$port/directory'),
-      body: json.encode({
-        'groupId': 'g1', 'memberId': 'a', 'name': 'Alice', 'pub': 'AAAA',
-      }),
-    );
-    final res = await http.get(Uri.parse('http://localhost:$port/directory/g1'));
-    expect(res.statusCode, 200);
-    final list = json.decode(res.body) as List;
-    expect(list.length, 1);
-    expect((list.first as Map)['memberId'], 'a');
-  });
-
-  test('POST /directory avec un corps invalide renvoie 400', () async {
-    final res = await http.post(
-      Uri.parse('http://localhost:$port/directory'),
-      body: 'pas du json',
-    );
-    expect(res.statusCode, 400);
-  });
-
-  test('relais WebSocket : une trame d\'un client atteint l\'autre (ttl-1)', () async {
-    final c1 = IOWebSocketChannel.connect('ws://localhost:$port/relay');
-    final c2 = IOWebSocketChannel.connect('ws://localhost:$port/relay');
-    await c1.ready;
-    await c2.ready;
-
-    final received = c2.stream.first;
-    c1.sink.add(buildFrame(Uint8List(16), 8));
-
-    final data = await received.timeout(const Duration(seconds: 3));
-    final frame = Uint8List.fromList((data as List).cast<int>());
-    expect(Envelope.fromBytes(frame).ttl, 7);
-
-    await c1.sink.close();
-    await c2.sink.close();
+  test('relais WebSocket : abonnement puis trame relayée', () async {
+    final a = IOWebSocketChannel.connect('ws://localhost:$port/relay');
+    final b = IOWebSocketChannel.connect('ws://localhost:$port/relay');
+    final c = IOWebSocketChannel.connect('ws://localhost:$port/relay');
+    await Future.wait([a.ready, b.ready, c.ready]);
+    final gotB = <dynamic>[];
+    final gotC = <dynamic>[];
+    b.stream.listen(gotB.add);
+    c.stream.listen(gotC.add);
+    final sub = json.encode({
+      'sub': [
+        [chanA, tokA]
+      ]
+    });
+    a.sink.add(sub);
+    b.sink.add(sub);
+    // c ne s'abonne pas.
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    a.sink.add(Envelope(
+      msgId: Uint8List(16),
+      type: 1,
+      ttl: 8,
+      timestampMs: 0,
+      senderPub: Uint8List(32),
+      ciphertext: Uint8List(3),
+      signature: Uint8List(64),
+    ).toBytes());
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    expect(gotB.length, 1);
+    expect(gotC, isEmpty);
+    await a.sink.close();
+    await b.sink.close();
+    await c.sink.close();
   });
 }

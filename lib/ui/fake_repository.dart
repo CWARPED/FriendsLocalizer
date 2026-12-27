@@ -14,6 +14,12 @@ class FakeRepository extends AppRepository {
   final Map<String, LocatedPosition> _located = {};
   int _seq = 0;
 
+  /// État du relais simulé (modifiable par les tests).
+  RelayStatus fakeRelayStatus = RelayStatus.connected;
+
+  /// Nombre de demandes de localisation reçues (pour les tests).
+  int requestCount = 0;
+
   @override
   AppIdentity? get identity => _identity;
 
@@ -25,6 +31,14 @@ class FakeRepository extends AppRepository {
       bytes[i] = n.isEmpty ? i : n[i % n.length] ^ i;
     }
     _identity = AppIdentity(name, memberId(bytes));
+    notifyListeners();
+  }
+
+  @override
+  Future<void> renameIdentity(String name) async {
+    final me = _identity;
+    if (me == null || name.trim().isEmpty) return;
+    _identity = AppIdentity(name.trim(), me.memberId);
     notifyListeners();
   }
 
@@ -77,12 +91,17 @@ class FakeRepository extends AppRepository {
       groupSecret: _groupSecret[groupId] ?? Uint8List(32),
       creatorName: me?.name ?? 'Inconnu',
       creatorSignPublicKey: Uint8List(32),
+      relayUrl: _settings.serverUrl,
     ).encode();
   }
 
   @override
-  Future<void> joinFromInvite(String payload) async {
+  Future<void> joinFromInvite(String payload, {bool adoptRelay = false}) async {
     final invite = GroupInvite.decode(payload);
+    if (invite.relayUrl.isNotEmpty &&
+        (adoptRelay || _settings.serverUrl.isEmpty)) {
+      _settings = _settings.copyWith(serverUrl: invite.relayUrl);
+    }
     final id = invite.groupId;
     if (_groups.any((g) => g.id == id)) return; // déjà rejoint : idempotent
     _groupSecret[id] = invite.groupSecret;
@@ -106,6 +125,11 @@ class FakeRepository extends AppRepository {
   }
 
   @override
+  RelayStatus get relayStatus => _settings.serverUrl.isEmpty
+      ? RelayStatus.notConfigured
+      : fakeRelayStatus;
+
+  @override
   GeoPoint get myPosition => GeoPoint(_settings.myLat, _settings.myLon);
 
   @override
@@ -126,6 +150,7 @@ class FakeRepository extends AppRepository {
     required String targetId,
     bool live = false,
   }) async {
+    requestCount++;
     final ids = targetId == kAllMembers
         ? (_members[groupId] ?? const [])
             .map((m) => m.memberId)

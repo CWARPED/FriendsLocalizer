@@ -2,9 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
+import '../../app/onboarding.dart';
 import '../app_scope.dart';
+import '../models.dart';
 import '../theme.dart';
+import '../widgets/relay_status.dart';
+import 'settings_screen.dart';
 
+/// Invitation d'un groupe : QR à faire scanner, ou lien à partager.
 class InviteScreen extends StatelessWidget {
   final String groupId;
   final String groupName;
@@ -14,63 +19,76 @@ class InviteScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = Theme.of(context).extension<AppPalette>()!;
-    final payload = AppScope.of(context).inviteFor(groupId);
-    final link = 'fl://join#$payload';
+    final repo = AppScope.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text('Ajouter au $groupName')),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          children: [
-            Text('Fais scanner ce QR, ou partage le lien',
-                style: TextStyle(color: p.textMuted, fontSize: 13)),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16)),
-              child: QrImageView(data: payload, size: 200),
-            ),
-            const SizedBox(height: 20),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Text('Lien d\'invitation',
-                  style: TextStyle(color: p.textMuted, fontSize: 11)),
-            ),
-            const SizedBox(height: 4),
-            Container(
-              padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
-              decoration: BoxDecoration(
-                  color: p.inset, borderRadius: BorderRadius.circular(10)),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(link,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: p.textPrimary, fontSize: 12)),
+      appBar: AppBar(title: Text('Inviter dans $groupName')),
+      body: ListenableBuilder(
+        listenable: repo,
+        builder: (context, _) {
+          // Recalculé si le relais change : l'invitation embarque son adresse.
+          final payload = repo.inviteFor(groupId);
+          final link = inviteLink(payload);
+          return SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              children: [
+                if (repo.relayStatus == RelayStatus.notConfigured)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: RelayAlert(
+                      status: RelayStatus.notConfigured,
+                      onFix: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const SettingsScreen())),
+                    ),
                   ),
-                  IconButton(
-                    tooltip: 'Copier le lien',
-                    icon: Icon(Icons.copy, size: 18, color: p.accentSoft),
-                    onPressed: () =>
-                        Clipboard.setData(ClipboardData(text: link)),
+                Text('Fais scanner ce QR par ton ami',
+                    style: TextStyle(color: p.textPrimary, fontSize: 16)),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16)),
+                  child: QrImageView(data: link, size: 240),
+                ),
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    icon: const Icon(Icons.ios_share),
+                    label: const Text('Partager le lien'),
+                    onPressed: () => Share.share(link),
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: Tooltip(
+                    message: 'Copier le lien',
+                    child: OutlinedButton.icon(
+                      icon: const Icon(Icons.copy),
+                      label: const Text('Copier le lien'),
+                      onPressed: () async {
+                        final messenger = ScaffoldMessenger.of(context);
+                        await Clipboard.setData(ClipboardData(text: link));
+                        messenger.showSnackBar(
+                            const SnackBar(content: Text('Lien copié')));
+                      },
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                    'Ce lien ouvre le groupe à qui le possède : '
+                    'ne le donne qu\'à tes amis.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: p.textMuted, fontSize: 13)),
+              ],
             ),
-            const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                icon: const Icon(Icons.ios_share),
-                label: const Text('Partager le lien'),
-                onPressed: () => Share.share(link),
-              ),
-            ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }

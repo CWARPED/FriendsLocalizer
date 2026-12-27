@@ -13,7 +13,7 @@ class FriendDot extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: colorForMember(memberId),
+        color: friendColor(context, memberId),
         borderRadius: BorderRadius.circular(size * 0.3),
       ),
     );

@@ -16,6 +16,10 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color radarRing;
   final Color radarMark;
 
+  /// États : tout va bien / attention.
+  final Color ok;
+  final Color warn;
+
   const AppPalette({
     required this.screen,
     required this.card,
@@ -29,6 +33,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.radarFace,
     required this.radarRing,
     required this.radarMark,
+    required this.ok,
+    required this.warn,
   });
 
   @override
@@ -45,6 +51,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     Color? radarFace,
     Color? radarRing,
     Color? radarMark,
+    Color? ok,
+    Color? warn,
   }) =>
       AppPalette(
         screen: screen ?? this.screen,
@@ -59,6 +67,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
         radarFace: radarFace ?? this.radarFace,
         radarRing: radarRing ?? this.radarRing,
         radarMark: radarMark ?? this.radarMark,
+        ok: ok ?? this.ok,
+        warn: warn ?? this.warn,
       );
 
   @override
@@ -78,6 +88,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
       radarFace: l(radarFace, other.radarFace),
       radarRing: l(radarRing, other.radarRing),
       radarMark: l(radarMark, other.radarMark),
+      ok: l(ok, other.ok),
+      warn: l(warn, other.warn),
     );
   }
 }
@@ -93,43 +105,93 @@ const _darkPalette = AppPalette(
   accent: Color(0xFF4A5A8F),
   accentSoft: Color(0xFFAEBFE8),
   radarFace: Color(0xFF121826),
-  radarRing: Color(0xFF232B3E),
+  radarRing: Color(0xFF2C3650),
   radarMark: Color(0xFFDFE3EF),
+  ok: Color(0xFF6FCF97),
+  warn: Color(0xFFF2B95E),
 );
 
+// Clair : textes secondaires et accents assez foncés pour rester lisibles en
+// plein soleil (contraste ≥ 4,5:1 sur les fonds de l'app).
 const _lightPalette = AppPalette(
   screen: Color(0xFFFBFCFE),
   card: Color(0xFFF1F4FB),
   inset: Color(0xFFEEF1F8),
-  raised: Color(0xFFE6EAF4),
-  border: Color(0xFFD3D8E6),
-  textPrimary: Color(0xFF2B3040),
-  textMuted: Color(0xFF97A0B5),
-  accent: Color(0xFF6F8BD0),
-  accentSoft: Color(0xFF5F6B86),
+  raised: Color(0xFFE2E7F5),
+  border: Color(0xFFC9D0E2),
+  textPrimary: Color(0xFF1F2433),
+  textMuted: Color(0xFF5E6880),
+  accent: Color(0xFF3F5BB5),
+  accentSoft: Color(0xFF3F5BB5),
   radarFace: Color(0xFFF7F9FD),
-  radarRing: Color(0xFFDDE3F0),
-  radarMark: Color(0xFF46506B),
+  radarRing: Color(0xFFC9D0E2),
+  radarMark: Color(0xFF2B3040),
+  ok: Color(0xFF1E7B46),
+  warn: Color(0xFF8A5A00),
 );
 
-ThemeData buildDarkTheme() => ThemeData(
-      useMaterial3: true,
-      brightness: Brightness.dark,
-      scaffoldBackgroundColor: _darkPalette.screen,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: _darkPalette.accent,
-        brightness: Brightness.dark,
-      ),
-      extensions: const [_darkPalette],
-    );
+ThemeData _build(AppPalette p, Brightness brightness, String? fontFamily) {
+  final scheme = ColorScheme.fromSeed(
+    seedColor: p.accent,
+    brightness: brightness,
+  ).copyWith(surface: p.screen, onSurface: p.textPrimary);
+  final shape =
+      RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
+  return ThemeData(
+    useMaterial3: true,
+    brightness: brightness,
+    fontFamily: fontFamily,
+    colorScheme: scheme,
+    scaffoldBackgroundColor: p.screen,
+    appBarTheme: AppBarTheme(
+      backgroundColor: p.screen,
+      surfaceTintColor: Colors.transparent,
+      foregroundColor: p.textPrimary,
+      titleTextStyle: TextStyle(
+          fontFamily: fontFamily,
+          color: p.textPrimary,
+          fontSize: 20,
+          fontWeight: FontWeight.w700),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+          minimumSize: const Size(0, 50),
+          shape: shape,
+          textStyle: TextStyle(
+              fontFamily: fontFamily,
+              fontSize: 16,
+              fontWeight: FontWeight.w600)),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+          minimumSize: const Size(0, 50),
+          shape: shape,
+          side: BorderSide(color: p.border),
+          textStyle: TextStyle(
+              fontFamily: fontFamily,
+              fontSize: 16,
+              fontWeight: FontWeight.w600)),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: p.inset,
+      border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: p.border)),
+      enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: p.border)),
+    ),
+    snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
+    dialogTheme: DialogThemeData(backgroundColor: p.card),
+    bottomSheetTheme: BottomSheetThemeData(backgroundColor: p.card),
+    extensions: [p],
+  );
+}
 
-ThemeData buildLightTheme() => ThemeData(
-      useMaterial3: true,
-      brightness: Brightness.light,
-      scaffoldBackgroundColor: _lightPalette.screen,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: _lightPalette.accent,
-        brightness: Brightness.light,
-      ),
-      extensions: const [_lightPalette],
-    );
+/// [fontFamily] : police imposée (sinon celle du système). Sert aux captures
+/// d'écran de test, où la police par défaut n'est pas lisible.
+ThemeData buildDarkTheme({String? fontFamily}) =>
+    _build(_darkPalette, Brightness.dark, fontFamily);
+ThemeData buildLightTheme({String? fontFamily}) =>
+    _build(_lightPalette, Brightness.light, fontFamily);
