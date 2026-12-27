@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Raccourci : tool/fl analyze | test [args] | apk
+cd "$(dirname "$0")/.."
+case "$1" in
+  analyze) shift; exec tool/flutter-podman.sh bash -c "flutter analyze --no-pub $* 2>&1 | grep -v 'Woah\|superuser\|^  /\$\|📎'";;
+  test) shift; exec tool/flutter-podman.sh bash -c "flutter test --no-pub $* 2>&1 | grep -v 'Woah\|superuser\|^  /\$\|📎'";;
+  apk) exec tool/flutter-podman.sh bash -c "flutter build apk --debug 2>&1 | grep -v 'Woah\|superuser\|^  /\$\|📎'";;
+  *) echo "usage: tool/fl analyze|test|apk"; exit 2;;
+esac
