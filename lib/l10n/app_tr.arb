@@ -118,9 +118,17 @@
   "meetingPointName": "Ad (isteğe bağlı)",
   "meetingPointHint": "Çadır, araba…",
   "meetingPointSetHere": "Buraya koy",
-  "meetingPointRemove": "Kaldır",
+  "meetingPointRemove": "Sil",
   "meetingPointBy": "{name} koydu",
   "positionUnavailable": "Konum alınamıyor",
+  "rally": "Herkesi çağır",
+  "rallySent": "Çağrı gönderildi",
+  "rallyNotSent": "Çevrimdışı: gönderilmedi",
+  "rallyNotifTitle": "{name} herkesi çağırıyor",
+  "rallyChannel": "Toplanma çağrısı",
+  "rallyMine": "Herkesi çağırdın",
+  "rallyYes": "Geliyorum",
+  "rallyNo": "Gelmiyorum",
   "skip": "Geç",
   "next": "İleri",
   "letsGo": "Başlayalım",
@@ -133,5 +141,5 @@
   "tuto4Title": "Yalnızca aranızda",
   "tuto4Body": "Konumun şifrelenir: yalnızca grup üyeleri okuyabilir. Yalnızca bir arkadaşın istediğinde gönderilir.",
   "tuto5Title": "Buluşma noktası belirleyin",
-  "tuto5Body": "Bulunduğun yere buluşma noktası koymak için bayrağa dokun. Arkadaşların onu görür ve pusulalarını ona çevirebilir."
+  "tuto5Body": "Bulunduğun yere buluşma noktası koymak için bayrağa dokun. Zil herkesi çağırır: arkadaşların bildirim alır ve gelip gelmeyeceğini söyler."
 }

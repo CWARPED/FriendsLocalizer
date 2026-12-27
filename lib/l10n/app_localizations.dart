@@ -829,7 +829,7 @@ abstract class AppLocalizations {
   /// Bouton : supprimer le rendez-vous. Court
   ///
   /// In fr, this message translates to:
-  /// **'Retirer'**
+  /// **'Supprimer'**
   String get meetingPointRemove;
 
   /// Qui a posé le rendez-vous ; minuscule, s'affiche après une distance
@@ -843,6 +843,54 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Position indisponible'**
   String get positionUnavailable;
+
+  /// Bouton / info-bulle (cloche) : appeler tout le groupe au rendez-vous ; les autres reçoivent une notification. 24 caractères max
+  ///
+  /// In fr, this message translates to:
+  /// **'Sonner le ralliement'**
+  String get rally;
+
+  /// Confirmation brève
+  ///
+  /// In fr, this message translates to:
+  /// **'Ralliement envoyé'**
+  String get rallySent;
+
+  /// Message bref : pas de réseau, le ralliement ou la réponse n'est pas parti
+  ///
+  /// In fr, this message translates to:
+  /// **'Hors ligne : non envoyé'**
+  String get rallyNotSent;
+
+  /// Titre de la notification reçue ; name = prénom de l'ami
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} sonne le ralliement'**
+  String rallyNotifTitle(String name);
+
+  /// Nom du canal de notification Android. 1-2 mots
+  ///
+  /// In fr, this message translates to:
+  /// **'Ralliement'**
+  String get rallyChannel;
+
+  /// Bandeau : c'est moi qui ai appelé le groupe au rendez-vous
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu as sonné le ralliement'**
+  String get rallyMine;
+
+  /// Bouton de réponse au ralliement : je viens. Très court
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'arrive'**
+  String get rallyYes;
+
+  /// Bouton de réponse au ralliement : je ne viens pas. Court
+  ///
+  /// In fr, this message translates to:
+  /// **'Je ne viens pas'**
+  String get rallyNo;
 
   /// Bouton du tutoriel
   ///
@@ -919,7 +967,7 @@ abstract class AppLocalizations {
   /// Tutoriel, page du rendez-vous : texte (170 caractères max). Le drapeau est le bouton en haut de la boussole
   ///
   /// In fr, this message translates to:
-  /// **'Touche le drapeau pour poser un rendez-vous là où tu es. Tes amis le voient et peuvent y pointer leur boussole.'**
+  /// **'Touche le drapeau pour poser un rendez-vous là où tu es. La cloche sonne le ralliement : tes amis sont prévenus et répondent s\'ils viennent.'**
   String get tuto5Body;
 }
 

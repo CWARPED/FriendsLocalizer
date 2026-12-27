@@ -77,4 +77,16 @@ abstract class AppRepository extends ChangeNotifier {
 
   /// Retire le rendez-vous du groupe, pour tout le monde.
   Future<void> clearMeetingPoint(String groupId);
+
+  /// Sonne le ralliement : appelle les autres membres au rendez-vous (ils
+  /// reçoivent une notification). False si rien n'est parti : pas de
+  /// rendez-vous, ou relais injoignable.
+  Future<bool> ringRally(String groupId);
+
+  /// Ralliement en cours dans le groupe (`null` = aucun, ou trop ancien).
+  RallyStatus? rally(String groupId);
+
+  /// Répond au ralliement en cours : [coming] vrai = « j'arrive ». Tout le
+  /// groupe voit la réponse ; on peut en changer. False si rien n'est parti.
+  Future<bool> answerRally(String groupId, bool coming);
 }

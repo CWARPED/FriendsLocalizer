@@ -397,7 +397,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get meetingPointSetHere => '设在这里';
 
   @override
-  String get meetingPointRemove => '移除';
+  String get meetingPointRemove => '删除';
 
   @override
   String meetingPointBy(String name) {
@@ -406,6 +406,32 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get positionUnavailable => '无法获取位置';
+
+  @override
+  String get rally => '召集大家';
+
+  @override
+  String get rallySent => '已发出召集';
+
+  @override
+  String get rallyNotSent => '离线：未发出';
+
+  @override
+  String rallyNotifTitle(String name) {
+    return '$name正在召集大家';
+  }
+
+  @override
+  String get rallyChannel => '集合召集';
+
+  @override
+  String get rallyMine => '你已召集大家';
+
+  @override
+  String get rallyYes => '马上到';
+
+  @override
+  String get rallyNo => '不去了';
 
   @override
   String get skip => '跳过';
@@ -445,5 +471,5 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tuto5Title => '约个集合点';
 
   @override
-  String get tuto5Body => '点一下旗子，在你所在的位置设一个集合点。朋友们都能看到，并让指南针指向它。';
+  String get tuto5Body => '点一下旗子，在你所在的位置设一个集合点。点铃铛召集大家：朋友们会收到通知，并回复来不来。';
 }

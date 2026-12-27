@@ -16,6 +16,14 @@ const int kTypeResponse = 2;
 /// `MeetingPoint` scellé ; ce service se contente de le remettre à [onMessage].
 const int kTypeMeetingPoint = 3;
 
+/// « Ralliement » : un membre appelle le groupe au rendez-vous. Contenu : le
+/// nom du rendez-vous (UTF-8).
+const int kTypeRally = 4;
+
+/// Réponse à un ralliement (« j'arrive » / « je ne viens pas »), vue de tout
+/// le groupe.
+const int kTypeRallyReply = 5;
+
 /// Position localisée d'un ami, remontée au demandeur.
 class LocatedPosition {
   final String responderId;
@@ -48,7 +56,9 @@ class LocationService {
 
   /// Message d'un autre type que demande/réponse, déjà authentifié (émetteur
   /// membre du groupe, signature vérifiée) et déchiffré.
-  void Function(Group group, int type, Uint8List payload)? onMessage;
+  /// [senderPub] et [timestampMs] viennent de l'enveloppe signée.
+  void Function(Group group, int type, Uint8List payload, List<int> senderPub,
+      int timestampMs)? onMessage;
 
   LocationService({
     required this.identity,
@@ -112,12 +122,14 @@ class LocationService {
     required String groupId,
     required int type,
     required Uint8List payload,
+    int? timestampMs,
   }) async {
     final group = _groupById(groupId);
     if (group == null) return;
     final env = await Envelope.seal(
       type: type, ttl: defaultTtl, sender: identity, group: group,
-      payload: payload, msgId: generateMsgId(random), timestampMs: nowMs());
+      payload: payload, msgId: generateMsgId(random),
+      timestampMs: timestampMs ?? nowMs());
     broadcast(env.toBytes());
   }
 
@@ -143,7 +155,8 @@ class LocationService {
       } else if (env.type == kTypeResponse) {
         _onResponse(payload);
       } else if (!_bytesEqual(env.senderPub, identity.signPublicKey)) {
-        onMessage?.call(group, env.type, payload);
+        onMessage?.call(
+            group, env.type, payload, env.senderPub, env.timestampMs);
       }
       return;
     }

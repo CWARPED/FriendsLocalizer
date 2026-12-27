@@ -403,7 +403,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get meetingPointSetHere => 'Buraya koy';
 
   @override
-  String get meetingPointRemove => 'Kaldır';
+  String get meetingPointRemove => 'Sil';
 
   @override
   String meetingPointBy(String name) {
@@ -412,6 +412,32 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get positionUnavailable => 'Konum alınamıyor';
+
+  @override
+  String get rally => 'Herkesi çağır';
+
+  @override
+  String get rallySent => 'Çağrı gönderildi';
+
+  @override
+  String get rallyNotSent => 'Çevrimdışı: gönderilmedi';
+
+  @override
+  String rallyNotifTitle(String name) {
+    return '$name herkesi çağırıyor';
+  }
+
+  @override
+  String get rallyChannel => 'Toplanma çağrısı';
+
+  @override
+  String get rallyMine => 'Herkesi çağırdın';
+
+  @override
+  String get rallyYes => 'Geliyorum';
+
+  @override
+  String get rallyNo => 'Gelmiyorum';
 
   @override
   String get skip => 'Geç';
@@ -455,5 +481,5 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get tuto5Body =>
-      'Bulunduğun yere buluşma noktası koymak için bayrağa dokun. Arkadaşların onu görür ve pusulalarını ona çevirebilir.';
+      'Bulunduğun yere buluşma noktası koymak için bayrağa dokun. Zil herkesi çağırır: arkadaşların bildirim alır ve gelip gelmeyeceğini söyler.';
 }

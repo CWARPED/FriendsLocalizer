@@ -12,4 +12,7 @@ class PrefsStore implements Store {
   @override
   Future<void> setString(String key, String value) =>
       _prefs.setString(key, value);
+
+  @override
+  Future<void> reload() => _prefs.reload();
 }

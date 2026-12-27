@@ -408,7 +408,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get meetingPointSetHere => 'Metti qui';
 
   @override
-  String get meetingPointRemove => 'Rimuovi';
+  String get meetingPointRemove => 'Elimina';
 
   @override
   String meetingPointBy(String name) {
@@ -417,6 +417,32 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get positionUnavailable => 'Posizione non disponibile';
+
+  @override
+  String get rally => 'Chiama a raccolta';
+
+  @override
+  String get rallySent => 'Chiamata inviata';
+
+  @override
+  String get rallyNotSent => 'Offline: non inviato';
+
+  @override
+  String rallyNotifTitle(String name) {
+    return '$name chiama a raccolta';
+  }
+
+  @override
+  String get rallyChannel => 'Chiamata a raccolta';
+
+  @override
+  String get rallyMine => 'Hai chiamato a raccolta';
+
+  @override
+  String get rallyYes => 'Arrivo';
+
+  @override
+  String get rallyNo => 'Non vengo';
 
   @override
   String get skip => 'Salta';
@@ -460,5 +486,5 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get tuto5Body =>
-      'Tocca la bandierina per mettere un punto d\'incontro dove sei. I tuoi amici lo vedono e possono puntarci la bussola.';
+      'Tocca la bandierina per mettere un punto d\'incontro dove sei. La campanella chiama tutti: gli amici ricevono un avviso e dicono se vengono.';
 }

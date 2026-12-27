@@ -409,6 +409,32 @@ class AppLocalizationsJa extends AppLocalizations {
   String get positionUnavailable => '位置情報を取得できません';
 
   @override
+  String get rally => 'みんなを呼ぶ';
+
+  @override
+  String get rallySent => '呼びかけを送信しました';
+
+  @override
+  String get rallyNotSent => 'オフライン：送信できません';
+
+  @override
+  String rallyNotifTitle(String name) {
+    return '$nameさんがみんなを呼んでいます';
+  }
+
+  @override
+  String get rallyChannel => '集合の呼びかけ';
+
+  @override
+  String get rallyMine => 'みんなを呼びました';
+
+  @override
+  String get rallyYes => '行きます';
+
+  @override
+  String get rallyNo => '行きません';
+
+  @override
   String get skip => 'スキップ';
 
   @override
@@ -449,5 +475,5 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tuto5Body =>
-      '旗をタップすると、今いる場所に待ち合わせ場所を置けます。友達にも表示され、コンパスをそこに向けられます。';
+      '旗をタップすると、今いる場所に待ち合わせ場所を置けます。ベルでみんなを呼ぶと、友達に通知が届き、来るかどうか返事できます。';
 }

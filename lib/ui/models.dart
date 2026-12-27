@@ -14,6 +14,57 @@ class MeetingSpot {
   const MeetingSpot(this.point, this.label, this.byName, this.timestampMs);
 }
 
+/// Un ami sonne le ralliement : « venez tous au rendez-vous ».
+class RallyEvent {
+  final String groupId;
+  final String groupName;
+
+  /// Prénom de celui qui appelle ('' si inconnu).
+  final String fromName;
+
+  /// Nom du rendez-vous ('' = sans nom).
+  final String label;
+  final int timestampMs;
+  const RallyEvent({
+    required this.groupId,
+    required this.groupName,
+    required this.fromName,
+    required this.label,
+    required this.timestampMs,
+  });
+}
+
+/// Ralliement en cours dans un groupe, tel qu'affiché : qui a sonné, et qui
+/// a répondu quoi.
+class RallyStatus {
+  /// Prénom de celui qui a sonné ('' si inconnu).
+  final String callerName;
+
+  /// Nom du rendez-vous ('' = sans nom).
+  final String label;
+  final int timestampMs;
+
+  /// Vrai si c'est moi qui ai sonné (je n'ai alors pas à répondre).
+  final bool mine;
+
+  /// Ma réponse : vrai = j'arrive, faux = je ne viens pas, null = pas encore.
+  final bool? myAnswer;
+
+  /// Prénoms des AUTRES membres qui viennent / ne viennent pas.
+  final List<String> coming;
+  final List<String> notComing;
+
+  const RallyStatus({
+    required this.callerName,
+    required this.label,
+    required this.timestampMs,
+    required this.mine,
+    this.myAnswer,
+    this.coming = const [],
+    this.notComing = const [],
+  });
+}
+
 /// Préférence de thème de l'utilisateur.
 enum AppThemeChoice { auto, light, dark }
 

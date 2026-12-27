@@ -166,4 +166,211 @@ void main() {
     expect(alice.meetingPoint(g.id), isNull);
     await alice.dispose();
   });
+
+  group('ralliement', () {
+    test('sonné : les autres membres connectés sont prévenus, pas moi',
+        () async {
+      final alice = await user('Alice', lat: 48.5, lon: 2.5);
+      final g = await alice.createGroup('Festival');
+      final bob = await user('Bob');
+      await bob.joinFromInvite(alice.inviteFor(g.id));
+      await alice.ensureConnected();
+      await bob.ensureConnected();
+      await alice.refreshGroups();
+      await alice.setMeetingPoint(g.id, label: 'Tente');
+      await _wait();
+      final atBob = <RallyEvent>[];
+      final atAlice = <RallyEvent>[];
+      bob.onRally = atBob.add;
+      alice.onRally = atAlice.add;
+      expect(await alice.ringRally(g.id), isTrue);
+      await _wait(800);
+      expect(atBob.length, 1);
+      expect(atBob.single.fromName, 'Alice');
+      expect(atBob.single.label, 'Tente');
+      expect(atBob.single.groupId, g.id);
+      expect(atBob.single.groupName, 'Festival');
+      expect(atAlice, isEmpty);
+      await alice.dispose();
+      await bob.dispose();
+    });
+
+    test('le service d\'arrière-plan (lecture seule) est prévenu aussi',
+        () async {
+      final alice = await user('Alice', lat: 1, lon: 2);
+      final g = await alice.createGroup('Festival');
+      final store = MemoryStore();
+      final bob = await user('Bob', store: store);
+      await bob.joinFromInvite(alice.inviteFor(g.id));
+      await bob.refreshGroups();
+      await alice.refreshGroups();
+      await bob.dispose(); // écran fermé ; reste le service
+      final service = await RealRepository.load(store, readOnly: true);
+      await service.ensureConnected();
+      await alice.ensureConnected();
+      await alice.setMeetingPoint(g.id);
+      await _wait();
+      final got = <RallyEvent>[];
+      service.onRally = got.add;
+      await alice.ringRally(g.id);
+      await _wait(800);
+      expect(got.length, 1);
+      expect(got.single.fromName, 'Alice');
+      await alice.dispose();
+      await service.dispose();
+    });
+
+    test('sans rendez-vous : rien n\'est envoyé', () async {
+      final alice = await user('Alice');
+      final g = await alice.createGroup('Festival');
+      await alice.ensureConnected();
+      expect(await alice.ringRally(g.id), isFalse);
+      await alice.dispose();
+    });
+
+    test('hors ligne : refusé, on le sait', () async {
+      final alice = await user('Alice', lat: 1, lon: 2);
+      final g = await alice.createGroup('Festival');
+      await alice.setMeetingPoint(g.id);
+      await server.close(force: true);
+      await _wait();
+      expect(await alice.ringRally(g.id), isFalse);
+      await alice.dispose();
+    });
+  });
+
+  group('réponses au ralliement', () {
+    /// Alice et Bob dans un groupe, connectés, rendez-vous posé par Alice.
+    Future<(RealRepository, RealRepository, String)> pair(
+        {Store? bobStore}) async {
+      final alice = await user('Alice', lat: 48.5, lon: 2.5);
+      final g = await alice.createGroup('Festival');
+      final bob = await user('Bob', store: bobStore);
+      await bob.joinFromInvite(alice.inviteFor(g.id));
+      await alice.ensureConnected();
+      await bob.ensureConnected();
+      await alice.refreshGroups();
+      await alice.setMeetingPoint(g.id, label: 'Tente');
+      await _wait();
+      return (alice, bob, g.id);
+    }
+
+    test('ralliement en cours : visible des deux côtés, sans réponse', () async {
+      final (alice, bob, g) = await pair();
+      expect(alice.rally(g), isNull);
+      await alice.ringRally(g);
+      await _wait(800);
+      final mine = alice.rally(g)!;
+      expect(mine.mine, isTrue);
+      expect(mine.label, 'Tente');
+      final his = bob.rally(g)!;
+      expect(his.mine, isFalse);
+      expect(his.callerName, 'Alice');
+      expect(his.myAnswer, isNull);
+      expect(his.coming, isEmpty);
+      expect(his.notComing, isEmpty);
+      await alice.dispose();
+      await bob.dispose();
+    });
+
+    test('« j\'arrive » : celui qui a sonné le voit', () async {
+      final (alice, bob, g) = await pair();
+      await alice.ringRally(g);
+      await _wait(800);
+      expect(await bob.answerRally(g, true), isTrue);
+      expect(bob.rally(g)!.myAnswer, isTrue);
+      await _wait(800);
+      expect(alice.rally(g)!.coming, ['Bob']);
+      expect(alice.rally(g)!.notComing, isEmpty);
+      await alice.dispose();
+      await bob.dispose();
+    });
+
+    test('on peut changer d\'avis : la dernière réponse compte', () async {
+      final (alice, bob, g) = await pair();
+      await alice.ringRally(g);
+      await _wait(800);
+      await bob.answerRally(g, true);
+      await bob.answerRally(g, false);
+      await _wait(800);
+      expect(alice.rally(g)!.coming, isEmpty);
+      expect(alice.rally(g)!.notComing, ['Bob']);
+      expect(bob.rally(g)!.myAnswer, isFalse);
+      await alice.dispose();
+      await bob.dispose();
+    });
+
+    test('un troisième membre voit la réponse des autres', () async {
+      final (alice, bob, g) = await pair();
+      final carol = await user('Carol');
+      await carol.joinFromInvite(alice.inviteFor(g));
+      await carol.ensureConnected();
+      await alice.refreshGroups();
+      await bob.refreshGroups();
+      await carol.refreshGroups();
+      await _wait();
+      await alice.ringRally(g);
+      await _wait(800);
+      await bob.answerRally(g, true);
+      await _wait(800);
+      expect(carol.rally(g)!.coming, ['Bob']);
+      await alice.dispose();
+      await bob.dispose();
+      await carol.dispose();
+    });
+
+    test('sans ralliement en cours : rien à répondre', () async {
+      final (alice, bob, g) = await pair();
+      expect(await bob.answerRally(g, true), isFalse);
+      await alice.dispose();
+      await bob.dispose();
+    });
+
+    test('un nouveau ralliement repart de zéro', () async {
+      final (alice, bob, g) = await pair();
+      await alice.ringRally(g);
+      await _wait(800);
+      await bob.answerRally(g, true);
+      await _wait(800);
+      await bob.ringRally(g);
+      await _wait(800);
+      expect(alice.rally(g)!.callerName, 'Bob');
+      expect(alice.rally(g)!.mine, isFalse);
+      expect(alice.rally(g)!.coming, isEmpty);
+      expect(bob.rally(g)!.mine, isTrue);
+      await alice.dispose();
+      await bob.dispose();
+    });
+
+    test('reçu écran éteint par le service : retrouvé en rouvrant l\'app',
+        () async {
+      final store = MemoryStore();
+      final (alice, bob, g) = await pair(bobStore: store);
+      await bob.dispose(); // écran fermé
+      final service = await RealRepository.load(store, readOnly: true);
+      await service.ensureConnected();
+      await alice.ringRally(g);
+      await _wait(800);
+      // Bob rouvre l'app : son écran n'a jamais vu passer le message.
+      final screen = await RealRepository.load(store);
+      expect(screen.rally(g)?.callerName, 'Alice');
+      await screen.ensureConnected();
+      expect(await screen.answerRally(g, true), isTrue);
+      await _wait(800);
+      expect(alice.rally(g)!.coming, ['Bob']);
+      await alice.dispose();
+      await service.dispose();
+      await screen.dispose();
+    });
+
+    test('quitter le groupe oublie son ralliement', () async {
+      final (alice, bob, g) = await pair();
+      await alice.ringRally(g);
+      await _wait(800);
+      await bob.leaveGroup(g);
+      expect(bob.rally(g), isNull);
+      await alice.dispose();
+      await bob.dispose();
+    });
+  });
 }

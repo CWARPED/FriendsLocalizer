@@ -7,6 +7,7 @@ import 'net/url.dart';
 import 'ui/app.dart';
 import 'ui/app_scope.dart';
 import 'ui/festival_mode.dart';
+import 'ui/rally_notifier.dart';
 import 'ui/real_repository.dart';
 import 'ui/secure_store.dart';
 
@@ -26,6 +27,9 @@ Future<void> main() async {
   );
   // Tout changement de groupes / relais fait à l'écran est répercuté au service.
   repo.onConfigChanged = FestivalMode.notifyReload;
+  // Un ami sonne le ralliement : notification ; la toucher ouvre le groupe.
+  repo.onRally = RallyNotifier.show;
+  unawaited(RallyNotifier.init(handleTaps: true));
   unawaited(repo.ensureConnected());
   runApp(AppScope(repository: repo, child: const FriendsApp()));
 }

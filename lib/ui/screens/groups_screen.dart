@@ -131,7 +131,12 @@ class _GroupsScreenState extends State<GroupsScreen> {
                             ],
                           ),
                         ),
-                        Icon(Icons.chevron_right, color: p.textMuted),
+                        // Un ralliement est en cours dans ce groupe.
+                        if (repo.rally(g.id) != null)
+                          Icon(Icons.notifications_active,
+                              color: p.accentSoft)
+                        else
+                          Icon(Icons.chevron_right, color: p.textMuted),
                       ],
                     ),
                   ),

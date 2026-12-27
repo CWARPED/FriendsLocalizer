@@ -118,9 +118,17 @@
   "meetingPointName": "Name (optional)",
   "meetingPointHint": "Tent, car…",
   "meetingPointSetHere": "Set here",
-  "meetingPointRemove": "Remove",
+  "meetingPointRemove": "Delete",
   "meetingPointBy": "set by {name}",
   "positionUnavailable": "Position unavailable",
+  "rally": "Rally everyone",
+  "rallySent": "Rally call sent",
+  "rallyNotSent": "Offline: not sent",
+  "rallyNotifTitle": "{name} is calling everyone",
+  "rallyChannel": "Rally call",
+  "rallyMine": "You called everyone",
+  "rallyYes": "On my way",
+  "rallyNo": "Not coming",
   "skip": "Skip",
   "next": "Next",
   "letsGo": "Let's go",
@@ -133,5 +141,5 @@
   "tuto4Title": "Just between you",
   "tuto4Body": "Your position is encrypted: only group members can read it. It's only sent when a friend asks for it.",
   "tuto5Title": "Pick a meeting point",
-  "tuto5Body": "Tap the flag to set a meeting point where you are. Your friends see it and can point their compass to it."
+  "tuto5Body": "Tap the flag to set a meeting point where you are. The bell calls everyone there: your friends get notified and say if they're coming."
 }

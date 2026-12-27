@@ -121,6 +121,14 @@
   "meetingPointRemove": "Verwijderen",
   "meetingPointBy": "gezet door {name}",
   "positionUnavailable": "Positie niet beschikbaar",
+  "rally": "Iedereen oproepen",
+  "rallySent": "Oproep verstuurd",
+  "rallyNotSent": "Offline: niet verstuurd",
+  "rallyNotifTitle": "{name} roept iedereen op",
+  "rallyChannel": "Oproep",
+  "rallyMine": "Je hebt iedereen opgeroepen",
+  "rallyYes": "Ik kom",
+  "rallyNo": "Ik kom niet",
   "skip": "Overslaan",
   "next": "Volgende",
   "letsGo": "Aan de slag",
@@ -133,5 +141,5 @@
   "tuto4Title": "Alleen onder elkaar",
   "tuto4Body": "Je locatie is versleuteld: alleen groepsleden kunnen ze lezen. Ze wordt alleen verstuurd als een vriend erom vraagt.",
   "tuto5Title": "Spreek een trefpunt af",
-  "tuto5Body": "Tik op de vlag om een trefpunt te zetten waar je nu bent. Je vrienden zien het en kunnen hun kompas erop richten."
+  "tuto5Body": "Tik op de vlag om een trefpunt te zetten waar je nu bent. De bel roept iedereen erheen: je vrienden krijgen een melding en zeggen of ze komen."
 }

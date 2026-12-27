@@ -118,9 +118,17 @@
   "meetingPointName": "名称（可选）",
   "meetingPointHint": "帐篷、车…",
   "meetingPointSetHere": "设在这里",
-  "meetingPointRemove": "移除",
+  "meetingPointRemove": "删除",
   "meetingPointBy": "由{name}设置",
   "positionUnavailable": "无法获取位置",
+  "rally": "召集大家",
+  "rallySent": "已发出召集",
+  "rallyNotSent": "离线：未发出",
+  "rallyNotifTitle": "{name}正在召集大家",
+  "rallyChannel": "集合召集",
+  "rallyMine": "你已召集大家",
+  "rallyYes": "马上到",
+  "rallyNo": "不去了",
   "skip": "跳过",
   "next": "下一步",
   "letsGo": "开始吧",
@@ -133,5 +141,5 @@
   "tuto4Title": "只在你们之间",
   "tuto4Body": "你的位置已加密：只有群组成员能读取。只有朋友请求时才会发送。",
   "tuto5Title": "约个集合点",
-  "tuto5Body": "点一下旗子，在你所在的位置设一个集合点。朋友们都能看到，并让指南针指向它。"
+  "tuto5Body": "点一下旗子，在你所在的位置设一个集合点。点铃铛召集大家：朋友们会收到通知，并回复来不来。"
 }

@@ -121,6 +121,14 @@
   "meetingPointRemove": "Usuń",
   "meetingPointBy": "od: {name}",
   "positionUnavailable": "Pozycja niedostępna",
+  "rally": "Zwołaj wszystkich",
+  "rallySent": "Wezwanie wysłane",
+  "rallyNotSent": "Offline: nie wysłano",
+  "rallyNotifTitle": "{name} zwołuje wszystkich",
+  "rallyChannel": "Zbiórka",
+  "rallyMine": "Zwołujesz wszystkich",
+  "rallyYes": "Idę",
+  "rallyNo": "Nie przyjdę",
   "skip": "Pomiń",
   "next": "Dalej",
   "letsGo": "Zaczynamy",
@@ -133,5 +141,5 @@
   "tuto4Title": "Tylko między wami",
   "tuto4Body": "Twoja pozycja jest szyfrowana: odczytają ją tylko członkowie grupy. Jest wysyłana dopiero wtedy, gdy poprosi o nią znajomy.",
   "tuto5Title": "Umówcie miejsce spotkania",
-  "tuto5Body": "Dotknij flagi, aby ustawić miejsce spotkania tam, gdzie jesteś. Znajomi je widzą i mogą skierować na nie kompas."
+  "tuto5Body": "Dotknij flagi, aby ustawić miejsce spotkania tam, gdzie jesteś. Dzwonek zwołuje wszystkich: znajomi dostają powiadomienie i piszą, czy przyjdą."
 }

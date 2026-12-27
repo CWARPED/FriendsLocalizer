@@ -532,7 +532,7 @@
   "@meetingPointSetHere": {
     "description": "Bouton : poser le rendez-vous à ma position actuelle. Court"
   },
-  "meetingPointRemove": "Retirer",
+  "meetingPointRemove": "Supprimer",
   "@meetingPointRemove": {
     "description": "Bouton : supprimer le rendez-vous. Court"
   },
@@ -548,6 +548,43 @@
   "positionUnavailable": "Position indisponible",
   "@positionUnavailable": {
     "description": "Message bref : le GPS n'a pas encore de position"
+  },
+  "rally": "Sonner le ralliement",
+  "@rally": {
+    "description": "Bouton / info-bulle (cloche) : appeler tout le groupe au rendez-vous ; les autres reçoivent une notification. 24 caractères max"
+  },
+  "rallySent": "Ralliement envoyé",
+  "@rallySent": {
+    "description": "Confirmation brève"
+  },
+  "rallyNotSent": "Hors ligne : non envoyé",
+  "@rallyNotSent": {
+    "description": "Message bref : pas de réseau, le ralliement ou la réponse n'est pas parti"
+  },
+  "rallyNotifTitle": "{name} sonne le ralliement",
+  "@rallyNotifTitle": {
+    "description": "Titre de la notification reçue ; name = prénom de l'ami",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rallyChannel": "Ralliement",
+  "@rallyChannel": {
+    "description": "Nom du canal de notification Android. 1-2 mots"
+  },
+  "rallyMine": "Tu as sonné le ralliement",
+  "@rallyMine": {
+    "description": "Bandeau : c'est moi qui ai appelé le groupe au rendez-vous"
+  },
+  "rallyYes": "J'arrive",
+  "@rallyYes": {
+    "description": "Bouton de réponse au ralliement : je viens. Très court"
+  },
+  "rallyNo": "Je ne viens pas",
+  "@rallyNo": {
+    "description": "Bouton de réponse au ralliement : je ne viens pas. Court"
   },
   "skip": "Passer",
   "@skip": {
@@ -597,7 +634,7 @@
   "@tuto5Title": {
     "description": "Tutoriel, page du rendez-vous : titre (28 caractères max)"
   },
-  "tuto5Body": "Touche le drapeau pour poser un rendez-vous là où tu es. Tes amis le voient et peuvent y pointer leur boussole.",
+  "tuto5Body": "Touche le drapeau pour poser un rendez-vous là où tu es. La cloche sonne le ralliement : tes amis sont prévenus et répondent s'ils viennent.",
   "@tuto5Body": {
     "description": "Tutoriel, page du rendez-vous : texte (170 caractères max). Le drapeau est le bouton en haut de la boussole"
   }

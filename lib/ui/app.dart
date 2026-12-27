@@ -5,6 +5,9 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'join_flow.dart';
 import 'l10n.dart';
 import 'models.dart';
+import 'open_request.dart';
+import '../app/radar.dart' show kPlaceTargetId;
+import 'screens/radar_screen.dart';
 import 'theme.dart';
 import 'tutorial.dart';
 import 'screens/tutorial_screen.dart';
@@ -65,6 +68,7 @@ class _GateState extends State<Gate> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     DeepLinks.listen(_onLink);
+    openGroupRequest.addListener(_scheduleOpen);
     DeepLinks.initial().then((l) {
       if (l != null) _onLink(l);
     });
@@ -73,7 +77,39 @@ class _GateState extends State<Gate> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    openGroupRequest.removeListener(_scheduleOpen);
     super.dispose();
+  }
+
+  void _scheduleOpen() {
+    if (openGroupRequest.value == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _processOpen());
+    WidgetsBinding.instance.scheduleFrame();
+  }
+
+  /// Notification de ralliement touchée : ouvre la boussole du groupe, déjà
+  /// pointée sur le rendez-vous. Attend que l'accueil soit affiché.
+  void _processOpen() {
+    if (!mounted) return;
+    final id = openGroupRequest.value;
+    final repo = AppScope.of(context);
+    if (id == null ||
+        repo.identity == null ||
+        repo.settings.tutorialSeen < kTutorialVersion) {
+      return;
+    }
+    openGroupRequest.value = null;
+    for (final g in repo.groups) {
+      if (g.id != id) continue;
+      final nav = Navigator.of(context);
+      nav.popUntil((r) => r.isFirst); // pas d'empilement de boussoles
+      nav.push(MaterialPageRoute(
+          builder: (_) => RadarScreen(
+              groupId: g.id,
+              groupName: g.name,
+              initialTargetId: kPlaceTargetId)));
+      return;
+    }
   }
 
   /// Économie de batterie : écran quitté = lien coupé (le mode festival garde
@@ -125,6 +161,7 @@ class _GateState extends State<Gate> with WidgetsBindingObserver {
                 repo.settings.copyWith(tutorialSeen: kTutorialVersion)),
           );
         }
+        if (openGroupRequest.value != null) _scheduleOpen();
         if (_pendingLink != null) {
           WidgetsBinding.instance
               .addPostFrameCallback((_) => _processLink());

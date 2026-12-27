@@ -37,6 +37,11 @@ class SecureStore implements Store {
       await _plain.setString(key, value);
     }
   }
+
+  /// Seules les préférences se relisent : les clés sensibles ne changent que
+  /// par l'écran, qui prévient le service de tout recharger.
+  @override
+  Future<void> reload() => _plain.reload();
 }
 
 /// Ouvre le store de l'app. [migrate] : déplacer vers le coffre les clés

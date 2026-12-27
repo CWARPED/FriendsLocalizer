@@ -218,7 +218,7 @@ void main() {
       expect(find.widgetWithText(ListTile, 'Rendez-vous'), findsNothing);
       await tester.tap(find.byTooltip('Rendez-vous'));
       await tester.pumpAndSettle();
-      expect(find.text('Retirer'), findsNothing); // rien à retirer
+      expect(find.text('Supprimer'), findsNothing); // rien à retirer
       await tester.tap(find.text('Poser ici'));
       await tester.pumpAndSettle();
       expect(repo.meetingPoint('g0'), isNotNull);
@@ -269,13 +269,13 @@ void main() {
       expect(find.text('56 m'), findsWidgets);
     });
 
-    testWidgets('« Retirer » le supprime', (tester) async {
+    testWidgets('« Supprimer » le retire', (tester) async {
       final repo = await _repoWithGroup();
       repo.fakeMeetingPoint('g0', spot(repo));
       await _open(tester, repo);
       await tester.tap(find.byTooltip('Rendez-vous'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Retirer'));
+      await tester.tap(find.text('Supprimer'));
       await tester.pumpAndSettle();
       expect(repo.meetingPoint('g0'), isNull);
       expect(find.widgetWithText(ListTile, 'Tente'), findsNothing);
@@ -292,6 +292,174 @@ void main() {
       await tester.pumpAndSettle();
       expect(repo.meetingPoint('g0'), isNull);
       expect(find.text('Position indisponible'), findsOneWidget);
+    });
+  });
+
+  group('ralliement', () {
+    Future<FakeRepository> withSpot() async {
+      final repo = await _repoWithGroup();
+      repo.fakeMeetingPoint(
+          'g0',
+          MeetingSpot(
+              GeoPoint(repo.myPosition.latitude + 0.0005,
+                  repo.myPosition.longitude),
+              'Tente',
+              'Tom',
+              0));
+      return repo;
+    }
+
+    testWidgets('pas de rendez-vous : pas de cloche', (tester) async {
+      await _open(tester, await _repoWithGroup());
+      expect(find.byTooltip('Sonner le ralliement'), findsNothing);
+    });
+
+    testWidgets('la cloche de la ligne sonne le ralliement, en un geste',
+        (tester) async {
+      final repo = await withSpot();
+      await _open(tester, repo);
+      await tester.tap(find.byTooltip('Sonner le ralliement'));
+      await tester.pumpAndSettle();
+      expect(repo.rallyCount, 1);
+      expect(find.text('Ralliement envoyé'), findsOneWidget);
+    });
+
+    testWidgets('depuis la feuille du rendez-vous aussi', (tester) async {
+      final repo = await withSpot();
+      await _open(tester, repo);
+      await tester.tap(find.byTooltip('Rendez-vous'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Sonner le ralliement'));
+      await tester.pumpAndSettle();
+      expect(repo.rallyCount, 1);
+    });
+
+    testWidgets('hors ligne : on dit que ce n\'est pas parti', (tester) async {
+      final repo = await withSpot()
+        ..fakeRelayStatus = RelayStatus.offline;
+      await _open(tester, repo);
+      await tester.tap(find.byTooltip('Sonner le ralliement'));
+      await tester.pumpAndSettle();
+      expect(repo.rallyCount, 0);
+      expect(find.text('Hors ligne : non envoyé'), findsOneWidget);
+    });
+
+    testWidgets('ouvert depuis la notification : la boussole vise le rendez-vous',
+        (tester) async {
+      final repo = await withSpot();
+      await tester.pumpWidget(AppScope(
+        repository: repo,
+        child: MaterialApp(
+            theme: buildDarkTheme(),
+            home: const RadarScreen(
+                groupId: 'g0',
+                groupName: 'Festival',
+                headingProvider: NullHeadingProvider(),
+                initialTargetId: kPlaceTargetId)),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('guided-place')), findsOneWidget);
+    });
+  });
+
+  group('réponses au ralliement', () {
+    Future<FakeRepository> ringing({
+      bool mine = false,
+      bool? myAnswer,
+      List<String> coming = const [],
+      List<String> notComing = const [],
+    }) async {
+      final repo = await _repoWithGroup();
+      repo.fakeMeetingPoint(
+          'g0',
+          MeetingSpot(
+              GeoPoint(repo.myPosition.latitude + 0.0005,
+                  repo.myPosition.longitude),
+              'Tente',
+              'Tom',
+              0));
+      repo.fakeRally(
+          'g0',
+          RallyStatus(
+              callerName: mine ? 'Marie' : 'Tom',
+              label: 'Tente',
+              timestampMs: DateTime.now().millisecondsSinceEpoch,
+              mine: mine,
+              myAnswer: myAnswer,
+              coming: coming,
+              notComing: notComing));
+      return repo;
+    }
+
+    testWidgets('pas de ralliement : pas de bandeau', (tester) async {
+      await _open(tester, await _repoWithGroup());
+      expect(find.text('J\'arrive'), findsNothing);
+    });
+
+    testWidgets('un ami sonne : bandeau avec les deux réponses', (tester) async {
+      await _open(tester, await ringing());
+      expect(find.text('Tom sonne le ralliement'), findsOneWidget);
+      expect(find.text('J\'arrive'), findsOneWidget);
+      expect(find.text('Je ne viens pas'), findsOneWidget);
+    });
+
+    testWidgets('« J\'arrive » : envoyé en un geste et marqué', (tester) async {
+      final repo = await ringing();
+      await _open(tester, repo);
+      await tester.tap(find.text('J\'arrive'));
+      await tester.pumpAndSettle();
+      expect(repo.rally('g0')!.myAnswer, isTrue);
+      expect(find.widgetWithText(FilledButton, 'J\'arrive'), findsOneWidget);
+      expect(find.widgetWithText(OutlinedButton, 'Je ne viens pas'),
+          findsOneWidget);
+    });
+
+    testWidgets('« Je ne viens pas » puis changement d\'avis', (tester) async {
+      final repo = await ringing();
+      await _open(tester, repo);
+      await tester.tap(find.text('Je ne viens pas'));
+      await tester.pumpAndSettle();
+      expect(repo.rally('g0')!.myAnswer, isFalse);
+      await tester.tap(find.text('J\'arrive'));
+      await tester.pumpAndSettle();
+      expect(repo.rally('g0')!.myAnswer, isTrue);
+    });
+
+    testWidgets('les réponses des autres sont affichées', (tester) async {
+      await _open(tester,
+          await ringing(coming: ['Anaïs'], notComing: ['Léo']));
+      expect(find.byKey(const ValueKey('rally-yes-Anaïs')), findsOneWidget);
+      expect(find.byKey(const ValueKey('rally-no-Léo')), findsOneWidget);
+    });
+
+    testWidgets('c\'est moi qui ai sonné : je vois les réponses, sans boutons',
+        (tester) async {
+      await _open(tester, await ringing(mine: true, coming: ['Tom']));
+      expect(find.text('Tu as sonné le ralliement'), findsOneWidget);
+      expect(find.text('J\'arrive'), findsNothing);
+      expect(find.byKey(const ValueKey('rally-yes-Tom')), findsOneWidget);
+    });
+
+    testWidgets('hors ligne : la réponse n\'est pas marquée, et on le dit',
+        (tester) async {
+      final repo = await ringing()
+        ..fakeRelayStatus = RelayStatus.offline;
+      await _open(tester, repo);
+      await tester.tap(find.text('J\'arrive'));
+      await tester.pumpAndSettle();
+      expect(repo.rally('g0')!.myAnswer, isNull);
+      expect(find.text('Hors ligne : non envoyé'), findsOneWidget);
+    });
+
+    testWidgets('petit téléphone : bandeau, boussole et liste tiennent',
+        (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await _open(tester,
+          await ringing(coming: ['Anaïs', 'Tom'], notComing: ['Léo']));
+      expect(tester.takeException(), isNull);
+      expect(find.text('J\'arrive'), findsOneWidget);
     });
   });
 }

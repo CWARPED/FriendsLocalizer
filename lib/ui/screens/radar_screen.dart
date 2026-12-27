@@ -17,6 +17,7 @@ import '../widgets/compass_view.dart';
 import '../widgets/friend_dot.dart';
 import '../widgets/location_alert.dart';
 import '../widgets/radar_view.dart';
+import '../widgets/rally_banner.dart';
 import '../widgets/relay_status.dart';
 import 'group_detail_screen.dart';
 import 'invite_screen.dart';
@@ -34,12 +35,17 @@ class RadarScreen extends StatefulWidget {
   final String groupName;
   final HeadingProvider? headingProvider;
   final LocationAccess locationAccess;
+
+  /// Cible visée dès l'ouverture (ex. `kPlaceTargetId` quand on arrive d'une
+  /// notification de ralliement). `null` = l'ami le plus proche.
+  final String? initialTargetId;
   const RadarScreen({
     super.key,
     required this.groupId,
     required this.groupName,
     this.headingProvider,
     this.locationAccess = const DeviceLocationAccess(),
+    this.initialTargetId,
   });
 
   @override
@@ -50,7 +56,8 @@ class _RadarScreenState extends State<RadarScreen> {
   late final HeadingProvider _heading;
   late final Stream<HeadingReading> _headingStream;
   final Set<String> _hidden = {};
-  String? _selected; // ami guidé (flèche)
+  late String? _selected = widget.initialTargetId; // cible guidée (flèche)
+  int _lastRallyMs = 0; // anti double appui sur la cloche
   bool _listExpanded = true;
   int? _sessionEndMs;
   Timer? _ticker;
@@ -218,6 +225,14 @@ class _RadarScreenState extends State<RadarScreen> {
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
                         child: RelayAlert(status: status),
                       ),
+                    // Ralliement en cours : y répondre, voir qui vient.
+                    if (repo.rally(widget.groupId) case final rally?)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                        child: RallyBanner(
+                            rally: rally,
+                            onAnswer: (coming) => _answer(repo, coming)),
+                      ),
                     // Localisation coupée : sans elle, ni moi ni mes amis ne
                     // nous trouvons. Une fois rétablie, on relance.
                     LocationAlert(
@@ -330,15 +345,16 @@ class _RadarScreenState extends State<RadarScreen> {
   /// retirer. Deux gestes : drapeau, puis « Poser ici ».
   Future<void> _openMeetingSheet(AppRepository repo) async {
     final existing = repo.meetingPoint(widget.groupId);
-    final result = await showModalBottomSheet<(bool, String)>(
+    final result = await showModalBottomSheet<(_SheetAction, String)>(
       context: context,
       isScrollControlled: true, // suit le clavier
       showDragHandle: true,
       builder: (_) => _MeetingSheet(existing: existing),
     );
     if (!mounted || result == null) return;
-    final (remove, label) = result;
-    if (remove) {
+    final (action, label) = result;
+    if (action == _SheetAction.rally) return _ring(repo);
+    if (action == _SheetAction.remove) {
       await repo.clearMeetingPoint(widget.groupId);
       if (mounted && _selected == kPlaceTargetId) {
         setState(() => _selected = null);
@@ -349,6 +365,37 @@ class _RadarScreenState extends State<RadarScreen> {
     if (!mounted || ok) return;
     ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(context.l10n.positionUnavailable)));
+  }
+
+  /// Sonne le ralliement : les autres membres reçoivent une notification.
+  Future<void> _ring(AppRepository repo) async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    if (now - _lastRallyMs < 5000) return; // double appui
+    _lastRallyMs = now;
+    final messenger = ScaffoldMessenger.of(context);
+    final l = context.l10n;
+    final ok = await repo.ringRally(widget.groupId);
+    if (!ok) _lastRallyMs = 0; // rien n'est parti : on peut réessayer
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+          SnackBar(content: Text(ok ? l.rallySent : l.rallyNotSent)));
+  }
+
+  /// Répond au ralliement ; « j'arrive » pointe aussi la flèche dessus.
+  Future<void> _answer(AppRepository repo, bool coming) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final notSent = context.l10n.rallyNotSent;
+    final ok = await repo.answerRally(widget.groupId, coming);
+    if (!ok) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(notSent)));
+      return;
+    }
+    if (mounted && coming && repo.meetingPoint(widget.groupId) != null) {
+      setState(() => _selected = kPlaceTargetId);
+    }
   }
 
   /// Guidage vers l'ami choisi : grosse flèche dans sa direction + distance.
@@ -501,7 +548,13 @@ class _RadarScreenState extends State<RadarScreen> {
           ),
           if (_listExpanded)
             ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 200),
+              // Bandeau de ralliement affiché : sur petit écran la liste se
+              // tasse (elle défile) pour laisser sa place à la boussole.
+              constraints: BoxConstraints(
+                  maxHeight: repo.rally(widget.groupId) == null
+                      ? 200
+                      : (MediaQuery.sizeOf(context).height - 640)
+                          .clamp(64.0, 200.0)),
               child: ListView(
                 shrinkWrap: true,
                 padding: EdgeInsets.zero,
@@ -541,6 +594,11 @@ class _RadarScreenState extends State<RadarScreen> {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(color: p.textMuted, fontSize: 13)),
+      trailing: IconButton(
+        tooltip: l.rally,
+        icon: const Icon(Icons.notifications_active_outlined),
+        onPressed: () => _ring(AppScope.of(context)),
+      ),
     );
   }
 
@@ -598,8 +656,10 @@ class _RadarScreenState extends State<RadarScreen> {
       '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
 }
 
+enum _SheetAction { set, rally, remove }
+
 /// Contenu de la feuille du rendez-vous. Se ferme en renvoyant
-/// `(retirer, nom)`.
+/// `(action, nom)`.
 class _MeetingSheet extends StatefulWidget {
   final MeetingSpot? existing;
   const _MeetingSheet({required this.existing});
@@ -618,7 +678,7 @@ class _MeetingSheetState extends State<_MeetingSheet> {
     super.dispose();
   }
 
-  void _set() => Navigator.pop(context, (false, _name.text));
+  void _set() => Navigator.pop(context, (_SheetAction.set, _name.text));
 
   @override
   Widget build(BuildContext context) {
@@ -650,17 +710,39 @@ class _MeetingSheetState extends State<_MeetingSheet> {
               ),
             ),
             const SizedBox(height: 14),
-            FilledButton.icon(
-              icon: const Icon(Icons.flag),
-              label: Text(l.meetingPointSetHere),
-              onPressed: _set,
-            ),
-            if (widget.existing != null) ...[
+            if (widget.existing == null)
+              FilledButton.icon(
+                icon: const Icon(Icons.flag),
+                label: Text(l.meetingPointSetHere),
+                onPressed: _set,
+              )
+            else ...[
+              FilledButton.icon(
+                icon: const Icon(Icons.notifications_active_outlined),
+                label: Text(l.rally),
+                onPressed: () =>
+                    Navigator.pop(context, (_SheetAction.rally, '')),
+              ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
-                icon: const Icon(Icons.delete_outline),
-                label: Text(l.meetingPointRemove),
-                onPressed: () => Navigator.pop(context, (true, '')),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      icon: const Icon(Icons.flag_outlined),
+                      label: Text(l.meetingPointSetHere),
+                      onPressed: _set,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      icon: const Icon(Icons.delete_outline),
+                      label: Text(l.meetingPointRemove),
+                      onPressed: () =>
+                          Navigator.pop(context, (_SheetAction.remove, '')),
+                    ),
+                  ),
+                ],
               ),
             ],
           ],

@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:friends_localizer/app/heading.dart';
 import 'package:friends_localizer/app/sensors.dart';
 import 'package:friends_localizer/app/geo.dart';
+import 'package:friends_localizer/app/radar.dart' show kPlaceTargetId;
 import 'package:friends_localizer/ui/app_scope.dart';
 import 'package:friends_localizer/ui/fake_repository.dart';
 import 'package:friends_localizer/ui/models.dart';
@@ -253,7 +254,32 @@ void main() {
         RadarScreen(
             groupId: 'g0', groupName: 'Festival', headingProvider: _Heading()),
         dark: false,
-        after: () => tester.tap(find.byIcon(Icons.flag).first));
+        after: () => tester.tap(find.byTooltip('Rendez-vous')));
+  });
+
+  testWidgets('boussole : ralliement reçu', (tester) async {
+    final repo = await _repo();
+    repo.fakeMeetingPoint(
+        'g0', const MeetingSpot(GeoPoint(48.0006, 1.9992), 'Tente', 'Tom', 0));
+    repo.fakeRally(
+        'g0',
+        RallyStatus(
+            callerName: 'Tom',
+            label: 'Tente',
+            timestampMs: DateTime.now().millisecondsSinceEpoch,
+            mine: false,
+            myAnswer: true,
+            coming: const ['Anaïs'],
+            notComing: const ['Léo']));
+    await shot(
+        tester,
+        '3-boussole-ralliement',
+        repo,
+        RadarScreen(
+            groupId: 'g0',
+            groupName: 'Festival',
+            headingProvider: _Heading(),
+            initialTargetId: kPlaceTargetId));
   });
 
   testWidgets('radar : rendez-vous', (tester) async {

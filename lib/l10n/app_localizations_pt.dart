@@ -407,7 +407,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get meetingPointSetHere => 'Marcar aqui';
 
   @override
-  String get meetingPointRemove => 'Remover';
+  String get meetingPointRemove => 'Excluir';
 
   @override
   String meetingPointBy(String name) {
@@ -416,6 +416,32 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get positionUnavailable => 'Posição indisponível';
+
+  @override
+  String get rally => 'Chamar todo mundo';
+
+  @override
+  String get rallySent => 'Chamado enviado';
+
+  @override
+  String get rallyNotSent => 'Offline: não enviado';
+
+  @override
+  String rallyNotifTitle(String name) {
+    return '$name está chamando todos';
+  }
+
+  @override
+  String get rallyChannel => 'Chamado do grupo';
+
+  @override
+  String get rallyMine => 'Você chamou todo mundo';
+
+  @override
+  String get rallyYes => 'Estou indo';
+
+  @override
+  String get rallyNo => 'Não vou';
 
   @override
   String get skip => 'Pular';
@@ -459,5 +485,5 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get tuto5Body =>
-      'Toque na bandeira para marcar um ponto de encontro onde você está. Seus amigos veem e podem apontar a bússola para ele.';
+      'Toque na bandeira para marcar um ponto de encontro onde você está. O sino chama todo mundo: seus amigos são avisados e dizem se vão.';
 }

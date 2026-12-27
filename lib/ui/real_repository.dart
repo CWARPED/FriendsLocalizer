@@ -40,6 +40,23 @@ class RealRepository extends AppRepository {
   /// Appelé quand les groupes, le prénom ou le relais changent.
   void Function()? onConfigChanged;
 
+  /// Appelé quand un AUTRE membre sonne le ralliement (écran comme service
+  /// d'arrière-plan) : c'est là qu'on affiche la notification.
+  void Function(RallyEvent event)? onRally;
+
+  /// Dernier ralliement par groupe, avec les réponses. Gardé dans
+  /// `rallies.json`, que l'écran ET le service écrivent (seule exception à la
+  /// lecture seule du service) : un ralliement reçu écran éteint se retrouve
+  /// ainsi en rouvrant l'app.
+  final Map<String, _Rally> _rallies = {};
+  static const _kRallies = 'rallies.json';
+
+  /// Écart d'horloge toléré entre téléphones pour un ralliement reçu.
+  static const int _rallySkewMs = 5 * 60 * 1000;
+
+  /// Un ralliement s'affiche (et accepte des réponses) pendant ce délai.
+  static const int kRallyActiveMs = 30 * 60 * 1000;
+
   /// Fabrique le transport Bluetooth (fourni par l'app sur Android ; absent en
   /// test et dans le service d'arrière-plan).
   final LinkTransport Function()? bleFactory;
@@ -160,6 +177,7 @@ class RealRepository extends AppRepository {
         logWarn('rendez-vous du groupe ${g.id} illisible', e);
       }
     }
+    _loadRallies();
   }
 
   void _notify() {
@@ -245,6 +263,7 @@ class RealRepository extends AppRepository {
     _groups.remove(g);
     _crypto.remove(groupId);
     _meeting.remove(groupId);
+    if (_rallies.remove(groupId) != null) await _saveRallies();
     await _groupsChanged(sync: false);
   }
 
@@ -588,6 +607,14 @@ class RealRepository extends AppRepository {
   Future<void> ensureConnected() async {
     final me = _identity;
     if (me == null || !_relayConfigured || _disposed) return;
+    // Ralliement reçu ou réponse notée par l'autre isolate (écran / service).
+    try {
+      await _store.reload();
+      if (_loadRallies()) _notify();
+    } catch (e) {
+      logWarn('relecture des ralliements', e);
+    }
+    if (_disposed) return;
     try {
       if (_transport == null) {
         await _buildSession(me);
@@ -617,9 +644,13 @@ class RealRepository extends AppRepository {
       _located[p.responderId] = p;
       _notify();
     };
-    location.onMessage = (group, type, payload) {
+    location.onMessage = (group, type, payload, senderPub, timestampMs) {
       if (type == kTypeMeetingPoint) {
         unawaited(_onMeetingMessage(group, payload));
+      } else if (type == kTypeRally) {
+        unawaited(_onRallyMessage(group, payload, senderPub, timestampMs));
+      } else if (type == kTypeRallyReply) {
+        unawaited(_onRallyReply(group, payload, senderPub, timestampMs));
       }
     };
     _node = MeshNode(
@@ -732,6 +763,214 @@ class RealRepository extends AppRepository {
         latitude: 0, longitude: 0, label: '', cleared: true);
   }
 
+  // --- Ralliement ---
+
+  String get _myPubB64 => base64.encode(_identity?.signPublicKey ?? const []);
+
+  String _nameOf(_StoredGroup g, String pubB64) {
+    for (final m in g.roster) {
+      if (m.pubB64 == pubB64) return m.name;
+    }
+    return '';
+  }
+
+  _Rally? _activeRally(String groupId) {
+    final r = _rallies[groupId];
+    if (r == null) return null;
+    final age = DateTime.now().millisecondsSinceEpoch - r.ts;
+    return age < kRallyActiveMs && age > -_rallySkewMs ? r : null;
+  }
+
+  /// Fusionne [incoming] : un ralliement plus récent remplace l'ancien ; le
+  /// même ralliement réunit les réponses (la plus récente de chacun gagne).
+  bool _mergeRally(String groupId, _Rally incoming) {
+    final known = _rallies[groupId];
+    if (known == null || incoming.ts > known.ts) {
+      _rallies[groupId] = incoming;
+      return true;
+    }
+    if (incoming.ts != known.ts || incoming.callerPubB64 != known.callerPubB64) {
+      return false;
+    }
+    var changed = false;
+    incoming.replies.forEach((pub, reply) {
+      final old = known.replies[pub];
+      if (old == null || reply.ts > old.ts) {
+        known.replies[pub] = reply;
+        changed = true;
+      }
+    });
+    return changed;
+  }
+
+  /// Fusionne ce qui est enregistré (peut-être par l'autre isolate).
+  bool _loadRallies() {
+    var changed = false;
+    try {
+      final raw = _store.getString(_kRallies);
+      if (raw == null) return false;
+      (json.decode(raw) as Map<String, dynamic>).forEach((groupId, v) {
+        if (_groupById(groupId) == null) return;
+        if (_mergeRally(groupId, _Rally.fromJson(v as Map<String, dynamic>))) {
+          changed = true;
+        }
+      });
+    } catch (e) {
+      logWarn('ralliements illisibles', e);
+    }
+    return changed;
+  }
+
+  Future<void> _saveRallies() async {
+    try {
+      await _store.reload();
+      _loadRallies(); // ne pas écraser ce que l'autre isolate vient d'écrire
+      final now = DateTime.now().millisecondsSinceEpoch;
+      _rallies.removeWhere((_, r) => now - r.ts >= kRallyActiveMs);
+      await _store.setString(_kRallies,
+          json.encode(_rallies.map((k, r) => MapEntry(k, r.toJson()))));
+    } catch (e) {
+      logWarn('enregistrement des ralliements', e);
+    }
+  }
+
+  @override
+  RallyStatus? rally(String groupId) {
+    final r = _activeRally(groupId);
+    final g = _groupById(groupId);
+    if (r == null || g == null) return null;
+    final me = _myPubB64;
+    final coming = <String>[];
+    final notComing = <String>[];
+    r.replies.forEach((pub, reply) {
+      final name = _nameOf(g, pub);
+      if (pub == me || name.isEmpty) return; // moi, ou parti du groupe
+      (reply.coming ? coming : notComing).add(name);
+    });
+    return RallyStatus(
+      callerName: _nameOf(g, r.callerPubB64),
+      label: r.label,
+      timestampMs: r.ts,
+      mine: r.callerPubB64 == me,
+      myAnswer: r.replies[me]?.coming,
+      coming: coming..sort(),
+      notComing: notComing..sort(),
+    );
+  }
+
+  /// Vrai si un message peut partir maintenant (relais joint).
+  Future<LocationService?> _readyToSend() async {
+    await ensureConnected();
+    return relayStatus == RelayStatus.connected ? _location : null;
+  }
+
+  @override
+  Future<bool> ringRally(String groupId) async {
+    final me = _identity;
+    final spot = meetingPoint(groupId);
+    if (me == null || spot == null) return false;
+    // Rien n'est gardé pour plus tard : un ralliement qui arriverait dans une
+    // heure n'aurait plus de sens. Hors ligne, on le dit.
+    final location = await _readyToSend();
+    if (location == null) return false;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final known = _rallies[groupId]?.ts ?? 0;
+    final ts = now > known ? now : known + 1; // toujours plus récent
+    await location.send(
+        groupId: groupId,
+        type: kTypeRally,
+        timestampMs: ts,
+        payload: Uint8List.fromList(utf8.encode(spot.label)));
+    _mergeRally(groupId, _Rally(_myPubB64, ts, spot.label, {}));
+    await _saveRallies();
+    _notify();
+    return true;
+  }
+
+  @override
+  Future<bool> answerRally(String groupId, bool coming) async {
+    final me = _identity;
+    var r = _activeRally(groupId);
+    if (me == null || r == null || r.callerPubB64 == _myPubB64) return false;
+    final location = await _readyToSend();
+    r = _activeRally(groupId); // a pu changer pendant la connexion
+    if (location == null || r == null) return false;
+    final ts = DateTime.now().millisecondsSinceEpoch;
+    // La réponse rappelle le ralliement (qui, quand, où) : un membre qui l'a
+    // manqué l'apprend ainsi, avec les réponses.
+    await location.send(
+        groupId: groupId,
+        type: kTypeRallyReply,
+        timestampMs: ts,
+        payload: Uint8List.fromList(utf8.encode(json.encode({
+          'c': r.callerPubB64,
+          'ts': r.ts,
+          'l': r.label,
+          'a': coming,
+        }))));
+    r.replies[_myPubB64] = _RallyReply(coming, ts);
+    await _saveRallies();
+    _notify();
+    return true;
+  }
+
+  /// Ralliement reçu d'un membre du groupe (déjà authentifié par l'enveloppe).
+  Future<void> _onRallyMessage(Group group, Uint8List payload,
+      List<int> senderPub, int timestampMs) async {
+    final g = _groupById(group.groupId);
+    if (g == null || _disposed) return;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    if ((now - timestampMs).abs() > _rallySkewMs) return; // rejeu, retard
+    final String label;
+    try {
+      label = utf8.decode(payload);
+    } catch (_) {
+      return;
+    }
+    if (label.runes.length > kMeetingLabelMax) return;
+    final pubB64 = base64.encode(senderPub);
+    // Déjà connu (le même message rejoué, ou déjà vu par l'autre isolate) :
+    // pas de deuxième notification.
+    if (!_mergeRally(g.id, _Rally(pubB64, timestampMs, label, {}))) return;
+    await _saveRallies();
+    _notify();
+    onRally?.call(RallyEvent(
+        groupId: g.id,
+        groupName: g.name,
+        fromName: _nameOf(g, pubB64),
+        label: label,
+        timestampMs: timestampMs));
+  }
+
+  /// Réponse d'un membre au ralliement en cours.
+  Future<void> _onRallyReply(Group group, Uint8List payload,
+      List<int> senderPub, int timestampMs) async {
+    final g = _groupById(group.groupId);
+    if (g == null || _disposed) return;
+    try {
+      final m = json.decode(utf8.decode(payload)) as Map<String, dynamic>;
+      final caller = m['c'] as String;
+      final ts = (m['ts'] as num).toInt();
+      final label = m['l'] as String;
+      final coming = m['a'] as bool;
+      final sender = base64.encode(senderPub);
+      final age = DateTime.now().millisecondsSinceEpoch - ts;
+      if (age >= kRallyActiveMs || age < -_rallySkewMs) return;
+      if (sender == caller || label.runes.length > kMeetingLabelMax) return;
+      if (base64.decode(caller).length != 32) return;
+      if (!_mergeRally(
+          g.id,
+          _Rally(caller, ts, label,
+              {sender: _RallyReply(coming, timestampMs)}))) {
+        return;
+      }
+      await _saveRallies();
+      _notify();
+    } catch (e) {
+      logWarn('réponse au ralliement illisible', e);
+    }
+  }
+
   Future<bool> _publishMeeting(
     String groupId, {
     required double latitude,
@@ -826,5 +1065,35 @@ class _StoredGroup {
             .map((e) => _StoredMember.fromJson(e as Map<String, dynamic>))
             .toList(),
         rdvB64: j['rdv'] as String?,
+      );
+}
+
+class _RallyReply {
+  final bool coming;
+  final int ts;
+  const _RallyReply(this.coming, this.ts);
+}
+
+/// Un ralliement et les réponses reçues (clés = clés publiques en base64).
+class _Rally {
+  final String callerPubB64;
+  final int ts;
+  final String label;
+  final Map<String, _RallyReply> replies;
+  _Rally(this.callerPubB64, this.ts, this.label, this.replies);
+
+  Map<String, dynamic> toJson() => {
+        'c': callerPubB64,
+        'ts': ts,
+        'l': label,
+        'r': replies.map((k, v) => MapEntry(k, [v.coming, v.ts])),
+      };
+
+  factory _Rally.fromJson(Map<String, dynamic> j) => _Rally(
+        j['c'] as String,
+        (j['ts'] as num).toInt(),
+        j['l'] as String,
+        (j['r'] as Map<String, dynamic>).map((k, v) => MapEntry(
+            k, _RallyReply((v as List)[0] as bool, (v[1] as num).toInt()))),
       );
 }

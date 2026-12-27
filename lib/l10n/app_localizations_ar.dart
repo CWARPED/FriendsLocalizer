@@ -408,7 +408,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get meetingPointSetHere => 'ضع هنا';
 
   @override
-  String get meetingPointRemove => 'إزالة';
+  String get meetingPointRemove => 'حذف';
 
   @override
   String meetingPointBy(String name) {
@@ -417,6 +417,32 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get positionUnavailable => 'الموقع غير متاح';
+
+  @override
+  String get rally => 'نداء التجمّع';
+
+  @override
+  String get rallySent => 'تم إرسال النداء';
+
+  @override
+  String get rallyNotSent => 'غير متصل: لم يُرسل';
+
+  @override
+  String rallyNotifTitle(String name) {
+    return '$name ينادي الجميع للتجمّع';
+  }
+
+  @override
+  String get rallyChannel => 'نداء التجمّع';
+
+  @override
+  String get rallyMine => 'لقد ناديت الجميع';
+
+  @override
+  String get rallyYes => 'أنا قادم';
+
+  @override
+  String get rallyNo => 'لن آتي';
 
   @override
   String get skip => 'تخطي';
@@ -460,5 +486,5 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tuto5Body =>
-      'اضغط على العلم لوضع نقطة لقاء حيث أنت. يراها أصدقاؤك ويمكنهم توجيه بوصلتهم إليها.';
+      'اضغط على العلم لوضع نقطة لقاء حيث أنت. الجرس ينادي الجميع: يصل إشعار إلى أصدقائك ويردّون إن كانوا قادمين.';
 }

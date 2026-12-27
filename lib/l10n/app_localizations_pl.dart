@@ -424,6 +424,32 @@ class AppLocalizationsPl extends AppLocalizations {
   String get positionUnavailable => 'Pozycja niedostępna';
 
   @override
+  String get rally => 'Zwołaj wszystkich';
+
+  @override
+  String get rallySent => 'Wezwanie wysłane';
+
+  @override
+  String get rallyNotSent => 'Offline: nie wysłano';
+
+  @override
+  String rallyNotifTitle(String name) {
+    return '$name zwołuje wszystkich';
+  }
+
+  @override
+  String get rallyChannel => 'Zbiórka';
+
+  @override
+  String get rallyMine => 'Zwołujesz wszystkich';
+
+  @override
+  String get rallyYes => 'Idę';
+
+  @override
+  String get rallyNo => 'Nie przyjdę';
+
+  @override
   String get skip => 'Pomiń';
 
   @override
@@ -465,5 +491,5 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get tuto5Body =>
-      'Dotknij flagi, aby ustawić miejsce spotkania tam, gdzie jesteś. Znajomi je widzą i mogą skierować na nie kompas.';
+      'Dotknij flagi, aby ustawić miejsce spotkania tam, gdzie jesteś. Dzwonek zwołuje wszystkich: znajomi dostają powiadomienie i piszą, czy przyjdą.';
 }

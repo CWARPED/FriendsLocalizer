@@ -420,6 +420,32 @@ class AppLocalizationsNl extends AppLocalizations {
   String get positionUnavailable => 'Positie niet beschikbaar';
 
   @override
+  String get rally => 'Iedereen oproepen';
+
+  @override
+  String get rallySent => 'Oproep verstuurd';
+
+  @override
+  String get rallyNotSent => 'Offline: niet verstuurd';
+
+  @override
+  String rallyNotifTitle(String name) {
+    return '$name roept iedereen op';
+  }
+
+  @override
+  String get rallyChannel => 'Oproep';
+
+  @override
+  String get rallyMine => 'Je hebt iedereen opgeroepen';
+
+  @override
+  String get rallyYes => 'Ik kom';
+
+  @override
+  String get rallyNo => 'Ik kom niet';
+
+  @override
   String get skip => 'Overslaan';
 
   @override
@@ -461,5 +487,5 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get tuto5Body =>
-      'Tik op de vlag om een trefpunt te zetten waar je nu bent. Je vrienden zien het en kunnen hun kompas erop richten.';
+      'Tik op de vlag om een trefpunt te zetten waar je nu bent. De bel roept iedereen erheen: je vrienden krijgen een melding en zeggen of ze komen.';
 }

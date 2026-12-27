@@ -2,6 +2,10 @@
 abstract class Store {
   String? getString(String key);
   Future<void> setString(String key, String value);
+
+  /// Relit ce qu'un AUTRE isolate a pu écrire (l'écran et le service
+  /// d'arrière-plan ont chacun leur copie des préférences).
+  Future<void> reload();
 }
 
 /// Implémentation en mémoire (tests / desktop sans persistance).
@@ -16,4 +20,7 @@ class MemoryStore implements Store {
   Future<void> setString(String key, String value) async {
     _map[key] = value;
   }
+
+  @override
+  Future<void> reload() async {}
 }

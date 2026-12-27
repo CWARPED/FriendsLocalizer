@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../app/log.dart';
 import '../net/url.dart';
 import 'festival_deadline.dart';
+import 'rally_notifier.dart';
 import 'real_repository.dart';
 import 'secure_store.dart';
 
@@ -88,6 +89,8 @@ class FestivalTaskHandler extends TaskHandler {
             await openStore(prefs, migrate: false),
             readOnly: true,
             defaultRelayUrl: kDefaultRelayUrl);
+        // Écran éteint, c'est ce service qui reçoit le ralliement d'un ami.
+        repo.onRally = RallyNotifier.show;
         await repo.ensureConnected(); // connecte au relais + commence à répondre
         if (_stopping) {
           await repo.dispose(); // durée écoulée pendant le chargement

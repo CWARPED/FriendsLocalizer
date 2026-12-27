@@ -406,7 +406,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get meetingPointSetHere => 'Poser ici';
 
   @override
-  String get meetingPointRemove => 'Retirer';
+  String get meetingPointRemove => 'Supprimer';
 
   @override
   String meetingPointBy(String name) {
@@ -415,6 +415,32 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get positionUnavailable => 'Position indisponible';
+
+  @override
+  String get rally => 'Sonner le ralliement';
+
+  @override
+  String get rallySent => 'Ralliement envoyé';
+
+  @override
+  String get rallyNotSent => 'Hors ligne : non envoyé';
+
+  @override
+  String rallyNotifTitle(String name) {
+    return '$name sonne le ralliement';
+  }
+
+  @override
+  String get rallyChannel => 'Ralliement';
+
+  @override
+  String get rallyMine => 'Tu as sonné le ralliement';
+
+  @override
+  String get rallyYes => 'J\'arrive';
+
+  @override
+  String get rallyNo => 'Je ne viens pas';
 
   @override
   String get skip => 'Passer';
@@ -458,5 +484,5 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tuto5Body =>
-      'Touche le drapeau pour poser un rendez-vous là où tu es. Tes amis le voient et peuvent y pointer leur boussole.';
+      'Touche le drapeau pour poser un rendez-vous là où tu es. La cloche sonne le ralliement : tes amis sont prévenus et répondent s\'ils viennent.';
 }

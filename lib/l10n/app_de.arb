@@ -118,9 +118,17 @@
   "meetingPointName": "Name (optional)",
   "meetingPointHint": "Zelt, Auto …",
   "meetingPointSetHere": "Hier setzen",
-  "meetingPointRemove": "Entfernen",
+  "meetingPointRemove": "Löschen",
   "meetingPointBy": "gesetzt von {name}",
   "positionUnavailable": "Standort nicht verfügbar",
+  "rally": "Alle zusammenrufen",
+  "rallySent": "Sammelruf gesendet",
+  "rallyNotSent": "Offline: nicht gesendet",
+  "rallyNotifTitle": "{name} ruft alle zusammen",
+  "rallyChannel": "Sammelruf",
+  "rallyMine": "Du hast alle gerufen",
+  "rallyYes": "Ich komme",
+  "rallyNo": "Ich komme nicht",
   "skip": "Überspringen",
   "next": "Weiter",
   "letsGo": "Los geht's",
@@ -133,5 +141,5 @@
   "tuto4Title": "Nur unter euch",
   "tuto4Body": "Dein Standort ist verschlüsselt: Nur Gruppenmitglieder können ihn lesen. Er wird nur gesendet, wenn ein Freund danach fragt.",
   "tuto5Title": "Macht einen Treffpunkt aus",
-  "tuto5Body": "Tippe auf die Fahne, um dort, wo du bist, einen Treffpunkt zu setzen. Deine Freunde sehen ihn und können ihren Kompass darauf richten."
+  "tuto5Body": "Tippe auf die Fahne, um dort, wo du bist, einen Treffpunkt zu setzen. Die Glocke ruft alle dorthin: Deine Freunde antworten, ob sie kommen."
 }

@@ -203,6 +203,54 @@ class FakeRepository extends AppRepository {
     return true;
   }
 
+  /// Nombre de ralliements sonnés (pour les tests).
+  int rallyCount = 0;
+
+  @override
+  Future<bool> ringRally(String groupId) async {
+    if (_meeting[groupId] == null ||
+        relayStatus != RelayStatus.connected) {
+      return false;
+    }
+    rallyCount++;
+    _rally[groupId] = RallyStatus(
+        callerName: _identity?.name ?? '',
+        label: _meeting[groupId]!.label,
+        timestampMs: DateTime.now().millisecondsSinceEpoch,
+        mine: true);
+    notifyListeners();
+    return true;
+  }
+
+  final Map<String, RallyStatus> _rally = {};
+
+  /// Simule un ralliement en cours (tests / captures).
+  void fakeRally(String groupId, RallyStatus status) {
+    _rally[groupId] = status;
+    notifyListeners();
+  }
+
+  @override
+  RallyStatus? rally(String groupId) => _rally[groupId];
+
+  @override
+  Future<bool> answerRally(String groupId, bool coming) async {
+    final r = _rally[groupId];
+    if (r == null || r.mine || relayStatus != RelayStatus.connected) {
+      return false;
+    }
+    _rally[groupId] = RallyStatus(
+        callerName: r.callerName,
+        label: r.label,
+        timestampMs: r.timestampMs,
+        mine: false,
+        myAnswer: coming,
+        coming: r.coming,
+        notComing: r.notComing);
+    notifyListeners();
+    return true;
+  }
+
   @override
   Future<void> clearMeetingPoint(String groupId) async {
     _meeting.remove(groupId);

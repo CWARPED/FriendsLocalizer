@@ -408,7 +408,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get meetingPointSetHere => 'Set here';
 
   @override
-  String get meetingPointRemove => 'Remove';
+  String get meetingPointRemove => 'Delete';
 
   @override
   String meetingPointBy(String name) {
@@ -417,6 +417,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get positionUnavailable => 'Position unavailable';
+
+  @override
+  String get rally => 'Rally everyone';
+
+  @override
+  String get rallySent => 'Rally call sent';
+
+  @override
+  String get rallyNotSent => 'Offline: not sent';
+
+  @override
+  String rallyNotifTitle(String name) {
+    return '$name is calling everyone';
+  }
+
+  @override
+  String get rallyChannel => 'Rally call';
+
+  @override
+  String get rallyMine => 'You called everyone';
+
+  @override
+  String get rallyYes => 'On my way';
+
+  @override
+  String get rallyNo => 'Not coming';
 
   @override
   String get skip => 'Skip';
@@ -460,5 +486,5 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tuto5Body =>
-      'Tap the flag to set a meeting point where you are. Your friends see it and can point their compass to it.';
+      'Tap the flag to set a meeting point where you are. The bell calls everyone there: your friends get notified and say if they\'re coming.';
 }

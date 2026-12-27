@@ -118,9 +118,17 @@
   "meetingPointName": "Nombre (opcional)",
   "meetingPointHint": "Tienda, coche…",
   "meetingPointSetHere": "Marcar aquí",
-  "meetingPointRemove": "Quitar",
+  "meetingPointRemove": "Eliminar",
   "meetingPointBy": "puesto por {name}",
   "positionUnavailable": "Posición no disponible",
+  "rally": "Llamar a todos",
+  "rallySent": "Llamada enviada",
+  "rallyNotSent": "Sin conexión: no enviado",
+  "rallyNotifTitle": "{name} llama a reunirse",
+  "rallyChannel": "Llamada al grupo",
+  "rallyMine": "Has llamado a todos",
+  "rallyYes": "Voy",
+  "rallyNo": "No voy",
   "skip": "Omitir",
   "next": "Siguiente",
   "letsGo": "¡Vamos!",
@@ -133,5 +141,5 @@
   "tuto4Title": "Solo entre amigos",
   "tuto4Body": "Tu posición está cifrada: solo los miembros del grupo pueden leerla. Solo se envía cuando un amigo la pide.",
   "tuto5Title": "Queda con tus amigos",
-  "tuto5Body": "Toca la bandera para fijar un punto de encuentro donde estás. Tus amigos lo ven y pueden apuntar su brújula hacia él."
+  "tuto5Body": "Toca la bandera para fijar un punto de encuentro donde estás. La campana llama a todos: tus amigos reciben un aviso y dicen si van."
 }

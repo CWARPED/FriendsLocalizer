@@ -118,9 +118,17 @@
   "meetingPointName": "الاسم (اختياري)",
   "meetingPointHint": "خيمة، سيارة…",
   "meetingPointSetHere": "ضع هنا",
-  "meetingPointRemove": "إزالة",
+  "meetingPointRemove": "حذف",
   "meetingPointBy": "وضعها {name}",
   "positionUnavailable": "الموقع غير متاح",
+  "rally": "نداء التجمّع",
+  "rallySent": "تم إرسال النداء",
+  "rallyNotSent": "غير متصل: لم يُرسل",
+  "rallyNotifTitle": "{name} ينادي الجميع للتجمّع",
+  "rallyChannel": "نداء التجمّع",
+  "rallyMine": "لقد ناديت الجميع",
+  "rallyYes": "أنا قادم",
+  "rallyNo": "لن آتي",
   "skip": "تخطي",
   "next": "التالي",
   "letsGo": "هيا بنا",
@@ -133,5 +141,5 @@
   "tuto4Title": "بينكم فقط",
   "tuto4Body": "موقعك مشفّر: لا يقرؤه إلا أعضاء المجموعة. ولا يُرسَل إلا عندما يطلبه صديق.",
   "tuto5Title": "اتفقوا على نقطة لقاء",
-  "tuto5Body": "اضغط على العلم لوضع نقطة لقاء حيث أنت. يراها أصدقاؤك ويمكنهم توجيه بوصلتهم إليها."
+  "tuto5Body": "اضغط على العلم لوضع نقطة لقاء حيث أنت. الجرس ينادي الجميع: يصل إشعار إلى أصدقائك ويردّون إن كانوا قادمين."
 }
