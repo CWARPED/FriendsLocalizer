@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:friends_localizer/app/heading.dart';
 import 'package:friends_localizer/app/sensors.dart';
 import 'package:friends_localizer/app/geo.dart';
-import 'package:friends_localizer/app/radar.dart' show kPlaceTargetId;
+import 'package:friends_localizer/app/radar.dart';
 import 'package:friends_localizer/ui/app_scope.dart';
 import 'package:friends_localizer/ui/fake_repository.dart';
 import 'package:friends_localizer/ui/models.dart';
@@ -30,6 +30,7 @@ import '../test/ui/location_alert_test.dart' show FakeLocationAccess;
 import '../test/ui/update_banner_test.dart' show FakeUpdates;
 import 'package:friends_localizer/app/update.dart';
 import 'package:friends_localizer/ui/widgets/location_alert.dart';
+import 'package:friends_localizer/ui/widgets/compass_view.dart';
 
 class _Heading implements HeadingProvider {
   @override
@@ -282,6 +283,100 @@ void main() {
             groupName: 'Festival',
             headingProvider: _Heading(),
             initialTargetId: kPlaceTargetId));
+  });
+
+  testWidgets('boussole : tout près du rendez-vous', (tester) async {
+    final repo = await _repo();
+    repo.fakeMeetingPoint(
+        'g0', const MeetingSpot(GeoPoint(48.0001, 2.0), 'Tente', 'Tom', 0));
+    await shot(
+        tester,
+        '3-boussole-tout-pres',
+        repo,
+        RadarScreen(
+            groupId: 'g0',
+            groupName: 'Festival',
+            headingProvider: _Heading(),
+            initialTargetId: kPlaceTargetId,
+            onNear: () {}));
+  });
+
+  testWidgets('boussole : position ancienne', (tester) async {
+    await shot(
+        tester,
+        '3-boussole-position-ancienne',
+        FakeRepository(),
+        const Scaffold(
+          body: SafeArea(
+            child: Padding(
+              padding: EdgeInsets.all(24),
+              child: Center(
+                child: CompassView(
+                    headingDegrees: 30,
+                    guidedId: 'tom00',
+                    targets: [
+                      RadarTarget(
+                          memberId: 'tom00',
+                          name: 'Tom',
+                          angleDegrees: 60,
+                          radiusFraction: 0.7,
+                          distanceMeters: 240,
+                          freshnessSeconds: 540),
+                      RadarTarget(
+                          memberId: 'ana00',
+                          name: 'Anaïs',
+                          angleDegrees: 200,
+                          radiusFraction: 0.8,
+                          distanceMeters: 310,
+                          freshnessSeconds: 8),
+                    ]),
+              ),
+            ),
+          ),
+        ));
+  });
+
+  testWidgets('boussole : ralliement que j\'ai sonné', (tester) async {
+    final repo = await _repo();
+    repo.fakeMeetingPoint(
+        'g0', const MeetingSpot(GeoPoint(48.0006, 1.9992), 'Tente', 'Marie', 0));
+    repo.fakeRally(
+        'g0',
+        RallyStatus(
+            callerName: 'Marie',
+            label: 'Tente',
+            timestampMs: DateTime.now().millisecondsSinceEpoch,
+            mine: true,
+            coming: const ['Anaïs', 'Tom'],
+            notComing: const ['Léo']));
+    await shot(
+        tester,
+        '3-boussole-ralliement-sonne',
+        repo,
+        RadarScreen(
+            groupId: 'g0', groupName: 'Festival', headingProvider: _Heading()),
+        dark: false);
+  });
+
+  testWidgets('accueil : durée libre', (tester) async {
+    await shot(tester, '2-accueil-duree-libre', await _repo(),
+        GroupsScreen(festivalController: FakeFestival(on: true)),
+        after: () async {
+      await tester.tap(find.text('Changer'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Autre…'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), '36');
+    });
+  });
+
+  testWidgets('reglages : version et vérification', (tester) async {
+    await shot(tester, '9-reglages-version', await _repo(),
+        SettingsScreen(updates: FakeUpdates(null)), after: () async {
+      await tester.scrollUntilVisible(find.text('Vérifier'), 200,
+          scrollable: find.byType(Scrollable).first);
+      await tester.tap(find.text('Vérifier'));
+    });
   });
 
   testWidgets('radar : rendez-vous', (tester) async {
