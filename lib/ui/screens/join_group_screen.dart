@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/onboarding.dart';
 import '../app_scope.dart';
 import '../join_flow.dart';
+import '../l10n.dart';
 import '../theme.dart';
 import '../widgets/app_card.dart';
 import 'scan_invite_screen.dart';
@@ -26,8 +27,9 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
 
   Future<void> _join() async {
     setState(() => _error = null);
+    final l = context.l10n;
     if (tryDecodeInvite(_controller.text) == null) {
-      setState(() => _error = 'Invitation invalide');
+      setState(() => _error = l.invalidInvite);
       return;
     }
     final messenger = ScaffoldMessenger.of(context);
@@ -36,15 +38,16 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
         await confirmAndJoin(context, AppScope.of(context), _controller.text);
     if (joined == null) return; // annulé
     navigator.popUntil((r) => r.isFirst);
-    messenger.showSnackBar(const SnackBar(content: Text('Groupe rejoint')));
+    messenger.showSnackBar(SnackBar(content: Text(l.groupJoined)));
   }
 
   @override
   Widget build(BuildContext context) {
     final canScan = Platform.isAndroid || Platform.isIOS;
     final p = Theme.of(context).extension<AppPalette>()!;
+    final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Rejoindre un groupe')),
+      appBar: AppBar(title: Text(l.joinGroupTitle)),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
@@ -64,9 +67,7 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
                       size: 36, color: canScan ? p.accentSoft : p.textMuted),
                   const SizedBox(height: 8),
                   Text(
-                      canScan
-                          ? 'Scanner un QR code'
-                          : 'Scanner un QR (caméra indisponible ici)',
+                      canScan ? l.scanQr : l.scanQrUnavailable,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                           color: canScan ? p.textPrimary : p.textMuted,
@@ -75,7 +76,7 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
               ),
             ),
             const SizedBox(height: 20),
-            Text('ou colle le lien reçu',
+            Text(l.orPasteLink,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: p.textMuted, fontSize: 13)),
             const SizedBox(height: 8),
@@ -88,7 +89,7 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            FilledButton(onPressed: _join, child: const Text('Rejoindre')),
+            FilledButton(onPressed: _join, child: Text(l.join)),
           ],
         ),
       ),

@@ -10,6 +10,7 @@ import '../../app/compass_heading_provider.dart';
 import '../app_repository.dart';
 import '../app_scope.dart';
 import '../friend_colors.dart';
+import '../l10n.dart';
 import '../theme.dart';
 import '../widgets/compass_view.dart';
 import '../widgets/friend_dot.dart';
@@ -151,6 +152,7 @@ class _RadarScreenState extends State<RadarScreen> {
   Widget build(BuildContext context) {
     final repo = AppScope.of(context);
     final p = Theme.of(context).extension<AppPalette>()!;
+    final l = context.l10n;
     return Scaffold(
       body: SafeArea(
         child: ListenableBuilder(
@@ -203,10 +205,10 @@ class _RadarScreenState extends State<RadarScreen> {
                         child: RelayAlert(status: status),
                       ),
                     if (reading == null)
-                      _note(p, 'Boussole indisponible — radar nord en haut'),
+                      _note(p, l.compassUnavailable),
                     if (reading != null &&
                         reading.reliability != HeadingReliability.good)
-                      _note(p, 'Boussole peu fiable — calibre-la (geste en 8)'),
+                      _note(p, l.compassUnreliable),
                     if (!compass && guided != null)
                       _guidance(context, p, guided),
                     Expanded(
@@ -222,8 +224,8 @@ class _RadarScreenState extends State<RadarScreen> {
                                       setState(() => _selected = id),
                                   pingTick: _pingTick,
                                   emptyLabel: members.isEmpty
-                                      ? 'Personne à trouver'
-                                      : 'Recherche…',
+                                      ? l.nobodyToFind
+                                      : l.searching,
                                 )
                               : RadarView(
                                   targets: targets,
@@ -252,12 +254,13 @@ class _RadarScreenState extends State<RadarScreen> {
   Widget _topBar(BuildContext context, AppPalette p, RelayStatus status,
       AppRepository repo) {
     final compass = repo.settings.compassView;
+    final l = context.l10n;
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
       child: Row(
         children: [
           IconButton(
-            tooltip: 'Retour',
+            tooltip: l.back,
             icon: const Icon(Icons.arrow_back),
             onPressed: () => Navigator.pop(context),
           ),
@@ -277,13 +280,13 @@ class _RadarScreenState extends State<RadarScreen> {
             ),
           ),
           IconButton(
-            tooltip: compass ? 'Vue radar' : 'Vue boussole',
+            tooltip: compass ? l.viewRadar : l.viewCompass,
             icon: Icon(compass ? Icons.radar : Icons.explore_outlined),
             onPressed: () => repo.updateSettings(
                 repo.settings.copyWith(compassView: !compass)),
           ),
           IconButton(
-            tooltip: 'Membres',
+            tooltip: l.members,
             icon: const Icon(Icons.group_outlined),
             onPressed: () => Navigator.push(
                 context,
@@ -299,6 +302,7 @@ class _RadarScreenState extends State<RadarScreen> {
   /// Guidage vers l'ami choisi : grosse flèche dans sa direction + distance.
   Widget _guidance(BuildContext context, AppPalette p, RadarTarget t) {
     final color = friendColor(context, t.memberId);
+    final l = context.l10n;
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 4, 16, 0),
       padding: const EdgeInsets.fromLTRB(16, 10, 6, 10),
@@ -315,13 +319,13 @@ class _RadarScreenState extends State<RadarScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(RadarView.formatDistance(t.distanceMeters),
+                Text(distanceLabel(l, t.distanceMeters),
                     style: TextStyle(
                         color: p.textPrimary,
                         fontSize: 30,
                         height: 1.1,
                         fontWeight: FontWeight.w700)),
-                Text('${t.name} · ${_freshness(t.freshnessSeconds)}',
+                Text('${t.name} · ${ageLabel(l, t.freshnessSeconds)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: p.textMuted, fontSize: 14)),
@@ -329,7 +333,7 @@ class _RadarScreenState extends State<RadarScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'Arrêter le guidage',
+            tooltip: l.stopGuidance,
             icon: const Icon(Icons.close),
             onPressed: () => setState(() => _selected = null),
           ),
@@ -339,6 +343,7 @@ class _RadarScreenState extends State<RadarScreen> {
   }
 
   Widget _actions(AppPalette p) {
+    final l = context.l10n;
     final end = _sessionEndMs;
     final remaining = end == null
         ? null
@@ -350,7 +355,7 @@ class _RadarScreenState extends State<RadarScreen> {
           Expanded(
             child: OutlinedButton.icon(
               icon: const Icon(Icons.refresh),
-              label: const Text('Actualiser'),
+              label: Text(l.refresh),
               onPressed: () => _request(live: false),
             ),
           ),
@@ -359,12 +364,12 @@ class _RadarScreenState extends State<RadarScreen> {
             child: remaining == null
                 ? FilledButton.icon(
                     icon: const Icon(Icons.timer_outlined),
-                    label: const Text('Suivre 5 min'),
+                    label: Text(l.follow5min),
                     onPressed: () => _request(live: true),
                   )
                 : FilledButton.tonalIcon(
                     icon: const Icon(Icons.stop_circle_outlined),
-                    label: Text('Arrêter ${_mmss(remaining)}'),
+                    label: Text(l.stopWithTime(_mmss(remaining))),
                     onPressed: _stopSession,
                   ),
           ),
@@ -391,14 +396,14 @@ class _RadarScreenState extends State<RadarScreen> {
         ),
         child: Column(
           children: [
-            Text('Tu es seul dans ce groupe.',
+            Text(context.l10n.aloneInGroup,
                 style: TextStyle(color: p.textPrimary, fontSize: 15)),
             const SizedBox(height: 10),
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
                 icon: const Icon(Icons.person_add_alt),
-                label: const Text('Inviter des amis'),
+                label: Text(context.l10n.inviteFriends),
                 onPressed: () => Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -430,7 +435,7 @@ class _RadarScreenState extends State<RadarScreen> {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text('Amis · $shownCount affichés',
+                    child: Text(context.l10n.friendsShown(shownCount),
                         style: TextStyle(color: p.textMuted, fontSize: 13)),
                   ),
                   Icon(_listExpanded ? Icons.expand_less : Icons.expand_more,
@@ -460,13 +465,14 @@ class _RadarScreenState extends State<RadarScreen> {
   Widget _row(AppRepository repo, GroupMember m, LocatedPosition? fix,
       GeoPoint me, int now, AppPalette p, bool selected) {
     final shown = !_hidden.contains(m.memberId);
+    final l = context.l10n;
     final String subtitle;
     if (fix == null) {
-      subtitle = 'en attente…';
+      subtitle = l.waiting;
     } else {
       final age = ((now - fix.timestampMs) / 1000).floor();
       subtitle =
-          '${RadarView.formatDistance(distanceMeters(me, fix.point))} · ${_freshness(age < 0 ? 0 : age)}';
+          '${distanceLabel(l, distanceMeters(me, fix.point))} · ${ageLabel(l, age < 0 ? 0 : age)}';
     }
     return Opacity(
       opacity: shown ? 1 : 0.45,
@@ -501,13 +507,6 @@ class _RadarScreenState extends State<RadarScreen> {
         ),
       ),
     );
-  }
-
-  static String _freshness(int seconds) {
-    if (seconds < 10) return 'à l\'instant';
-    if (seconds < 60) return 'il y a $seconds s';
-    if (seconds < 3600) return 'il y a ${seconds ~/ 60} min';
-    return 'il y a ${seconds ~/ 3600} h';
   }
 
   static String _mmss(int s) =>

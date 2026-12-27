@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n.dart';
 import '../theme.dart';
 import '../tutorial.dart';
 
@@ -38,6 +39,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
   @override
   Widget build(BuildContext context) {
     final p = Theme.of(context).extension<AppPalette>()!;
+    final l = context.l10n;
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -53,7 +55,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
                   maintainAnimation: true,
                   maintainState: true,
                   child: TextButton(
-                      onPressed: widget.onDone, child: const Text('Passer')),
+                      onPressed: widget.onDone, child: Text(l.skip)),
                 ),
               ),
             ),
@@ -77,14 +79,14 @@ class _TutorialScreenState extends State<TutorialScreen> {
                             ),
                           ),
                         ),
-                        Text(page.title,
+                        Text(page.title(l),
                             textAlign: TextAlign.center,
                             style: TextStyle(
                                 color: p.textPrimary,
                                 fontSize: 26,
                                 fontWeight: FontWeight.w800)),
                         const SizedBox(height: 10),
-                        Text(page.body,
+                        Text(page.body(l),
                             textAlign: TextAlign.center,
                             style: TextStyle(
                                 color: p.textMuted, fontSize: 16, height: 1.35)),
@@ -116,7 +118,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
                 width: double.infinity,
                 child: FilledButton(
                   onPressed: _next,
-                  child: Text(_last ? 'C\'est parti' : 'Suivant'),
+                  child: Text(_last ? l.letsGo : l.next),
                 ),
               ),
             ),

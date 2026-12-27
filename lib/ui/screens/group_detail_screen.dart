@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../app_scope.dart';
+import '../l10n.dart';
 import '../models.dart';
 import '../theme.dart';
 import 'invite_screen.dart';
@@ -36,16 +37,16 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Quitter le groupe ?'),
-        content: const Text('Tes amis ne pourront plus te localiser ici.'),
+        title: Text(dialogContext.l10n.leaveGroupQuestion),
+        content: Text(dialogContext.l10n.leaveGroupBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Annuler'),
+            child: Text(dialogContext.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Quitter'),
+            child: Text(dialogContext.l10n.leave),
           ),
         ],
       ),
@@ -60,6 +61,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
     final groupId = widget.groupId;
     final repo = AppScope.of(context);
     final p = Theme.of(context).extension<AppPalette>()!;
+    final l = context.l10n;
     return ListenableBuilder(
       listenable: repo,
       builder: (context, _) {
@@ -70,7 +72,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
             break;
           }
         }
-        final name = group?.name ?? 'Groupe';
+        final name = group?.name ?? l.groupFallback;
         final members = repo.members(groupId);
         final myId = repo.identity?.memberId;
         return Scaffold(
@@ -82,11 +84,9 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
                   if (value == 'invite') _invite(name);
                   if (value == 'leave') _leave();
                 },
-                itemBuilder: (_) => const [
-                  PopupMenuItem(
-                      value: 'invite', child: Text('Voir l\'invitation')),
-                  PopupMenuItem(
-                      value: 'leave', child: Text('Quitter le groupe')),
+                itemBuilder: (_) => [
+                  PopupMenuItem(value: 'invite', child: Text(l.viewInvite)),
+                  PopupMenuItem(value: 'leave', child: Text(l.leaveGroup)),
                 ],
               ),
             ],
@@ -98,7 +98,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
                   children: [
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                      child: Text('${members.length} membres',
+                      child: Text(l.memberCount(members.length),
                           style: TextStyle(color: p.textMuted, fontSize: 13)),
                     ),
                     for (final m in members)
@@ -106,7 +106,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
                         leading: FriendDot(m.memberId),
                         title: Text(m.name),
                         trailing: m.memberId == myId
-                            ? Text('moi',
+                            ? Text(l.me,
                                 style: TextStyle(
                                     color: p.textMuted, fontSize: 13))
                             : null,
@@ -121,7 +121,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
                     width: double.infinity,
                     child: FilledButton.icon(
                       icon: const Icon(Icons.person_add_alt),
-                      label: const Text('Ajouter des membres'),
+                      label: Text(l.addMembers),
                       onPressed: () => _invite(name),
                     ),
                   ),

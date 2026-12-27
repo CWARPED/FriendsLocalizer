@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../app_scope.dart';
+import '../l10n.dart';
 import '../theme.dart';
 import 'invite_screen.dart';
 
@@ -37,8 +38,9 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
   @override
   Widget build(BuildContext context) {
     final p = Theme.of(context).extension<AppPalette>()!;
+    final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Nouveau groupe')),
+      appBar: AppBar(title: Text(l.newGroup)),
       body: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
@@ -48,13 +50,13 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
               controller: _controller,
               autofocus: true,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(labelText: 'Nom du groupe'),
+              decoration: InputDecoration(labelText: l.groupName),
               onSubmitted: (_) => _create(),
             ),
             const SizedBox(height: 8),
             Align(
               alignment: Alignment.centerLeft,
-              child: Text('Tu inviteras tes amis juste après.',
+              child: Text(l.inviteAfterHint,
                   style: TextStyle(color: p.textMuted, fontSize: 13)),
             ),
             const SizedBox(height: 16),
@@ -63,7 +65,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
               child: FilledButton.icon(
                   icon: const Icon(Icons.add),
                   onPressed: _busy ? null : _create,
-                  label: const Text('Créer')),
+                  label: Text(l.create)),
             ),
           ],
         ),

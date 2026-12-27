@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../app/radar.dart';
 import 'festival_controller.dart';
+import 'l10n.dart';
 import 'theme.dart';
 import 'widgets/compass_view.dart';
 import 'widgets/festival_mode_card.dart';
@@ -10,7 +11,7 @@ import 'widgets/festival_mode_card.dart';
 /// Règle : toute modification visible (nouvel écran, geste, bouton renommé,
 /// fonction ajoutée ou retirée) se répercute ICI dans le même commit.
 /// Les illustrations réutilisent les vrais widgets de l'app (boussole, carte
-/// mode festival) : elles suivent donc le design toutes seules ; seuls les
+/// « Rester trouvable ») : elles suivent donc le design toutes seules ; seuls les
 /// textes sont à relire.
 ///
 /// Augmenter [kTutorialVersion] quand le contenu change assez pour mériter
@@ -18,18 +19,19 @@ import 'widgets/festival_mode_card.dart';
 const int kTutorialVersion = 1;
 
 class TutorialPage {
-  final String title;
-  final String body;
+  final String Function(AppLocalizations) title;
+  final String Function(AppLocalizations) body;
   final WidgetBuilder illustration;
   const TutorialPage(
       {required this.title, required this.body, required this.illustration});
 }
 
+/// Les textes sont dans `lib/l10n/app_fr.arb` (clés `tuto1Title`…), traduits
+/// dans les autres fichiers `app_*.arb`.
 final List<TutorialPage> tutorialPages = [
   TutorialPage(
-    title: 'Suis la flèche',
-    body: 'Touche un groupe : la boussole pointe vers ton ami le plus proche, '
-        'avec la distance. Touche un autre prénom pour changer d\'ami.',
+    title: (l) => l.tuto1Title,
+    body: (l) => l.tuto1Body,
     illustration: (context) => const IgnorePointer(
       child: CompassView(
         headingDegrees: 20,
@@ -44,7 +46,7 @@ final List<TutorialPage> tutorialPages = [
               freshnessSeconds: 3),
           RadarTarget(
               memberId: 'ana',
-              name: 'Anaïs',
+              name: 'Ana',
               angleDegrees: 250,
               radiusFraction: 0.8,
               distanceMeters: 340,
@@ -54,16 +56,14 @@ final List<TutorialPage> tutorialPages = [
     ),
   ),
   TutorialPage(
-    title: 'Invite tes amis',
-    body: 'Crée un groupe et montre son QR code. Tes amis le scannent : '
-        'ils sont dans le groupe, sans rien régler.',
+    title: (l) => l.tuto2Title,
+    body: (l) => l.tuto2Body,
     illustration: (context) =>
         const _IconArt(icon: Icons.qr_code_2, badge: Icons.group_add),
   ),
   TutorialPage(
-    title: 'Reste trouvable',
-    body: 'Active le mode festival : tes amis te trouvent même écran éteint. '
-        'Si un réglage du téléphone gêne, l\'app te dit lequel.',
+    title: (l) => l.tuto3Title,
+    body: (l) => l.tuto3Body,
     illustration: (context) => const IgnorePointer(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -72,9 +72,8 @@ final List<TutorialPage> tutorialPages = [
     ),
   ),
   TutorialPage(
-    title: 'Entre vous seulement',
-    body: 'Ta position est chiffrée : seuls les membres du groupe la lisent. '
-        'Elle n\'est envoyée que lorsqu\'un ami la demande.',
+    title: (l) => l.tuto4Title,
+    body: (l) => l.tuto4Body,
     illustration: (context) =>
         const _IconArt(icon: Icons.lock_outline, badge: Icons.favorite),
   ),
@@ -121,7 +120,7 @@ class _IconArt extends StatelessWidget {
   }
 }
 
-/// Mode festival « tout va bien », pour l'illustration.
+/// « Rester trouvable » quand tout va bien, pour l'illustration.
 class _DemoFestival implements FestivalController {
   const _DemoFestival();
   @override

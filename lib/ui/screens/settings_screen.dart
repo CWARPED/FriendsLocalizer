@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import '../../net/url.dart';
 import '../app_scope.dart';
+import '../l10n.dart';
 import '../models.dart';
 import '../widgets/app_card.dart';
 import '../widgets/gps_status_card.dart';
@@ -46,10 +47,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     super.dispose();
   }
 
-  void _saved(String what) {
+  void _saved(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('$what enregistré')));
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _saveName() async {
@@ -60,8 +61,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       return;
     }
     if (n == repo.identity?.name) return;
+    final saved = context.l10n.nameSaved;
     await repo.renameIdentity(n);
-    if (mounted) _saved('Prénom');
+    if (mounted) _saved(saved);
   }
 
   void _saveRelay() {
@@ -71,7 +73,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     repo.updateSettings(repo.settings.copyWith(serverUrl: url));
     // Champ vidé : le dépôt revient au relais par défaut.
     _serverUrl.text = repo.settings.serverUrl;
-    if (repo.settings.serverUrl != before) _saved('Relais');
+    if (repo.settings.serverUrl != before) _saved(context.l10n.relaySaved);
   }
 
   void _savePosition() {
@@ -80,15 +82,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final lon = double.tryParse(_lon.text.replaceAll(',', '.')) ?? 0;
     if (lat == repo.settings.myLat && lon == repo.settings.myLon) return;
     repo.updateSettings(repo.settings.copyWith(myLat: lat, myLon: lon));
-    _saved('Position');
+    _saved(context.l10n.positionSaved);
   }
 
   @override
   Widget build(BuildContext context) {
     final repo = AppScope.of(context);
     final isMobile = Platform.isAndroid || Platform.isIOS;
+    final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Réglages')),
+      appBar: AppBar(title: Text(l.settings)),
       body: ListenableBuilder(
         listenable: repo,
         builder: (context, _) {
@@ -96,15 +99,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
           return ListView(
             padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
             children: [
-              const SectionLabel('Profil'),
+              SectionLabel(l.settingsProfile),
               AppCard(
                 child: TextField(
                   key: const Key('nameField'),
                   controller: _name,
                   textCapitalization: TextCapitalization.words,
                   textInputAction: TextInputAction.done,
-                  decoration: const InputDecoration(
-                      labelText: 'Mon prénom', isDense: true),
+                  decoration:
+                      InputDecoration(labelText: l.myName, isDense: true),
                   onSubmitted: (_) => _saveName(),
                   onTapOutside: (_) {
                     FocusScope.of(context).unfocus();
@@ -112,7 +115,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   },
                 ),
               ),
-              const SectionLabel('Connexion'),
+              SectionLabel(l.settingsConnection),
               AppCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -124,11 +127,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       autocorrect: false,
                       textInputAction: TextInputAction.done,
                       decoration: InputDecoration(
-                        labelText: 'Adresse du relais',
-                        hintText: 'wss://mon-domaine/fl',
+                        labelText: l.relayAddress,
+                        hintText: 'wss://…',
                         isDense: true,
                         suffixIcon: IconButton(
-                          tooltip: 'Enregistrer',
+                          tooltip: l.save,
                           icon: const Icon(Icons.check),
                           onPressed: () {
                             FocusScope.of(context).unfocus();
@@ -141,13 +144,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     const SizedBox(height: 10),
                     RelayStatusLabel(repo.relayStatus),
                     const SizedBox(height: 4),
-                    const Text('Rien à régler : une invitation le change si besoin.',
-                        style: TextStyle(fontSize: 13)),
+                    Text(l.relayHint, style: const TextStyle(fontSize: 13)),
                     if (Platform.isAndroid)
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: const Text('Bluetooth entre téléphones'),
-                        subtitle: const Text('Expérimental, sans réseau'),
+                        title: Text(l.bluetoothTitle),
+                        subtitle: Text(l.bluetoothSubtitle),
                         value: s.bluetoothEnabled,
                         onChanged: (v) => repo
                             .updateSettings(s.copyWith(bluetoothEnabled: v)),
@@ -155,7 +157,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ],
                 ),
               ),
-              SectionLabel(isMobile ? 'Ma position' : 'Ma position (desktop)'),
+              SectionLabel(
+                  isMobile ? l.settingsPosition : l.settingsPositionDesktop),
               // Mobile : le vrai GPS est utilisé -> on montre son statut.
               // Desktop : pas de GPS -> on saisit la position à la main.
               isMobile
@@ -170,8 +173,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               keyboardType:
                                   const TextInputType.numberWithOptions(
                                       decimal: true, signed: true),
-                              decoration: const InputDecoration(
-                                  labelText: 'Latitude', isDense: true),
+                              decoration: InputDecoration(
+                                  labelText: l.latitude, isDense: true),
                               onSubmitted: (_) => _savePosition(),
                             ),
                           ),
@@ -183,42 +186,43 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               keyboardType:
                                   const TextInputType.numberWithOptions(
                                       decimal: true, signed: true),
-                              decoration: const InputDecoration(
-                                  labelText: 'Longitude', isDense: true),
+                              decoration: InputDecoration(
+                                  labelText: l.longitude, isDense: true),
                               onSubmitted: (_) => _savePosition(),
                             ),
                           ),
                         ],
                       ),
                     ),
-              const SectionLabel('Aide'),
+              SectionLabel(l.settingsHelp),
               AppCard(
                 onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(
                         builder: (routeContext) => TutorialScreen(
                             onDone: () => Navigator.pop(routeContext)))),
-                child: const Row(
+                child: Row(
                   children: [
-                    Icon(Icons.school_outlined, size: 22),
-                    SizedBox(width: 12),
-                    Expanded(child: Text('Revoir le tutoriel')),
-                    Icon(Icons.chevron_right),
+                    const Icon(Icons.school_outlined, size: 22),
+                    const SizedBox(width: 12),
+                    Expanded(child: Text(l.replayTutorial)),
+                    const Icon(Icons.chevron_right),
                   ],
                 ),
               ),
-              const SectionLabel('Thème'),
+              SectionLabel(l.settingsTheme),
               AppCard(
                 child: SizedBox(
                   width: double.infinity,
                   child: SegmentedButton<AppThemeChoice>(
-                    segments: const [
+                    segments: [
                       ButtonSegment(
-                          value: AppThemeChoice.auto, label: Text('Auto')),
+                          value: AppThemeChoice.auto, label: Text(l.themeAuto)),
                       ButtonSegment(
-                          value: AppThemeChoice.light, label: Text('Clair')),
+                          value: AppThemeChoice.light,
+                          label: Text(l.themeLight)),
                       ButtonSegment(
-                          value: AppThemeChoice.dark, label: Text('Sombre')),
+                          value: AppThemeChoice.dark, label: Text(l.themeDark)),
                     ],
                     selected: {s.themeMode},
                     onSelectionChanged: (sel) => repo

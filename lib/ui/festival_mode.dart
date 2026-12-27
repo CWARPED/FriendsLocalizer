@@ -3,17 +3,20 @@ import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'festival_task_handler.dart';
+import 'l10n.dart';
 
-/// Contrôle le service avant-plan « mode festival » : rend l'appareil
+/// Contrôle le service avant-plan « Rester trouvable » (nommé « mode festival »
+/// dans le code, nom d'origine) : rend l'appareil
 /// localisable même appli en arrière-plan. ADAPTATEUR DEVICE (Android d'abord).
 class FestivalMode {
   /// À appeler une fois au démarrage (avant tout start/stop).
   static void init() {
+    final l = deviceL10n(); // hors écran : langue du téléphone
     FlutterForegroundTask.init(
       androidNotificationOptions: AndroidNotificationOptions(
         channelId: 'fl_festival',
-        channelName: 'Mode festival',
-        channelDescription: 'Te garde localisable par tes amis.',
+        channelName: l.stayFindable,
+        channelDescription: l.notifChannelDesc,
         channelImportance: NotificationChannelImportance.LOW,
         priority: NotificationPriority.LOW,
       ),
@@ -62,7 +65,7 @@ class FestivalMode {
   static Future<bool> _startService() async {
     final result = await FlutterForegroundTask.startService(
       notificationTitle: 'FriendsLocalizer',
-      notificationText: 'Tu es localisable (mode festival)',
+      notificationText: deviceL10n().notifText,
       callback: startFestivalTask,
     );
     return result is ServiceRequestSuccess;

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../app_scope.dart';
+import '../l10n.dart';
 import '../theme.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -26,6 +27,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final p = Theme.of(context).extension<AppPalette>()!;
+    final l = context.l10n;
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -39,24 +41,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               Text('FriendsLocalizer',
                   style: Theme.of(context).textTheme.headlineSmall),
               const SizedBox(height: 6),
-              Text('Retrouvez-vous en festival.',
+              Text(l.appTagline,
+                  textAlign: TextAlign.center,
                   style: TextStyle(color: p.textMuted, fontSize: 15)),
               const SizedBox(height: 4),
-              Text('Positions chiffrées : seuls tes amis les voient.',
+              Text(l.privacyLine,
                   textAlign: TextAlign.center,
                   style: TextStyle(color: p.textMuted, fontSize: 13)),
               const Spacer(),
               TextField(
                 controller: _controller,
                 textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(labelText: 'Ton prénom'),
+                decoration: InputDecoration(labelText: l.yourName),
                 onSubmitted: (_) => _continue(),
               ),
               const SizedBox(height: 12),
               SizedBox(
                 width: double.infinity,
                 child: FilledButton(
-                    onPressed: _continue, child: const Text('Commencer')),
+                    onPressed: _continue, child: Text(l.start)),
               ),
               const SizedBox(height: 12),
             ],

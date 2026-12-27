@@ -14,7 +14,7 @@ void main() {
       child: MaterialApp(theme: buildDarkTheme(), home: const OnboardingScreen()),
     ));
     expect(find.byType(Image), findsOneWidget); // logo
-    expect(find.textContaining('Retrouvez-vous'), findsOneWidget);
+    expect(find.textContaining('Retrouve tes amis'), findsOneWidget);
     expect(find.text('Commencer'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'Marie');
     await tester.tap(find.text('Commencer'));

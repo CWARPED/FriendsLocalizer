@@ -23,7 +23,7 @@ void main() {
     await tester.tap(find.text('Rejoindre'));
     await tester.pumpAndSettle();
     // Confirmation : nom du groupe + qui invite.
-    expect(find.text('« Coloc »'), findsOneWidget);
+    expect(find.text('Coloc'), findsOneWidget);
     expect(find.text('Invité par Alice'), findsOneWidget);
     expect(repo.groups, isEmpty);
     await tester.tap(find.widgetWithText(FilledButton, 'Rejoindre').last);

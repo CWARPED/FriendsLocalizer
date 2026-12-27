@@ -1,10 +1,11 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import '../festival_controller.dart';
+import '../l10n.dart';
 import '../theme.dart';
 import 'app_card.dart';
 
-/// Carte « mode festival » en haut de l'accueil : l'interrupteur, puis — quand
+/// Carte « Rester trouvable » (ex-« mode festival ») en haut de l'accueil : l'interrupteur, puis — quand
 /// le mode est actif — le bilan « prêt pour le festival » : soit tout va bien,
 /// soit la liste de ce qui peut te rendre introuvable, avec un bouton par ligne.
 class FestivalModeCard extends StatefulWidget {
@@ -60,9 +61,8 @@ class _FestivalModeCardState extends State<FestivalModeCard>
       final ok = await _controller.start();
       if (!mounted) return;
       if (!ok) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('Autorise la localisation et les notifications '
-                'pour activer le mode festival.')));
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(context.l10n.stayFindableNeedPerms)));
       }
     } else {
       await _controller.stop();
@@ -84,6 +84,7 @@ class _FestivalModeCardState extends State<FestivalModeCard>
   @override
   Widget build(BuildContext context) {
     final p = Theme.of(context).extension<AppPalette>()!;
+    final l = context.l10n;
     final s = _status;
     return AppCard(
       child: Column(
@@ -106,15 +107,13 @@ class _FestivalModeCardState extends State<FestivalModeCard>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Mode festival',
+                    Text(l.stayFindable,
                         style: TextStyle(
                             color: p.textPrimary,
                             fontSize: 17,
                             fontWeight: FontWeight.w600)),
                     Text(
-                      s.on
-                          ? 'Tes amis te trouvent, écran éteint'
-                          : 'Reste localisable écran éteint',
+                      s.on ? l.stayFindableOn : l.stayFindableOff,
                       style: TextStyle(color: p.textMuted, fontSize: 13),
                     ),
                   ],
@@ -126,32 +125,32 @@ class _FestivalModeCardState extends State<FestivalModeCard>
           if (s.on) ...[
             const SizedBox(height: 10),
             if (s.ready)
-              _line(p, ok: true, text: 'Prêt pour le festival')
+              _line(p, ok: true, text: l.allReady)
             else ...[
               if (!s.gpsOn)
                 _line(p,
-                    text: 'GPS éteint',
-                    action: 'Allumer',
+                    text: l.gpsOff,
+                    action: l.turnOn,
                     onFix: () => _fix(_controller.fixGps)),
               if (!s.locationGranted)
                 _line(p,
-                    text: 'Localisation refusée',
-                    action: 'Autoriser',
+                    text: l.locationDenied,
+                    action: l.allow,
                     onFix: () => _fix(_controller.fixLocation))
               else if (!s.locationAlways)
                 _line(p,
-                    text: 'Localisation : choisis « Toujours »',
-                    action: 'Régler',
+                    text: l.locationAlways,
+                    action: l.adjust,
                     onFix: () => _fix(_controller.fixLocation)),
               if (!s.notifications)
                 _line(p,
-                    text: 'Notifications bloquées',
-                    action: 'Autoriser',
+                    text: l.notificationsBlocked,
+                    action: l.allow,
                     onFix: () => _fix(_controller.fixNotifications)),
               if (!s.batteryUnrestricted)
                 _line(p,
-                    text: 'Batterie : Android peut couper l\'app',
-                    action: 'Corriger',
+                    text: l.batteryRestricted,
+                    action: l.fix,
                     onFix: () => _fix(_controller.fixBattery)),
             ],
           ],

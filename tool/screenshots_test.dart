@@ -21,6 +21,8 @@ import 'package:friends_localizer/ui/screens/radar_screen.dart';
 import 'package:friends_localizer/ui/screens/settings_screen.dart';
 import 'package:friends_localizer/ui/screens/tutorial_screen.dart';
 import 'package:friends_localizer/ui/tutorial.dart';
+import 'package:friends_localizer/ui/l10n.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import '../test/ui/festival_mode_card_test.dart' show FakeFestival;
 
 class _Heading implements HeadingProvider {
@@ -44,7 +46,26 @@ Future<void> _loadFonts() async {
   await load('Roboto',
       ['Roboto-Regular.ttf', 'Roboto-Medium.ttf', 'Roboto-Bold.ttf']);
   await load('MaterialIcons', ['MaterialIcons-Regular.otf']);
+
+  // Polices pour les captures en japonais / chinois / arabe : copiées depuis
+  // l'hôte dans build/fonts (voir tool/fl shots-fonts). Absentes = carrés.
+  for (final e in {
+    'NotoCJK': 'build/fonts/NotoSansCJK-Regular.ttc',
+    'NotoArabic': 'build/fonts/NotoSansArabic.ttf',
+  }.entries) {
+    final file = File(e.value);
+    if (!file.existsSync()) continue;
+    final loader = FontLoader(e.key)
+      ..addFont(Future.value(ByteData.view(file.readAsBytesSync().buffer)));
+    await loader.load();
+  }
 }
+
+String _fontFor(Locale locale) => switch (locale.languageCode) {
+      'ja' || 'zh' => 'NotoCJK',
+      'ar' => 'NotoArabic',
+      _ => 'Roboto',
+    };
 
 Future<FakeRepository> _repo({bool radar = false}) async {
   final repo = FakeRepository();
@@ -64,7 +85,10 @@ void main() {
 
   Future<void> shot(WidgetTester tester, String name, FakeRepository repo,
       Widget screen,
-      {bool dark = true, Future<void> Function()? after}) async {
+      {bool dark = true,
+      Locale locale = const Locale('fr'),
+      Future<void> Function()? after}) async {
+    final font = _fontFor(locale);
     tester.view.physicalSize = const Size(824, 1784); // 412 x 892 dp
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
@@ -72,9 +96,17 @@ void main() {
       repository: repo,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
+        locale: locale,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: dark
-            ? buildDarkTheme(fontFamily: 'Roboto')
-            : buildLightTheme(fontFamily: 'Roboto'),
+            ? buildDarkTheme(fontFamily: font)
+            : buildLightTheme(fontFamily: font),
         home: screen,
       ),
     ));
@@ -193,4 +225,40 @@ void main() {
     await shot(tester, '2-accueil-festival-pret', await _repo(),
         GroupsScreen(festivalController: FakeFestival(on: true)));
   });
+
+  // Une planche par langue : accueil, boussole, tutoriel « Rester trouvable ».
+  for (final locale in AppLocalizations.supportedLocales) {
+    final code = locale.languageCode;
+    testWidgets('langue $code', (tester) async {
+      await shot(
+          tester,
+          'lang-$code-1-accueil',
+          await _repo(),
+          GroupsScreen(
+              festivalController:
+                  FakeFestival(on: true, gps: false, battery: false)),
+          locale: locale);
+      await shot(
+          tester,
+          'lang-$code-2-boussole',
+          await _repo(),
+          RadarScreen(
+              groupId: 'g0',
+              groupName: 'Festival',
+              headingProvider: _Heading()),
+          locale: locale);
+      await shot(tester, 'lang-$code-3-tuto', FakeRepository(),
+          TutorialScreen(onDone: () {}),
+          locale: locale, after: () async {
+        final l = lookupAppLocalizations(locale);
+        for (var k = 0; k < 2; k++) {
+          await tester.tap(find.text(l.next));
+          await tester.pumpAndSettle();
+        }
+      });
+      await shot(tester, 'lang-$code-4-reglages', await _repo(),
+          const SettingsScreen(),
+          locale: locale);
+    });
+  }
 }

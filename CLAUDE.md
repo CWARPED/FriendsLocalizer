@@ -33,14 +33,15 @@ interpréteur (voir le skill `/graphify`).
 ## Tutoriel de l'app : à tenir à jour
 
 L'app montre un tutoriel au premier lancement (rejouable depuis Réglages > Aide).
-Son contenu vit dans `lib/ui/tutorial.dart`.
+Ses pages vivent dans `lib/ui/tutorial.dart`, ses textes dans
+`lib/l10n/app_*.arb` (clés `tuto…`).
 
 **Règle : toute modification visible de l'app (nouvel écran, geste, bouton
 renommé, fonction ajoutée ou retirée) met à jour le tutoriel dans le même
 commit.**
 
-- Les illustrations réutilisent les vrais widgets (boussole, carte « mode
-  festival ») : elles suivent le design toutes seules. Seuls les textes sont à
+- Les illustrations réutilisent les vrais widgets (boussole, carte « Rester
+  trouvable ») : elles suivent le design toutes seules. Seuls les textes sont à
   relire.
 - Rester court : 3 à 5 pages, une idée par page (`test/ui/tutorial_test.dart`
   le vérifie, ainsi que la tenue sur petit écran).
@@ -48,3 +49,23 @@ commit.**
   remontré une fois à ceux qui ont déjà vu le tutoriel.
 - Relire le résultat en image : `tool/fl test tool/screenshots_test.dart
   --update-goldens` puis `build/screenshots/tuto-*.png`.
+
+## Textes et langues
+
+L'app suit la langue du téléphone (12 langues, anglais sinon).
+
+- **Aucun texte visible en dur dans le code** : toute chaîne passe par
+  `context.l10n.<clé>` (`lib/ui/l10n.dart`).
+- Nouvelle chaîne = une clé dans `lib/l10n/app_fr.arb` (source, avec sa
+  `description`) **et sa traduction dans les 11 autres `app_*.arb`, dans le
+  même commit**. `test/ui/l10n_test.dart` échoue si une langue est incomplète,
+  si une variable manque ou si un libellé de bouton est trop long.
+- Consignes de traduction : `lib/l10n/TRANSLATING.md`.
+- `lib/l10n/app_localizations*.dart` sont générés (`flutter gen-l10n`, fait par
+  `pub get`) : ne pas les modifier à la main, mais les committer.
+- Vocabulaire : pas de « festival » dans l'app. La fonction d'arrière-plan
+  s'appelle « Rester trouvable » pour l'utilisateur ; le code garde ses noms
+  d'origine (`FestivalMode`, `festival_mode_card.dart`…).
+- Relire en image : `build/screenshots/lang-<code>-*.png` (japonais, chinois et
+  arabe demandent les polices Noto copiées dans `build/fonts/`, voir
+  `tool/screenshots_test.dart`).

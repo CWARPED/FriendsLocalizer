@@ -1,7 +1,7 @@
 # FriendsLocalizer
 
-Localisateur d'amis **chiffré de bout en bout**, pensé pour les festivals :
-retrouve tes amis sur un radar, même sans réseau fiable. Les positions sont
+Localisateur d'amis **chiffré de bout en bout** : retrouve tes amis dans la
+foule (festival, concert, rando, parc…) avec une boussole qui pointe vers eux. Les positions sont
 chiffrées sur ton appareil ; le serveur ne fait que relayer des messages
 qu'il ne peut pas lire.
 
@@ -29,7 +29,12 @@ l'émetteur de chaque message et le rythme des échanges (métadonnées).
 - **Radar** orienté (boussole), points colorés par ami, distances, flèche de
   guidage vers un ami.
 - **GPS réel** sur mobile.
-- **Mode festival** : reste localisable même appli en arrière-plan (Android).
+- **Rester trouvable** : reste localisable même écran éteint (Android), avec un
+  bilan des réglages du téléphone qui gênent (GPS, permissions, batterie).
+- **12 langues** : celle du téléphone est prise automatiquement (français,
+  anglais, espagnol, allemand, italien, portugais, néerlandais, polonais, turc,
+  japonais, chinois simplifié, arabe), anglais sinon. Voir
+  `lib/l10n/TRANSLATING.md`.
 - Bluetooth maillé (BLE) : **expérimental**, désactivé par défaut (réglages).
 
 ## Architecture
@@ -87,6 +92,6 @@ AGPL-3.0 — Copyright (C) 2026 CWARP. Voir [LICENSE](LICENSE).
 
 ## Statut
 
-Android d'abord (le mode festival en arrière-plan repose sur un service
+Android d'abord (« Rester trouvable » en arrière-plan repose sur un service
 avant-plan Android ; iOS ne permet pas ce fonctionnement). Projet en
 développement actif.

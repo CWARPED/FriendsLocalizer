@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../app/radar.dart';
 import '../friend_colors.dart';
+import '../l10n.dart';
 import '../theme.dart';
 
 /// Au-delà de cet âge (secondes), une position est dessinée « ancienne »
@@ -35,9 +36,6 @@ class RadarView extends StatefulWidget {
     this.pingTick = 0,
   });
 
-  /// Distance lisible (ex. "120 m", "1.3 km").
-  static String formatDistance(double m) =>
-      m >= 1000 ? '${(m / 1000).toStringAsFixed(1)} km' : '${m.round()} m';
 
   @override
   State<RadarView> createState() => _RadarViewState();
@@ -80,7 +78,8 @@ class _RadarViewState extends State<RadarView>
                         painter: _RadarBackdrop(
                             p,
                             widget.headingDegrees,
-                            DefaultTextStyle.of(context).style.fontFamily))),
+                            DefaultTextStyle.of(context).style.fontFamily,
+                            context.l10n))),
                 Positioned.fill(
                   child: AnimatedBuilder(
                     animation: _ping,
@@ -147,7 +146,7 @@ class _RadarViewState extends State<RadarView>
                       color: color, fontSize: 13, fontWeight: FontWeight.w700),
                 ),
                 Text(
-                  RadarView.formatDistance(t.distanceMeters),
+                  distanceLabel(context.l10n, t.distanceMeters),
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   style: TextStyle(color: color, fontSize: 13, height: 1.1),
@@ -165,7 +164,8 @@ class _RadarBackdrop extends CustomPainter {
   final AppPalette p;
   final double headingDegrees;
   final String? fontFamily;
-  _RadarBackdrop(this.p, this.headingDegrees, this.fontFamily);
+  final AppLocalizations l;
+  _RadarBackdrop(this.p, this.headingDegrees, this.fontFamily, this.l);
 
   void _label(Canvas canvas, String text, Offset center,
       {double size = 12, FontWeight weight = FontWeight.w400, Color? color}) {
@@ -201,12 +201,12 @@ class _RadarBackdrop extends CustomPainter {
     canvas.drawCircle(c, rUse, ring); // 500 m
     canvas.drawCircle(c, rUse * 0.5, ring); // 50 m
     // Légendes des anneaux (en bas, là où elles gênent le moins).
-    _label(canvas, '50 m', c + Offset(0, rUse * 0.5));
-    _label(canvas, '500 m', c + Offset(0, rUse));
+    _label(canvas, l.distanceMeters('50'), c + Offset(0, rUse * 0.5));
+    _label(canvas, l.distanceMeters('500'), c + Offset(0, rUse));
     // Repère « N » : placé au cap géographique du nord en cap-en-haut, donc à
     // l'angle -cap. Il tourne autour du cadran quand on pivote le téléphone.
     final n = radarOffset(-headingDegrees, 1.0, size.width);
-    _label(canvas, 'N', Offset(n.dx, n.dy),
+    _label(canvas, l.compassN, Offset(n.dx, n.dy),
         size: 14, weight: FontWeight.w700, color: p.textPrimary);
     // Toi, au centre.
     canvas.drawCircle(c, 7, Paint()..color = p.radarFace);
@@ -215,7 +215,9 @@ class _RadarBackdrop extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _RadarBackdrop old) =>
-      !identical(old.p, p) || old.headingDegrees != headingDegrees;
+      !identical(old.p, p) ||
+      old.headingDegrees != headingDegrees ||
+      old.l.localeName != l.localeName;
 }
 
 /// Onde qui part du centre à chaque demande envoyée.

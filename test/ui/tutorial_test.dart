@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:friends_localizer/ui/app.dart';
 import 'package:friends_localizer/ui/app_scope.dart';
 import 'package:friends_localizer/ui/fake_repository.dart';
+import 'package:friends_localizer/ui/l10n.dart';
 import 'package:friends_localizer/ui/models.dart';
 import 'package:friends_localizer/ui/theme.dart';
 import 'package:friends_localizer/ui/tutorial.dart';
@@ -11,11 +12,18 @@ import 'package:friends_localizer/ui/screens/settings_screen.dart';
 import 'package:friends_localizer/ui/screens/tutorial_screen.dart';
 
 void main() {
-  test('le tutoriel reste court : 3 à 5 pages, textes brefs', () {
+  final fr = lookupAppLocalizations(const Locale('fr'));
+
+  test('le tutoriel reste court : 3 à 5 pages, textes brefs (toutes langues)',
+      () {
     expect(tutorialPages.length, inInclusiveRange(3, 5));
-    for (final page in tutorialPages) {
-      expect(page.title.length, lessThanOrEqualTo(28), reason: page.title);
-      expect(page.body.length, lessThanOrEqualTo(170), reason: page.title);
+    for (final locale in AppLocalizations.supportedLocales) {
+      final l = lookupAppLocalizations(locale);
+      for (final page in tutorialPages) {
+        final where = '$locale : ${page.title(l)}';
+        expect(page.title(l).length, lessThanOrEqualTo(28), reason: where);
+        expect(page.body(l).length, lessThanOrEqualTo(170), reason: where);
+      }
     }
   });
 
@@ -33,7 +41,7 @@ void main() {
       ));
       await tester.pumpAndSettle();
       for (var i = 0; i < tutorialPages.length; i++) {
-        expect(find.text(tutorialPages[i].title), findsOneWidget);
+        expect(find.text(tutorialPages[i].title(fr)), findsOneWidget);
         expect(tester.takeException(), isNull);
         if (i < tutorialPages.length - 1) {
           await tester.tap(find.text('Suivant'));
@@ -63,10 +71,13 @@ void main() {
 
   testWidgets('premier lancement : prénom, puis tutoriel, puis accueil',
       (tester) async {
+    tester.platformDispatcher.localesTestValue = const [Locale('fr', 'FR')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
     final repo = FakeRepository();
     repo.updateSettings(const AppSettings(serverUrl: 'ws://x')); // jamais vu
     await tester.pumpWidget(
         AppScope(repository: repo, child: const FriendsApp()));
+    await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Marie');
     await tester.tap(find.text('Commencer'));
     await tester.pumpAndSettle();

@@ -79,14 +79,14 @@ Future<void> _show(WidgetTester tester, FakeFestival f) async {
 void main() {
   testWidgets('mode éteint : pas de bilan', (tester) async {
     await _show(tester, FakeFestival(battery: false));
-    expect(find.textContaining('Prêt'), findsNothing);
+    expect(find.textContaining('prêt'), findsNothing);
     expect(find.textContaining('Batterie'), findsNothing);
   });
 
-  testWidgets('mode actif et tout accordé : « Prêt pour le festival »',
+  testWidgets('mode actif et tout accordé : « Tout est prêt »',
       (tester) async {
     await _show(tester, FakeFestival(on: true));
-    expect(find.text('Prêt pour le festival'), findsOneWidget);
+    expect(find.text('Tout est prêt'), findsOneWidget);
     expect(find.byType(TextButton), findsNothing);
   });
 
@@ -98,7 +98,7 @@ void main() {
         notifications: false,
         battery: false);
     await _show(tester, f);
-    expect(find.text('Prêt pour le festival'), findsNothing);
+    expect(find.text('Tout est prêt'), findsNothing);
     expect(find.text('GPS éteint'), findsOneWidget);
     expect(find.textContaining('Toujours'), findsOneWidget);
     expect(find.text('Notifications bloquées'), findsOneWidget);
@@ -114,7 +114,7 @@ void main() {
     await tester.tap(find.text('Corriger'));
     await tester.pumpAndSettle();
     expect(f.calls, ['gps', 'location', 'notifications', 'battery']);
-    expect(find.text('Prêt pour le festival'), findsOneWidget);
+    expect(find.text('Tout est prêt'), findsOneWidget);
   });
 
   testWidgets('localisation refusée : ligne dédiée (pas « Toujours »)',

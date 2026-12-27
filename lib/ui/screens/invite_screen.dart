@@ -4,6 +4,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../app/onboarding.dart';
 import '../app_scope.dart';
+import '../l10n.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../widgets/relay_status.dart';
@@ -20,8 +21,9 @@ class InviteScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Theme.of(context).extension<AppPalette>()!;
     final repo = AppScope.of(context);
+    final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text('Inviter dans $groupName')),
+      appBar: AppBar(title: Text(l.inviteTitle(groupName))),
       body: ListenableBuilder(
         listenable: repo,
         builder: (context, _) {
@@ -43,7 +45,8 @@ class InviteScreen extends StatelessWidget {
                               builder: (_) => const SettingsScreen())),
                     ),
                   ),
-                Text('Fais scanner ce QR par ton ami',
+                Text(l.inviteScanHint,
+                    textAlign: TextAlign.center,
                     style: TextStyle(color: p.textPrimary, fontSize: 16)),
                 const SizedBox(height: 16),
                 Container(
@@ -58,7 +61,7 @@ class InviteScreen extends StatelessWidget {
                   width: double.infinity,
                   child: FilledButton.icon(
                     icon: const Icon(Icons.ios_share),
-                    label: const Text('Partager le lien'),
+                    label: Text(l.shareLink),
                     onPressed: () => Share.share(link),
                   ),
                 ),
@@ -66,23 +69,21 @@ class InviteScreen extends StatelessWidget {
                 SizedBox(
                   width: double.infinity,
                   child: Tooltip(
-                    message: 'Copier le lien',
+                    message: l.copyLink,
                     child: OutlinedButton.icon(
                       icon: const Icon(Icons.copy),
-                      label: const Text('Copier le lien'),
+                      label: Text(l.copyLink),
                       onPressed: () async {
                         final messenger = ScaffoldMessenger.of(context);
                         await Clipboard.setData(ClipboardData(text: link));
                         messenger.showSnackBar(
-                            const SnackBar(content: Text('Lien copié')));
+                            SnackBar(content: Text(l.linkCopied)));
                       },
                     ),
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
-                    'Ce lien ouvre le groupe à qui le possède : '
-                    'ne le donne qu\'à tes amis.',
+                Text(l.inviteWarning,
                     textAlign: TextAlign.center,
                     style: TextStyle(color: p.textMuted, fontSize: 13)),
               ],

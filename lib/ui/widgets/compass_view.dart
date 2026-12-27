@@ -2,8 +2,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../app/radar.dart';
 import '../friend_colors.dart';
+import '../l10n.dart';
 import '../theme.dart';
-import 'radar_view.dart' show RadarView, kStaleAfterSeconds;
+import 'radar_view.dart' show kStaleAfterSeconds;
 
 /// Boussole vers un ami : une grosse flèche indique où marcher, la distance
 /// est écrite au centre. Les autres amis sont des pastilles sur le pourtour
@@ -23,8 +24,8 @@ class CompassView extends StatefulWidget {
   /// Incrémenté à chaque demande envoyée (onde depuis le centre).
   final int pingTick;
 
-  /// Texte du centre quand personne n'est visé.
-  final String emptyLabel;
+  /// Texte sous le cadran quand personne n'est visé (défaut : « Recherche… »).
+  final String? emptyLabel;
 
   const CompassView({
     super.key,
@@ -33,7 +34,7 @@ class CompassView extends StatefulWidget {
     this.guidedId,
     this.onSelect,
     this.pingTick = 0,
-    this.emptyLabel = 'Recherche…',
+    this.emptyLabel,
   });
 
   @override
@@ -57,18 +58,12 @@ class _CompassViewState extends State<CompassView>
     super.dispose();
   }
 
-  static String _age(int seconds) {
-    if (seconds < 10) return 'à l\'instant';
-    if (seconds < 60) return 'il y a $seconds s';
-    if (seconds < 3600) return 'il y a ${seconds ~/ 60} min';
-    return 'il y a ${seconds ~/ 3600} h';
-  }
-
   @override
   Widget build(BuildContext context) {
     final p = Theme.of(context).extension<AppPalette>()!;
     final brightness = Theme.of(context).brightness;
     final font = DefaultTextStyle.of(context).style.fontFamily;
+    final l = context.l10n;
     RadarTarget? guided;
     for (final t in widget.targets) {
       if (t.memberId == widget.guidedId) guided = t;
@@ -95,6 +90,12 @@ class _CompassViewState extends State<CompassView>
                       painter: _CompassPainter(
                         p: p,
                         fontFamily: font,
+                        letters: [
+                          l.compassN,
+                          l.compassE,
+                          l.compassS,
+                          l.compassW
+                        ],
                         headingDegrees: widget.headingDegrees,
                         arrowDegrees: guided?.angleDegrees,
                         arrowColor: guidedColor,
@@ -118,14 +119,14 @@ class _CompassViewState extends State<CompassView>
     final caption = guided == null
         ? Padding(
             padding: const EdgeInsets.symmetric(vertical: 18),
-            child: Text(widget.emptyLabel,
+            child: Text(widget.emptyLabel ?? l.searching,
                 style: TextStyle(color: p.textMuted, fontSize: 18)),
           )
         : Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                RadarView.formatDistance(guided.distanceMeters),
+                distanceLabel(l, guided.distanceMeters),
                 maxLines: 1,
                 style: TextStyle(
                     color: p.textPrimary,
@@ -134,7 +135,7 @@ class _CompassViewState extends State<CompassView>
                     fontWeight: FontWeight.w800),
               ),
               Text(
-                '${guided.name} · ${_age(guided.freshnessSeconds)}',
+                '${guided.name} · ${ageLabel(l, guided.freshnessSeconds)}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -199,6 +200,9 @@ class _CompassViewState extends State<CompassView>
 class _CompassPainter extends CustomPainter {
   final AppPalette p;
   final String? fontFamily;
+
+  /// Lettres N, E, S, O dans la langue courante.
+  final List<String> letters;
   final double headingDegrees;
   final double? arrowDegrees;
   final Color arrowColor;
@@ -208,6 +212,7 @@ class _CompassPainter extends CustomPainter {
   _CompassPainter({
     required this.p,
     required this.fontFamily,
+    required this.letters,
     required this.headingDegrees,
     required this.arrowDegrees,
     required this.arrowColor,
@@ -257,8 +262,9 @@ class _CompassPainter extends CustomPainter {
       final a = deg - headingDegrees;
       canvas.drawLine(_at(c, a, rTicks - 6), _at(c, a, rTicks + 6), tick);
     }
-    const letters = {0: 'N', 90: 'E', 180: 'S', 270: 'O'};
-    letters.forEach((deg, letter) {
+    for (var i = 0; i < 4; i++) {
+      final deg = i * 90;
+      final letter = letters[i];
       final north = deg == 0;
       final tp = TextPainter(
         text: TextSpan(
@@ -272,7 +278,7 @@ class _CompassPainter extends CustomPainter {
       )..layout();
       final pos = _at(c, deg - headingDegrees, rTicks);
       tp.paint(canvas, pos - Offset(tp.width / 2, tp.height / 2));
-    });
+    }
 
     // Flèche vers l'ami visé : grande, au centre, on marche dans son sens.
     final deg = arrowDegrees;
@@ -305,6 +311,7 @@ class _CompassPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _CompassPainter old) =>
       !identical(old.p, p) ||
+      old.letters.join() != letters.join() ||
       old.headingDegrees != headingDegrees ||
       old.arrowDegrees != arrowDegrees ||
       old.arrowColor != arrowColor ||

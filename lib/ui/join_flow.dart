@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../app/onboarding.dart';
 import '../net/url.dart';
 import 'app_repository.dart';
+import 'l10n.dart';
 
 /// Demande confirmation puis rejoint le groupe de l'invitation [raw] (lien,
 /// QR ou texte collé). Chemin unique pour le scan, le collage et le lien ouvert
@@ -24,29 +25,28 @@ Future<String?> confirmAndJoin(
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text('Rejoindre le groupe ?'),
+      title: Text(ctx.l10n.joinConfirmTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('« ${invite.groupName} »',
+          Text(invite.groupName,
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
           const SizedBox(height: 4),
-          Text('Invité par ${invite.creatorName}'),
+          Text(ctx.l10n.invitedBy(invite.creatorName)),
           if (switchesRelay) ...[
             const SizedBox(height: 12),
-            const Text('Ce groupe utilise un autre relais. Le rejoindre change '
-                'ton relais : tes groupes actuels ne seront plus joignables.'),
+            Text(ctx.l10n.otherRelayWarning),
           ],
         ],
       ),
       actions: [
         TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Annuler')),
+            child: Text(ctx.l10n.cancel)),
         FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Rejoindre')),
+            child: Text(ctx.l10n.join)),
       ],
     ),
   );

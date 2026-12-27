@@ -3,6 +3,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import '../../app/onboarding.dart';
 import '../app_scope.dart';
 import '../join_flow.dart';
+import '../l10n.dart';
 
 /// Scanne un QR d'invitation, confirme le nom du groupe, puis rejoint.
 /// ADAPTATEUR DEVICE : n'est ouvert que sur mobile (cf. JoinGroupScreen).
@@ -35,11 +36,11 @@ class _ScanInviteScreenState extends State<ScanInviteScreen> {
       if (!mounted) return;
       final messenger = ScaffoldMessenger.of(context);
       final navigator = Navigator.of(context);
+      final joinedText = context.l10n.groupJoined;
       final joined = await confirmAndJoin(context, AppScope.of(context), raw);
       if (joined != null) {
         navigator.popUntil((r) => r.isFirst); // retour accueil
-        messenger
-            .showSnackBar(const SnackBar(content: Text('Groupe rejoint')));
+        messenger.showSnackBar(SnackBar(content: Text(joinedText)));
       } else if (mounted) {
         await _controller.start(); // reprend le scan
         _handling = false;
@@ -51,7 +52,7 @@ class _ScanInviteScreenState extends State<ScanInviteScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Scanner le QR')),
+      appBar: AppBar(title: Text(context.l10n.scanTitle)),
       body: MobileScanner(controller: _controller, onDetect: _onDetect),
     );
   }

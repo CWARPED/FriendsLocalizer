@@ -1,0 +1,557 @@
+{
+  "@@locale": "fr",
+  "appTagline": "Retrouve tes amis dans la foule.",
+  "@appTagline": {
+    "description": "Slogan sous le nom de l'app"
+  },
+  "privacyLine": "Positions chiffrées : seuls tes amis les voient.",
+  "@privacyLine": {
+    "description": "Ligne de réassurance, écran d'accueil"
+  },
+  "yourName": "Ton prénom",
+  "@yourName": {
+    "description": "Libellé de champ"
+  },
+  "start": "Commencer",
+  "@start": {
+    "description": "Bouton"
+  },
+  "myGroups": "Mes groupes",
+  "@myGroups": {
+    "description": "Titre de l'écran d'accueil"
+  },
+  "settings": "Réglages",
+  "@settings": {
+    "description": "Titre / bouton"
+  },
+  "noGroupYet": "Aucun groupe pour l'instant",
+  "@noGroupYet": {
+    "description": "État vide"
+  },
+  "noGroupHint": "Crée le tien ou rejoins celui d'un ami.",
+  "@noGroupHint": {
+    "description": "État vide, 2e ligne"
+  },
+  "create": "Créer",
+  "@create": {
+    "description": "Bouton (créer un groupe)"
+  },
+  "join": "Rejoindre",
+  "@join": {
+    "description": "Bouton (rejoindre un groupe)"
+  },
+  "memberCount": "{count, plural, =1{1 membre} other{{count} membres}}",
+  "@memberCount": {
+    "description": "Nombre de membres d'un groupe",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onlyYou": "Toi seul pour l'instant",
+  "@onlyYou": {
+    "description": "Groupe dont je suis le seul membre"
+  },
+  "newGroup": "Nouveau groupe",
+  "@newGroup": {
+    "description": "Titre d'écran"
+  },
+  "groupName": "Nom du groupe",
+  "@groupName": {
+    "description": "Libellé de champ"
+  },
+  "inviteAfterHint": "Tu inviteras tes amis juste après.",
+  "@inviteAfterHint": {
+    "description": "Aide sous le champ"
+  },
+  "joinGroupTitle": "Rejoindre un groupe",
+  "@joinGroupTitle": {
+    "description": "Titre d'écran"
+  },
+  "scanQr": "Scanner un QR code",
+  "@scanQr": {
+    "description": "Gros bouton"
+  },
+  "scanQrUnavailable": "Scanner un QR (caméra indisponible ici)",
+  "@scanQrUnavailable": {
+    "description": "Bouton désactivé sur ordinateur"
+  },
+  "orPasteLink": "ou colle le lien reçu",
+  "@orPasteLink": {
+    "description": "Séparateur"
+  },
+  "invalidInvite": "Invitation invalide",
+  "@invalidInvite": {
+    "description": "Message d'erreur"
+  },
+  "groupJoined": "Groupe rejoint",
+  "@groupJoined": {
+    "description": "Confirmation brève"
+  },
+  "scanTitle": "Scanner le QR",
+  "@scanTitle": {
+    "description": "Titre d'écran"
+  },
+  "joinConfirmTitle": "Rejoindre le groupe ?",
+  "@joinConfirmTitle": {
+    "description": "Titre de boîte de dialogue"
+  },
+  "invitedBy": "Invité par {name}",
+  "@invitedBy": {
+    "description": "Qui a créé l'invitation",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "otherRelayWarning": "Ce groupe utilise un autre relais. Le rejoindre change ton relais : tes groupes actuels ne seront plus joignables.",
+  "@otherRelayWarning": {
+    "description": "Avertissement. « Relais » = le serveur qui transmet les messages chiffrés"
+  },
+  "cancel": "Annuler",
+  "@cancel": {
+    "description": "Bouton"
+  },
+  "inviteTitle": "Inviter dans {group}",
+  "@inviteTitle": {
+    "description": "Titre d'écran ; group = nom du groupe",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteScanHint": "Fais scanner ce QR par ton ami",
+  "@inviteScanHint": {
+    "description": "Consigne au-dessus du QR code"
+  },
+  "shareLink": "Partager le lien",
+  "@shareLink": {
+    "description": "Bouton"
+  },
+  "copyLink": "Copier le lien",
+  "@copyLink": {
+    "description": "Bouton"
+  },
+  "linkCopied": "Lien copié",
+  "@linkCopied": {
+    "description": "Confirmation brève"
+  },
+  "inviteWarning": "Ce lien ouvre le groupe à qui le possède : ne le donne qu'à tes amis.",
+  "@inviteWarning": {
+    "description": "Avertissement de sécurité"
+  },
+  "groupFallback": "Groupe",
+  "@groupFallback": {
+    "description": "Nom affiché si le groupe n'a pas de nom"
+  },
+  "leaveGroupQuestion": "Quitter le groupe ?",
+  "@leaveGroupQuestion": {
+    "description": "Titre de boîte de dialogue"
+  },
+  "leaveGroupBody": "Tes amis ne pourront plus te localiser ici.",
+  "@leaveGroupBody": {
+    "description": "Corps de la boîte de dialogue"
+  },
+  "leave": "Quitter",
+  "@leave": {
+    "description": "Bouton de confirmation"
+  },
+  "viewInvite": "Voir l'invitation",
+  "@viewInvite": {
+    "description": "Entrée de menu"
+  },
+  "leaveGroup": "Quitter le groupe",
+  "@leaveGroup": {
+    "description": "Entrée de menu"
+  },
+  "me": "moi",
+  "@me": {
+    "description": "Étiquette à côté de mon propre nom dans la liste"
+  },
+  "addMembers": "Ajouter des membres",
+  "@addMembers": {
+    "description": "Bouton"
+  },
+  "back": "Retour",
+  "@back": {
+    "description": "Info-bulle"
+  },
+  "members": "Membres",
+  "@members": {
+    "description": "Info-bulle"
+  },
+  "viewRadar": "Vue radar",
+  "@viewRadar": {
+    "description": "Info-bulle du bouton de bascule"
+  },
+  "viewCompass": "Vue boussole",
+  "@viewCompass": {
+    "description": "Info-bulle du bouton de bascule"
+  },
+  "stopGuidance": "Arrêter le guidage",
+  "@stopGuidance": {
+    "description": "Info-bulle"
+  },
+  "refresh": "Actualiser",
+  "@refresh": {
+    "description": "Bouton : redemander la position des amis"
+  },
+  "follow5min": "Suivre 5 min",
+  "@follow5min": {
+    "description": "Bouton : suivi en direct pendant 5 minutes. Doit rester très court"
+  },
+  "stopWithTime": "Arrêter {time}",
+  "@stopWithTime": {
+    "description": "Bouton ; time = temps restant, ex. 4:32",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "aloneInGroup": "Tu es seul dans ce groupe.",
+  "@aloneInGroup": {
+    "description": "État vide"
+  },
+  "inviteFriends": "Inviter des amis",
+  "@inviteFriends": {
+    "description": "Bouton"
+  },
+  "friendsShown": "{count, plural, =1{Amis · 1 affiché} other{Amis · {count} affichés}}",
+  "@friendsShown": {
+    "description": "En-tête de la liste d'amis",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "waiting": "en attente…",
+  "@waiting": {
+    "description": "Ami dont on n'a pas encore reçu la position"
+  },
+  "searching": "Recherche…",
+  "@searching": {
+    "description": "Sous la boussole tant que personne n'est localisé"
+  },
+  "nobodyToFind": "Personne à trouver",
+  "@nobodyToFind": {
+    "description": "Sous la boussole quand le groupe est vide"
+  },
+  "justNow": "à l'instant",
+  "@justNow": {
+    "description": "Âge d'une position : moins de 10 secondes"
+  },
+  "secondsAgo": "il y a {n} s",
+  "@secondsAgo": {
+    "description": "Âge d'une position, secondes (abréviation)",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesAgo": "il y a {n} min",
+  "@minutesAgo": {
+    "description": "Âge d'une position, minutes (abréviation)",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAgo": "il y a {n} h",
+  "@hoursAgo": {
+    "description": "Âge d'une position, heures (abréviation)",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "distanceMeters": "{n} m",
+  "@distanceMeters": {
+    "description": "Distance en mètres",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "distanceKm": "{n} km",
+  "@distanceKm": {
+    "description": "Distance en kilomètres",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "compassUnavailable": "Boussole indisponible — nord en haut",
+  "@compassUnavailable": {
+    "description": "Bandeau d'information"
+  },
+  "compassUnreliable": "Boussole peu fiable — calibre-la (geste en 8)",
+  "@compassUnreliable": {
+    "description": "Bandeau d'information"
+  },
+  "compassN": "N",
+  "@compassN": {
+    "description": "Point cardinal Nord, 1 lettre/caractère"
+  },
+  "compassE": "E",
+  "@compassE": {
+    "description": "Point cardinal Est, 1 lettre/caractère"
+  },
+  "compassS": "S",
+  "@compassS": {
+    "description": "Point cardinal Sud, 1 lettre/caractère"
+  },
+  "compassW": "O",
+  "@compassW": {
+    "description": "Point cardinal Ouest, 1 lettre/caractère"
+  },
+  "relayConnected": "Connecté",
+  "@relayConnected": {
+    "description": "État du lien avec le relais"
+  },
+  "relayConnecting": "Connexion…",
+  "@relayConnecting": {
+    "description": "État du lien avec le relais"
+  },
+  "relayOffline": "Hors ligne",
+  "@relayOffline": {
+    "description": "État du lien avec le relais"
+  },
+  "relayNotConfigured": "Relais non configuré",
+  "@relayNotConfigured": {
+    "description": "État du lien avec le relais"
+  },
+  "relayAlertNone": "Aucun relais. Scanne une invitation ou saisis son adresse.",
+  "@relayAlertNone": {
+    "description": "Alerte"
+  },
+  "relayAlertOffline": "Relais injoignable. Nouvel essai automatique.",
+  "@relayAlertOffline": {
+    "description": "Alerte"
+  },
+  "stayFindable": "Rester trouvable",
+  "@stayFindable": {
+    "description": "NOM DE LA FONCTION : rester localisable par ses amis même écran éteint. Court, 2-3 mots"
+  },
+  "stayFindableOff": "Même écran éteint",
+  "@stayFindableOff": {
+    "description": "Sous-titre quand la fonction est désactivée"
+  },
+  "stayFindableOn": "Tes amis te trouvent, écran éteint",
+  "@stayFindableOn": {
+    "description": "Sous-titre quand la fonction est active"
+  },
+  "stayFindableNeedPerms": "Autorise la localisation et les notifications pour rester trouvable.",
+  "@stayFindableNeedPerms": {
+    "description": "Message quand les permissions sont refusées"
+  },
+  "allReady": "Tout est prêt",
+  "@allReady": {
+    "description": "Bilan : tous les réglages du téléphone sont bons"
+  },
+  "gpsOff": "GPS éteint",
+  "@gpsOff": {
+    "description": "Problème détecté"
+  },
+  "turnOn": "Allumer",
+  "@turnOn": {
+    "description": "Bouton court"
+  },
+  "locationDenied": "Localisation refusée",
+  "@locationDenied": {
+    "description": "Problème détecté"
+  },
+  "allow": "Autoriser",
+  "@allow": {
+    "description": "Bouton court"
+  },
+  "locationAlways": "Localisation : choisis « Toujours »",
+  "@locationAlways": {
+    "description": "Problème détecté : l'utilisateur doit choisir l'option système « Toujours autoriser »"
+  },
+  "adjust": "Régler",
+  "@adjust": {
+    "description": "Bouton court"
+  },
+  "notificationsBlocked": "Notifications bloquées",
+  "@notificationsBlocked": {
+    "description": "Problème détecté"
+  },
+  "batteryRestricted": "Batterie : Android peut couper l'app",
+  "@batteryRestricted": {
+    "description": "Problème détecté : optimisation de batterie active"
+  },
+  "fix": "Corriger",
+  "@fix": {
+    "description": "Bouton court"
+  },
+  "notifText": "Tes amis peuvent te trouver",
+  "@notifText": {
+    "description": "Texte de la notification permanente"
+  },
+  "notifChannelDesc": "Te garde trouvable par tes amis.",
+  "@notifChannelDesc": {
+    "description": "Description du canal de notification Android"
+  },
+  "settingsProfile": "Profil",
+  "@settingsProfile": {
+    "description": "Titre de section"
+  },
+  "myName": "Mon prénom",
+  "@myName": {
+    "description": "Libellé de champ"
+  },
+  "nameSaved": "Prénom enregistré",
+  "@nameSaved": {
+    "description": "Confirmation brève"
+  },
+  "relaySaved": "Relais enregistré",
+  "@relaySaved": {
+    "description": "Confirmation brève"
+  },
+  "positionSaved": "Position enregistrée",
+  "@positionSaved": {
+    "description": "Confirmation brève"
+  },
+  "settingsConnection": "Connexion",
+  "@settingsConnection": {
+    "description": "Titre de section"
+  },
+  "relayAddress": "Adresse du relais",
+  "@relayAddress": {
+    "description": "Libellé de champ"
+  },
+  "save": "Enregistrer",
+  "@save": {
+    "description": "Info-bulle"
+  },
+  "relayHint": "Rien à régler : une invitation le change si besoin.",
+  "@relayHint": {
+    "description": "Aide sous le champ"
+  },
+  "bluetoothTitle": "Bluetooth entre téléphones",
+  "@bluetoothTitle": {
+    "description": "Interrupteur"
+  },
+  "bluetoothSubtitle": "Expérimental, sans réseau",
+  "@bluetoothSubtitle": {
+    "description": "Sous-titre de l'interrupteur"
+  },
+  "settingsPosition": "Ma position",
+  "@settingsPosition": {
+    "description": "Titre de section"
+  },
+  "settingsPositionDesktop": "Ma position (ordinateur)",
+  "@settingsPositionDesktop": {
+    "description": "Titre de section, version ordinateur"
+  },
+  "latitude": "Latitude",
+  "@latitude": {
+    "description": "Libellé de champ"
+  },
+  "longitude": "Longitude",
+  "@longitude": {
+    "description": "Libellé de champ"
+  },
+  "gpsChecking": "Vérification…",
+  "@gpsChecking": {
+    "description": "État"
+  },
+  "gpsServiceOff": "Localisation du téléphone désactivée",
+  "@gpsServiceOff": {
+    "description": "État"
+  },
+  "gpsActive": "Position GPS active",
+  "@gpsActive": {
+    "description": "État"
+  },
+  "gpsDeniedForever": "Autorisation refusée (à activer dans les réglages du téléphone)",
+  "@gpsDeniedForever": {
+    "description": "État"
+  },
+  "gpsNeeded": "Autorisation requise",
+  "@gpsNeeded": {
+    "description": "État"
+  },
+  "allowLocation": "Autoriser la localisation",
+  "@allowLocation": {
+    "description": "Bouton"
+  },
+  "settingsHelp": "Aide",
+  "@settingsHelp": {
+    "description": "Titre de section"
+  },
+  "replayTutorial": "Revoir le tutoriel",
+  "@replayTutorial": {
+    "description": "Entrée de menu"
+  },
+  "settingsTheme": "Thème",
+  "@settingsTheme": {
+    "description": "Titre de section"
+  },
+  "themeAuto": "Auto",
+  "@themeAuto": {
+    "description": "Choix de thème : suit le système. Très court"
+  },
+  "themeLight": "Clair",
+  "@themeLight": {
+    "description": "Choix de thème. Très court"
+  },
+  "themeDark": "Sombre",
+  "@themeDark": {
+    "description": "Choix de thème. Très court"
+  },
+  "skip": "Passer",
+  "@skip": {
+    "description": "Bouton du tutoriel"
+  },
+  "next": "Suivant",
+  "@next": {
+    "description": "Bouton du tutoriel"
+  },
+  "letsGo": "C'est parti",
+  "@letsGo": {
+    "description": "Dernier bouton du tutoriel"
+  },
+  "tuto1Title": "Suis la flèche",
+  "@tuto1Title": {
+    "description": "Tutoriel 1, titre (28 caractères max)"
+  },
+  "tuto1Body": "Touche un groupe : la boussole pointe vers ton ami le plus proche, avec la distance. Touche un autre prénom pour changer d'ami.",
+  "@tuto1Body": {
+    "description": "Tutoriel 1, texte (170 caractères max)"
+  },
+  "tuto2Title": "Invite tes amis",
+  "@tuto2Title": {
+    "description": "Tutoriel 2, titre (28 caractères max)"
+  },
+  "tuto2Body": "Crée un groupe et montre son QR code. Tes amis le scannent : ils sont dans le groupe, sans rien régler.",
+  "@tuto2Body": {
+    "description": "Tutoriel 2, texte (170 caractères max)"
+  },
+  "tuto3Title": "Reste trouvable",
+  "@tuto3Title": {
+    "description": "Tutoriel 3, titre (28 caractères max)"
+  },
+  "tuto3Body": "Active « Rester trouvable » : tes amis te trouvent même écran éteint. Si un réglage du téléphone gêne, l'app te dit lequel.",
+  "@tuto3Body": {
+    "description": "Tutoriel 3, texte (170 caractères max). Le nom entre guillemets doit être IDENTIQUE à la clé stayFindable"
+  },
+  "tuto4Title": "Entre vous seulement",
+  "@tuto4Title": {
+    "description": "Tutoriel 4, titre (28 caractères max)"
+  },
+  "tuto4Body": "Ta position est chiffrée : seuls les membres du groupe la lisent. Elle n'est envoyée que lorsqu'un ami la demande.",
+  "@tuto4Body": {
+    "description": "Tutoriel 4, texte (170 caractères max)"
+  }
+}

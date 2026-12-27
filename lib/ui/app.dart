@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'app_scope.dart';
 import 'deep_link.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'join_flow.dart';
+import 'l10n.dart';
 import 'models.dart';
 import 'theme.dart';
 import 'tutorial.dart';
@@ -31,6 +33,15 @@ class FriendsApp extends StatelessWidget {
           darkTheme: buildDarkTheme(),
           themeMode: _modeFromChoice(repo.settings.themeMode),
           debugShowCheckedModeBanner: false,
+          // Langue du téléphone si on la traduit, sinon anglais.
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          localeListResolutionCallback: resolveAppLocale,
           home: const Gate(),
         );
       },
@@ -92,10 +103,11 @@ class _GateState extends State<Gate> with WidgetsBindingObserver {
     _pendingLink = null;
     _handling = true;
     final messenger = ScaffoldMessenger.of(context);
+    final joinedText = context.l10n.groupJoined;
     final joined = await confirmAndJoin(context, repo, link);
     _handling = false;
     if (joined != null) {
-      messenger.showSnackBar(const SnackBar(content: Text('Groupe rejoint')));
+      messenger.showSnackBar(SnackBar(content: Text(joinedText)));
     }
   }
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
+import '../l10n.dart';
 import 'app_card.dart';
 
 /// Carte de statut GPS (mobile uniquement). Affiche l'état de la permission de
@@ -14,7 +15,8 @@ class GpsStatusCard extends StatefulWidget {
 }
 
 class _GpsStatusCardState extends State<GpsStatusCard> {
-  String _status = 'Vérification…';
+  /// null = vérification en cours.
+  String Function(AppLocalizations)? _status;
   bool _granted = false;
 
   @override
@@ -24,20 +26,20 @@ class _GpsStatusCardState extends State<GpsStatusCard> {
   }
 
   Future<void> _refresh() async {
-    String status;
+    String Function(AppLocalizations) status;
     var granted = false;
     if (!await Geolocator.isLocationServiceEnabled()) {
-      status = 'Service de localisation désactivé';
+      status = (l) => l.gpsServiceOff;
     } else {
       final p = await Geolocator.checkPermission();
       if (p == LocationPermission.whileInUse ||
           p == LocationPermission.always) {
-        status = 'Position GPS active';
+        status = (l) => l.gpsActive;
         granted = true;
       } else if (p == LocationPermission.deniedForever) {
-        status = 'Autorisation refusée (à activer dans les réglages système)';
+        status = (l) => l.gpsDeniedForever;
       } else {
-        status = 'Autorisation requise';
+        status = (l) => l.gpsNeeded;
       }
     }
     if (!mounted) return;
@@ -54,6 +56,7 @@ class _GpsStatusCardState extends State<GpsStatusCard> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -62,14 +65,14 @@ class _GpsStatusCardState extends State<GpsStatusCard> {
             children: [
               Icon(_granted ? Icons.location_on : Icons.location_off, size: 20),
               const SizedBox(width: 8),
-              Expanded(child: Text(_status)),
+              Expanded(child: Text(_status?.call(l) ?? l.gpsChecking)),
             ],
           ),
           if (!_granted) ...[
             const SizedBox(height: 8),
             FilledButton(
               onPressed: _request,
-              child: const Text('Autoriser la localisation'),
+              child: Text(l.allowLocation),
             ),
           ],
         ],

@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
+import '../l10n.dart';
 import '../models.dart';
 import '../theme.dart';
 
 /// Libellé court de l'état du relais.
-String relayStatusLabel(RelayStatus s) => switch (s) {
-      RelayStatus.connected => 'Connecté',
-      RelayStatus.connecting => 'Connexion…',
-      RelayStatus.offline => 'Hors ligne',
-      RelayStatus.notConfigured => 'Relais non configuré',
+String relayStatusLabel(AppLocalizations l, RelayStatus s) => switch (s) {
+      RelayStatus.connected => l.relayConnected,
+      RelayStatus.connecting => l.relayConnecting,
+      RelayStatus.offline => l.relayOffline,
+      RelayStatus.notConfigured => l.relayNotConfigured,
     };
 
 /// Pastille + libellé de l'état du relais.
@@ -32,7 +33,7 @@ class RelayStatusLabel extends StatelessWidget {
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 6),
-        Text(relayStatusLabel(status),
+        Text(relayStatusLabel(context.l10n, status),
             style: TextStyle(color: color, fontSize: 13)),
       ],
     );
@@ -69,13 +70,13 @@ class RelayAlert extends StatelessWidget {
           Expanded(
             child: Text(
               notConfigured
-                  ? 'Aucun relais. Scanne une invitation ou saisis son adresse.'
-                  : 'Relais injoignable. Nouvel essai automatique.',
+                  ? context.l10n.relayAlertNone
+                  : context.l10n.relayAlertOffline,
               style: TextStyle(color: p.textPrimary, fontSize: 13),
             ),
           ),
           if (onFix != null)
-            TextButton(onPressed: onFix, child: const Text('Réglages')),
+            TextButton(onPressed: onFix, child: Text(context.l10n.settings)),
         ],
       ),
     );

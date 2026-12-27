@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../app_scope.dart';
 import '../festival_controller.dart';
+import '../l10n.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../widgets/app_card.dart';
@@ -46,12 +47,13 @@ class _GroupsScreenState extends State<GroupsScreen> {
   Widget build(BuildContext context) {
     final repo = AppScope.of(context);
     final p = Theme.of(context).extension<AppPalette>()!;
+    final l = context.l10n;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Mes groupes'),
+        title: Text(l.myGroups),
         actions: [
           IconButton(
-            tooltip: 'Réglages',
+            tooltip: l.settings,
             icon: const Icon(Icons.tune),
             onPressed: _openSettings,
           ),
@@ -80,10 +82,11 @@ class _GroupsScreenState extends State<GroupsScreen> {
                     children: [
                       Icon(Icons.groups_outlined, size: 44, color: p.textMuted),
                       const SizedBox(height: 10),
-                      Text('Aucun groupe pour l\'instant',
+                      Text(l.noGroupYet,
                           style: TextStyle(color: p.textPrimary, fontSize: 16)),
                       const SizedBox(height: 4),
-                      Text('Crée le tien ou rejoins celui d\'un ami.',
+                      Text(l.noGroupHint,
+                          textAlign: TextAlign.center,
                           style: TextStyle(color: p.textMuted, fontSize: 14)),
                     ],
                   ),
@@ -121,8 +124,8 @@ class _GroupsScreenState extends State<GroupsScreen> {
                                       fontWeight: FontWeight.w600)),
                               Text(
                                   g.memberCount > 1
-                                      ? '${g.memberCount} membres'
-                                      : 'Toi seul pour l\'instant',
+                                      ? l.memberCount(g.memberCount)
+                                      : l.onlyYou,
                                   style: TextStyle(
                                       color: p.textMuted, fontSize: 13)),
                             ],
@@ -139,7 +142,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
                   Expanded(
                     child: FilledButton.icon(
                       icon: const Icon(Icons.add),
-                      label: const Text('Créer'),
+                      label: Text(l.create),
                       onPressed: _create,
                     ),
                   ),
@@ -147,7 +150,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
                   Expanded(
                     child: OutlinedButton.icon(
                       icon: const Icon(Icons.qr_code_scanner),
-                      label: const Text('Rejoindre'),
+                      label: Text(l.join),
                       onPressed: _join,
                     ),
                   ),
