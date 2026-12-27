@@ -461,5 +461,17 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('J\'arrive'), findsOneWidget);
     });
+
+    testWidgets('supprimer le rendez-vous fait disparaître le bandeau',
+        (tester) async {
+      final repo = await ringing();
+      await _open(tester, repo);
+      await tester.tap(find.byTooltip('Rendez-vous'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Supprimer'));
+      await tester.pumpAndSettle();
+      expect(find.text('Tom sonne le ralliement'), findsNothing);
+      expect(find.text('J\'arrive'), findsNothing);
+    });
   });
 }

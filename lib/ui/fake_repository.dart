@@ -254,6 +254,7 @@ class FakeRepository extends AppRepository {
   @override
   Future<void> clearMeetingPoint(String groupId) async {
     _meeting.remove(groupId);
+    _rally.remove(groupId); // plus de rendez-vous : ralliement annulé
     notifyListeners();
   }
 }

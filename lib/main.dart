@@ -29,6 +29,7 @@ Future<void> main() async {
   repo.onConfigChanged = FestivalMode.notifyReload;
   // Un ami sonne le ralliement : notification ; la toucher ouvre le groupe.
   repo.onRally = RallyNotifier.show;
+  repo.onRallyCancelled = RallyNotifier.cancel;
   unawaited(RallyNotifier.init(handleTaps: true));
   unawaited(repo.ensureConnected());
   runApp(AppScope(repository: repo, child: const FriendsApp()));

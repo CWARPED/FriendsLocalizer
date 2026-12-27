@@ -28,8 +28,13 @@ void main() {
   });
 
   test('même ralliement = même numéro (une seule notification)', () {
-    expect(rallyNotificationId(_e()), rallyNotificationId(_e()));
-    expect(rallyNotificationId(_e()), isNot(rallyNotificationId(_e(ts: 2000))));
-    expect(rallyNotificationId(_e()), greaterThanOrEqualTo(0));
+    expect(rallyNotificationId('g1', 1000), rallyNotificationId('g1', 1000));
+    expect(rallyNotificationId('g1', 1000),
+        isNot(rallyNotificationId('g1', 2000)));
+    expect(rallyNotificationId('g1', 1000),
+        isNot(rallyNotificationId('g2', 1000)));
+    // Valeur FIXE : l'écran et le service (deux isolates) doivent calculer
+    // le même numéro, y compris après un redémarrage de l'app.
+    expect(rallyNotificationId('g1', 1000), 224377450);
   });
 }

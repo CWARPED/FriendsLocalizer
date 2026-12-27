@@ -18,8 +18,16 @@ import 'open_request.dart';
 /// Numéro de notification : le même pour un même ralliement, afin que l'écran
 /// et le service d'arrière-plan (qui le reçoivent tous deux) n'en affichent
 /// qu'une.
-int rallyNotificationId(RallyEvent e) =>
-    Object.hash(e.groupId, e.timestampMs) & 0x7fffffff;
+///
+/// Calcul fait main (FNV-1a) : `Object.hash` change d'un isolate à l'autre,
+/// l'écran et le service n'obtiendraient pas le même numéro.
+int rallyNotificationId(String groupId, int timestampMs) {
+  var h = 0x811c9dc5;
+  for (final b in '$groupId|$timestampMs'.codeUnits) {
+    h = ((h ^ (b & 0xff)) * 0x01000193) & 0xffffffff;
+  }
+  return h & 0x7fffffff;
+}
 
 /// Affiche une notification sonore quand un ami sonne le ralliement, et ouvre
 /// la boussole du groupe quand on la touche. ADAPTATEUR DEVICE (Android).
@@ -65,6 +73,18 @@ class RallyNotifier {
     }
   }
 
+  /// Ralliement annulé (rendez-vous supprimé) : retire sa notification si
+  /// elle est encore affichée.
+  static Future<void> cancel(String groupId, int timestampMs) async {
+    if (!_supported) return;
+    try {
+      await init();
+      await _plugin.cancel(id: rallyNotificationId(groupId, timestampMs));
+    } catch (err) {
+      logWarn('retrait de la notification de ralliement', err);
+    }
+  }
+
   static Future<void> show(RallyEvent e) async {
     if (!_supported) return;
     try {
@@ -72,7 +92,7 @@ class RallyNotifier {
       final l = deviceL10n();
       final text = rallyNotificationText(l, e);
       await _plugin.show(
-        id: rallyNotificationId(e),
+        id: rallyNotificationId(e.groupId, e.timestampMs),
         title: text.title,
         body: text.body,
         payload: e.groupId,

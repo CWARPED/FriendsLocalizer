@@ -91,6 +91,7 @@ class FestivalTaskHandler extends TaskHandler {
             defaultRelayUrl: kDefaultRelayUrl);
         // Écran éteint, c'est ce service qui reçoit le ralliement d'un ami.
         repo.onRally = RallyNotifier.show;
+        repo.onRallyCancelled = RallyNotifier.cancel;
         await repo.ensureConnected(); // connecte au relais + commence à répondre
         if (_stopping) {
           await repo.dispose(); // durée écoulée pendant le chargement

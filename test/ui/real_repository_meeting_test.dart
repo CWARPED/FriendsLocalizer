@@ -373,4 +373,108 @@ void main() {
       await bob.dispose();
     });
   });
+
+  group('rendez-vous supprimé : le ralliement est annulé', () {
+    Future<(RealRepository, RealRepository, String)> ringing(
+        {Store? bobStore}) async {
+      final alice = await user('Alice', lat: 48.5, lon: 2.5);
+      final g = await alice.createGroup('Festival');
+      final bob = await user('Bob', store: bobStore);
+      await bob.joinFromInvite(alice.inviteFor(g.id));
+      await alice.ensureConnected();
+      await bob.ensureConnected();
+      await alice.refreshGroups();
+      await alice.setMeetingPoint(g.id, label: 'Tente');
+      await _wait();
+      await alice.ringRally(g.id);
+      await _wait(800);
+      return (alice, bob, g.id);
+    }
+
+    test('supprimé par celui qui a sonné : annulé chez tous, et signalé',
+        () async {
+      final (alice, bob, g) = await ringing();
+      expect(bob.rally(g), isNotNull);
+      final cancelled = <(String, int)>[];
+      bob.onRallyCancelled = (id, ts) => cancelled.add((id, ts));
+      final ts = bob.rally(g)!.timestampMs;
+      await alice.clearMeetingPoint(g);
+      expect(alice.rally(g), isNull);
+      await _wait(800);
+      expect(bob.rally(g), isNull);
+      expect(cancelled, [(g, ts)]);
+      expect(await bob.answerRally(g, true), isFalse);
+      await alice.dispose();
+      await bob.dispose();
+    });
+
+    test('supprimé par un autre membre : annulé aussi chez celui qui a sonné',
+        () async {
+      final (alice, bob, g) = await ringing();
+      await bob.refreshGroups(); // Bob connaît le rendez-vous
+      await bob.clearMeetingPoint(g);
+      await _wait(800);
+      expect(alice.rally(g), isNull);
+      expect(bob.rally(g), isNull);
+      await alice.dispose();
+      await bob.dispose();
+    });
+
+    test('le service d\'arrière-plan annule aussi (notification à retirer)',
+        () async {
+      final store = MemoryStore();
+      final (alice, bob, g) = await ringing(bobStore: store);
+      await bob.dispose();
+      final service = await RealRepository.load(store, readOnly: true);
+      await service.ensureConnected();
+      expect(service.rally(g), isNotNull);
+      final cancelled = <String>[];
+      service.onRallyCancelled = (id, _) => cancelled.add(id);
+      await alice.clearMeetingPoint(g);
+      await _wait(800);
+      expect(cancelled, [g]);
+      // En rouvrant l'app : plus de ralliement.
+      final screen = await RealRepository.load(store);
+      expect(screen.rally(g), isNull);
+      await alice.dispose();
+      await service.dispose();
+      await screen.dispose();
+    });
+
+    test('appris plus tard par le relais : annulé à la synchronisation',
+        () async {
+      final (alice, bob, g) = await ringing();
+      await bob.suspend(); // Bob n'est plus connecté en direct
+      await alice.clearMeetingPoint(g);
+      await _wait(800);
+      expect(bob.rally(g), isNotNull);
+      await bob.refreshGroups();
+      expect(bob.rally(g), isNull);
+      await alice.dispose();
+      await bob.dispose();
+    });
+
+    test('rendez-vous déplacé : le ralliement continue', () async {
+      final (alice, bob, g) = await ringing();
+      await alice.setMeetingPoint(g, label: 'Scène');
+      await _wait(800);
+      expect(bob.rally(g), isNotNull);
+      await alice.dispose();
+      await bob.dispose();
+    });
+
+    test('nouveau rendez-vous puis nouveau ralliement : de nouveau actif',
+        () async {
+      final (alice, bob, g) = await ringing();
+      await alice.clearMeetingPoint(g);
+      await _wait(800);
+      await alice.setMeetingPoint(g, label: 'Scène');
+      await _wait();
+      expect(await alice.ringRally(g), isTrue);
+      await _wait(800);
+      expect(bob.rally(g)?.label, 'Scène');
+      await alice.dispose();
+      await bob.dispose();
+    });
+  });
 }

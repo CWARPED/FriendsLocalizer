@@ -44,6 +44,10 @@ class RealRepository extends AppRepository {
   /// d'arrière-plan) : c'est là qu'on affiche la notification.
   void Function(RallyEvent event)? onRally;
 
+  /// Appelé quand un ralliement est annulé (rendez-vous supprimé) : la
+  /// notification correspondante est à retirer.
+  void Function(String groupId, int timestampMs)? onRallyCancelled;
+
   /// Dernier ralliement par groupe, avec les réponses. Gardé dans
   /// `rallies.json`, que l'écran ET le service écrivent (seule exception à la
   /// lecture seule du service) : un ralliement reçu écran éteint se retrouve
@@ -549,6 +553,7 @@ class RealRepository extends AppRepository {
             final mp = await MeetingPoint.open(blob, group);
             if (mp != null) {
               if (mp.timestampMs > relayRdvTs) relayRdvTs = mp.timestampMs;
+              await _cancelRallyIfCleared(g.id, mp);
               if (_adoptMeeting(g, mp, blob)) changed = true;
             }
             continue; // sinon : illisible ou faux, ignoré
@@ -736,7 +741,9 @@ class RealRepository extends AppRepository {
     final g = _groupById(group.groupId);
     if (g == null || _disposed) return;
     final mp = await MeetingPoint.open(sealed, group);
-    if (mp == null || !_adoptMeeting(g, mp, sealed)) return;
+    if (mp == null) return;
+    await _cancelRallyIfCleared(g.id, mp);
+    if (!_adoptMeeting(g, mp, sealed)) return;
     await _persistGroups();
     _notify();
   }
@@ -778,7 +785,23 @@ class RealRepository extends AppRepository {
     final r = _rallies[groupId];
     if (r == null) return null;
     final age = DateTime.now().millisecondsSinceEpoch - r.ts;
-    return age < kRallyActiveMs && age > -_rallySkewMs ? r : null;
+    return !r.cancelled && age < kRallyActiveMs && age > -_rallySkewMs
+        ? r
+        : null;
+  }
+
+  /// Le rendez-vous [mp] vient d'être appris. S'il est « supprimé » et plus
+  /// récent que le ralliement en cours, celui-ci est annulé : on n'appelle
+  /// pas à un endroit qui n'existe plus. Vaut aussi pour le service.
+  Future<void> _cancelRallyIfCleared(String groupId, MeetingPoint mp) async {
+    final r = _rallies[groupId];
+    if (!mp.cleared || r == null || r.cancelled || mp.timestampMs <= r.ts) {
+      return;
+    }
+    r.cancelled = true;
+    await _saveRallies();
+    _notify();
+    onRallyCancelled?.call(groupId, r.ts);
   }
 
   /// Fusionne [incoming] : un ralliement plus récent remplace l'ancien ; le
@@ -793,6 +816,10 @@ class RealRepository extends AppRepository {
       return false;
     }
     var changed = false;
+    if (incoming.cancelled && !known.cancelled) {
+      known.cancelled = true; // annulé par l'autre isolate
+      changed = true;
+    }
     incoming.replies.forEach((pub, reply) {
       final old = known.replies[pub];
       if (old == null || reply.ts > old.ts) {
@@ -985,7 +1012,11 @@ class RealRepository extends AppRepository {
     // Toujours plus récent que celui qu'on remplace, même si l'horloge d'un
     // autre téléphone avance.
     final now = DateTime.now().millisecondsSinceEpoch;
-    final known = _meeting[groupId]?.timestampMs ?? 0;
+    var known = _meeting[groupId]?.timestampMs ?? 0;
+    // Une suppression doit aussi être plus récente que le ralliement en
+    // cours, pour l'annuler chez tout le monde.
+    final rallyTs = _rallies[groupId]?.ts ?? 0;
+    if (cleared && rallyTs > known) known = rallyTs;
     final sealed = await MeetingPoint.seal(
       me: me,
       group: group,
@@ -997,6 +1028,7 @@ class RealRepository extends AppRepository {
     );
     final mp = await MeetingPoint.open(sealed, group);
     if (mp == null || !_adoptMeeting(g, mp, sealed)) return false;
+    await _cancelRallyIfCleared(groupId, mp);
     await _persistGroups(); // d'abord chez moi : marche aussi hors ligne
     _notify();
     // Puis au groupe : en direct pour ceux qui sont connectés, et sur le
@@ -1080,13 +1112,18 @@ class _Rally {
   final int ts;
   final String label;
   final Map<String, _RallyReply> replies;
-  _Rally(this.callerPubB64, this.ts, this.label, this.replies);
+
+  /// Annulé : le rendez-vous a été supprimé depuis.
+  bool cancelled;
+  _Rally(this.callerPubB64, this.ts, this.label, this.replies,
+      {this.cancelled = false});
 
   Map<String, dynamic> toJson() => {
         'c': callerPubB64,
         'ts': ts,
         'l': label,
         'r': replies.map((k, v) => MapEntry(k, [v.coming, v.ts])),
+        if (cancelled) 'x': true,
       };
 
   factory _Rally.fromJson(Map<String, dynamic> j) => _Rally(
@@ -1095,5 +1132,6 @@ class _Rally {
         j['l'] as String,
         (j['r'] as Map<String, dynamic>).map((k, v) => MapEntry(
             k, _RallyReply((v as List)[0] as bool, (v[1] as num).toInt()))),
+        cancelled: j['x'] == true,
       );
 }
