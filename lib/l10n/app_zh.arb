@@ -116,6 +116,8 @@
   "change": "更改",
   "stayFindableFor": "保持可定位时长",
   "hoursShort": "{n} 小时",
+  "otherDuration": "其他…",
+  "durationHours": "小时数",
   "meetingPoint": "集合点",
   "meetingPointExplain": "在你所在的位置放一个标记，朋友的指南针可以指向它。",
   "meetingPointName": "名称（可选）",

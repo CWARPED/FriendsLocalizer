@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../festival_controller.dart';
 import '../festival_deadline.dart';
 import '../l10n.dart';
@@ -76,11 +77,14 @@ class _FestivalModeCardState extends State<FestivalModeCard>
   Future<void> _pickDuration() async {
     final l = context.l10n;
     final current = _status.untilMs == null ? 0 : _status.durationMinutes;
+    final custom = current != 0 && !kFestivalDurationsMin.contains(current);
     final picked = await showModalBottomSheet<int>(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true, // six lignes : doit tenir en paysage aussi
       builder: (context) => SafeArea(
-        child: Column(
+        child: SingleChildScrollView(
+            child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Padding(
@@ -93,19 +97,45 @@ class _FestivalModeCardState extends State<FestivalModeCard>
             ),
             for (final m in [...kFestivalDurationsMin, 0])
               ListTile(
+                dense: true,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-                title: Text(m == 0 ? l.noTimeLimit : l.hoursShort(m ~/ 60)),
+                title: Text(m == 0 ? l.noTimeLimit : l.hoursShort(m ~/ 60),
+                    style: const TextStyle(fontSize: 16)),
                 trailing: m == current ? const Icon(Icons.check) : null,
                 onTap: () => Navigator.pop(context, m),
               ),
+            // Durée libre : -1 = « demander le nombre d'heures ».
+            ListTile(
+              dense: true,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+              title: Text(
+                  custom
+                      ? '${l.otherDuration} (${l.hoursShort(current ~/ 60)})'
+                      : l.otherDuration,
+                  style: const TextStyle(fontSize: 16)),
+              trailing: custom ? const Icon(Icons.check) : null,
+              onTap: () => Navigator.pop(context, -1),
+            ),
             const SizedBox(height: 8),
           ],
-        ),
+        )),
       ),
     );
     if (picked == null || !mounted) return;
-    await _fix(() => _controller.setDuration(picked));
+    var minutes = picked;
+    if (picked < 0) {
+      final hours = await _askHours(custom ? current ~/ 60 : null);
+      if (hours == null || !mounted) return;
+      minutes = hours * 60;
+    }
+    await _fix(() => _controller.setDuration(minutes));
   }
+
+  /// Saisie libre d'un nombre d'heures (1 à une semaine). `null` = annulé.
+  Future<int?> _askHours(int? initial) => showDialog<int>(
+        context: context,
+        builder: (_) => _HoursDialog(initial: initial),
+      );
 
   Future<void> _toggle(bool v) async {
     if (_busy) return;
@@ -264,6 +294,59 @@ class _FestivalModeCardState extends State<FestivalModeCard>
             const SizedBox(height: 40),
         ],
       ),
+    );
+  }
+}
+
+class _HoursDialog extends StatefulWidget {
+  final int? initial;
+  const _HoursDialog({this.initial});
+
+  @override
+  State<_HoursDialog> createState() => _HoursDialogState();
+}
+
+class _HoursDialogState extends State<_HoursDialog> {
+  late final TextEditingController _text =
+      TextEditingController(text: widget.initial?.toString() ?? '');
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  /// Ne ferme que sur une durée valable ; sinon le champ reste ouvert.
+  void _submit() {
+    final hours = parseFestivalHours(_text.text);
+    if (hours != null) Navigator.pop(context, hours);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final m = MaterialLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l.stayFindableFor),
+      content: TextField(
+        controller: _text,
+        autofocus: true,
+        keyboardType: TextInputType.number,
+        inputFormatters: [
+          FilteringTextInputFormatter.digitsOnly,
+          LengthLimitingTextInputFormatter(3),
+        ],
+        onSubmitted: (_) => _submit(),
+        decoration: InputDecoration(
+          labelText: l.durationHours,
+          helperText: '1 – $kFestivalMaxHours',
+        ),
+      ),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.pop(context), child: Text(l.cancel)),
+        FilledButton(onPressed: _submit, child: Text(m.okButtonLabel)),
+      ],
     );
   }
 }

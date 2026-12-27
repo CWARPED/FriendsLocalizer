@@ -391,6 +391,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get otherDuration => '其他…';
+
+  @override
+  String get durationHours => '小时数';
+
+  @override
   String get meetingPoint => '集合点';
 
   @override

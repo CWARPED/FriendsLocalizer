@@ -29,7 +29,10 @@ class InviteScreen extends StatelessWidget {
         builder: (context, _) {
           // Recalculé si le relais change : l'invitation embarque son adresse.
           final payload = repo.inviteFor(groupId);
+          // QR : lien direct (l'appareil photo ouvre l'app). Partage et copie :
+          // lien https, le seul qu'une messagerie rend cliquable.
           final link = inviteLink(payload);
+          final webLink = inviteWebLink(payload);
           return SingleChildScrollView(
             padding: const EdgeInsets.all(20),
             child: Column(
@@ -62,7 +65,7 @@ class InviteScreen extends StatelessWidget {
                   child: FilledButton.icon(
                     icon: const Icon(Icons.ios_share),
                     label: Text(l.shareLink),
-                    onPressed: () => Share.share(link),
+                    onPressed: () => Share.share(webLink),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -75,7 +78,7 @@ class InviteScreen extends StatelessWidget {
                       label: Text(l.copyLink),
                       onPressed: () async {
                         final messenger = ScaffoldMessenger.of(context);
-                        await Clipboard.setData(ClipboardData(text: link));
+                        await Clipboard.setData(ClipboardData(text: webLink));
                         messenger.showSnackBar(
                             SnackBar(content: Text(l.linkCopied)));
                       },

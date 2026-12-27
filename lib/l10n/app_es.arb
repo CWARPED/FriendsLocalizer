@@ -116,6 +116,8 @@
   "change": "Cambiar",
   "stayFindableFor": "Seguir localizable durante",
   "hoursShort": "{n} h",
+  "otherDuration": "Otra…",
+  "durationHours": "Número de horas",
   "meetingPoint": "Punto de encuentro",
   "meetingPointExplain": "Deja una marca donde estás. La brújula de tus amigos puede apuntar a ella.",
   "meetingPointName": "Nombre (opcional)",

@@ -396,6 +396,12 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get otherDuration => 'Diğer…';
+
+  @override
+  String get durationHours => 'Saat sayısı';
+
+  @override
   String get meetingPoint => 'Buluşma noktası';
 
   @override

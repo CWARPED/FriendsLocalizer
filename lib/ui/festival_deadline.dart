@@ -6,7 +6,17 @@
 library;
 
 /// Durées proposées, en minutes (en plus de « Sans limite » = 0).
-const List<int> kFestivalDurationsMin = [60, 240, 720];
+const List<int> kFestivalDurationsMin = [60, 240, 720, 1440];
+
+/// Durée libre la plus longue acceptée (heures) : une semaine.
+const int kFestivalMaxHours = 168;
+
+/// Lit une durée libre saisie en heures entières ; `null` si elle n'est pas
+/// entre 1 et [kFestivalMaxHours].
+int? parseFestivalHours(String text) {
+  final h = int.tryParse(text.trim());
+  return h != null && h >= 1 && h <= kFestivalMaxHours ? h : null;
+}
 
 /// Préférence : heure d'arrêt (ms depuis 1970) ; absente = sans limite.
 const String kFestivalUntilKey = 'festivalUntilMs';

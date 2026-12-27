@@ -399,6 +399,12 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get otherDuration => 'Autre…';
+
+  @override
+  String get durationHours => 'Nombre d\'heures';
+
+  @override
   String get meetingPoint => 'Rendez-vous';
 
   @override

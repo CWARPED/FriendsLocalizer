@@ -116,6 +116,8 @@
   "change": "Wijzigen",
   "stayFindableFor": "Vindbaar blijven voor",
   "hoursShort": "{n} u",
+  "otherDuration": "Anders…",
+  "durationHours": "Aantal uren",
   "meetingPoint": "Trefpunt",
   "meetingPointExplain": "Zet een markering waar je nu bent. Het kompas van je vrienden kan ernaar wijzen.",
   "meetingPointName": "Naam (optioneel)",

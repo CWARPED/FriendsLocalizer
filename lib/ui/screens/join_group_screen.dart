@@ -84,7 +84,7 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
               controller: _controller,
               maxLines: 3,
               decoration: InputDecoration(
-                hintText: 'fl://join#…',
+                hintText: 'https://…',
                 errorText: _error,
               ),
             ),

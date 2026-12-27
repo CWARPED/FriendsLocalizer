@@ -211,4 +211,59 @@ void main() {
     expect(find.text('Sans limite'), findsOneWidget);
     expect(find.textContaining('Arrêt à '), findsNothing);
   });
+
+  testWidgets('24 h fait partie des durées proposées', (tester) async {
+    final f = FakeFestival(on: true);
+    await _show(tester, f);
+    await tester.tap(find.text('Changer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('24 h'));
+    await tester.pumpAndSettle();
+    expect(f.calls, ['duration 1440']);
+  });
+
+  testWidgets('« Autre… » : durée libre, en heures', (tester) async {
+    final f = FakeFestival(on: true);
+    await _show(tester, f);
+    await tester.tap(find.text('Changer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Autre…'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '36');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(f.calls, ['duration 2160']);
+    expect(find.textContaining('Arrêt à '), findsOneWidget);
+  });
+
+  testWidgets('durée libre : vide, zéro ou trop longue = refusée',
+      (tester) async {
+    final f = FakeFestival(on: true);
+    await _show(tester, f);
+    await tester.tap(find.text('Changer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Autre…'));
+    await tester.pumpAndSettle();
+    for (final bad in ['', '0', '999']) {
+      await tester.enterText(find.byType(TextField), bad);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      expect(f.calls, isEmpty, reason: '« $bad »');
+    }
+    await tester.tap(find.text('Annuler'));
+    await tester.pumpAndSettle();
+    expect(f.calls, isEmpty);
+  });
+
+  testWidgets('durée libre déjà choisie : rappelée et cochée', (tester) async {
+    final f = FakeFestival(on: true);
+    await f.setDuration(36 * 60);
+    f.calls.clear();
+    await _show(tester, f);
+    await tester.tap(find.text('Changer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Autre… (36 h)'), findsOneWidget);
+  });
 }

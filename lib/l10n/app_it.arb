@@ -116,6 +116,8 @@
   "change": "Cambia",
   "stayFindableFor": "Fatti trovare per",
   "hoursShort": "{n} h",
+  "otherDuration": "Altro…",
+  "durationHours": "Numero di ore",
   "meetingPoint": "Punto d'incontro",
   "meetingPointExplain": "Metti un segnaposto dove sei. La bussola dei tuoi amici può puntarlo.",
   "meetingPointName": "Nome (facoltativo)",

@@ -116,6 +116,8 @@
   "change": "Ändern",
   "stayFindableFor": "Auffindbar bleiben für",
   "hoursShort": "{n} Std.",
+  "otherDuration": "Andere …",
+  "durationHours": "Anzahl Stunden",
   "meetingPoint": "Treffpunkt",
   "meetingPointExplain": "Setze eine Markierung dort, wo du bist. Der Kompass deiner Freunde kann darauf zeigen.",
   "meetingPointName": "Name (optional)",

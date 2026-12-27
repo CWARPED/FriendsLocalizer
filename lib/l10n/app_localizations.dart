@@ -814,6 +814,18 @@ abstract class AppLocalizations {
   /// **'{n} h'**
   String hoursShort(int n);
 
+  /// Choix de durée : saisir soi-même un nombre d'heures. Court
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre…'**
+  String get otherDuration;
+
+  /// Libellé du champ de saisie d'une durée libre, en heures
+  ///
+  /// In fr, this message translates to:
+  /// **'Nombre d\'heures'**
+  String get durationHours;
+
   /// NOM DE LA FONCTION : un repère posé pour le groupe, vers lequel la boussole peut pointer. 1-2 mots
   ///
   /// In fr, this message translates to:

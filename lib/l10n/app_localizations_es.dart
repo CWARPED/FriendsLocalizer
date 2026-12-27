@@ -400,6 +400,12 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get otherDuration => 'Otra…';
+
+  @override
+  String get durationHours => 'Número de horas';
+
+  @override
   String get meetingPoint => 'Punto de encuentro';
 
   @override

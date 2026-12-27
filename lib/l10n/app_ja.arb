@@ -116,6 +116,8 @@
   "change": "変更",
   "stayFindableFor": "見つかる状態を続ける時間",
   "hoursShort": "{n}時間",
+  "otherDuration": "その他…",
+  "durationHours": "時間数",
   "meetingPoint": "待ち合わせ場所",
   "meetingPointExplain": "今いる場所に目印を置きます。友達のコンパスがそこを指せます。",
   "meetingPointName": "名前（任意）",

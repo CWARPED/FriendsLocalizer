@@ -116,6 +116,8 @@
   "change": "تغيير",
   "stayFindableFor": "البقاء ظاهرًا لمدة",
   "hoursShort": "{n} س",
+  "otherDuration": "أخرى…",
+  "durationHours": "عدد الساعات",
   "meetingPoint": "نقطة اللقاء",
   "meetingPointExplain": "ضع علامة حيث أنت. يمكن لبوصلة أصدقائك أن تشير إليها.",
   "meetingPointName": "الاسم (اختياري)",

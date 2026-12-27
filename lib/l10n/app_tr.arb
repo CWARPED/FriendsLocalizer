@@ -116,6 +116,8 @@
   "change": "Değiştir",
   "stayFindableFor": "Bulunabilir kalma süresi",
   "hoursShort": "{n} sa",
+  "otherDuration": "Diğer…",
+  "durationHours": "Saat sayısı",
   "meetingPoint": "Buluşma noktası",
   "meetingPointExplain": "Bulunduğun yere bir işaret bırak. Arkadaşlarının pusulası onu gösterebilir.",
   "meetingPointName": "Ad (isteğe bağlı)",

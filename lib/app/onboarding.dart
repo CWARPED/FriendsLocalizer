@@ -39,7 +39,10 @@ class GroupInvite {
 
   static GroupInvite decode(String payload) {
     try {
-      final map = json.decode(utf8.decode(base64.decode(payload))) as Map<String, dynamic>;
+      // `normalize` : accepte aussi le base64 « URL » sans remplissage des
+      // liens https (voir [inviteWebLink]).
+      final map = json.decode(utf8.decode(
+          base64.decode(base64.normalize(payload)))) as Map<String, dynamic>;
       if ((map['v'] as int?) != 1) {
         throw FormatException('version non supportée : ${map['v']}');
       }
@@ -65,8 +68,19 @@ class GroupInvite {
 /// Lien d'invitation partageable pour un payload encodé.
 String inviteLink(String payload) => 'fl://join#$payload';
 
-/// Extrait le payload d'un lien `fl://join#<payload>` ou d'un payload nu
-/// (la partie après `#`, sinon la chaîne nettoyée).
+/// Page web (GitHub Pages du dépôt, fichier `pages/join/index.html`) qui reçoit
+/// le clic sur un lien d'invitation et rouvre l'app avec `fl://join#…`.
+/// Indépendante du relais : celui-ci ne voit jamais le secret du groupe.
+const String kInvitePageUrl = 'https://cwarped.github.io/FriendsLocalizer/join/';
+
+/// Lien d'invitation CLIQUABLE dans une messagerie (https). Le secret est
+/// après le `#` : le navigateur ne l'envoie à aucun serveur. Écrit en base64
+/// « URL » sans remplissage, pour qu'aucun caractère ne coupe le lien.
+String inviteWebLink(String payload) =>
+    '$kInvitePageUrl#${payload.replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '')}';
+
+/// Extrait le payload d'un lien (`fl://join#<payload>` ou lien https) ou d'un
+/// payload nu : la partie après `#`, sinon la chaîne nettoyée.
 String extractInvitePayload(String raw) {
   final t = raw.trim();
   final idx = t.indexOf('#');

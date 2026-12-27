@@ -524,6 +524,14 @@
       }
     }
   },
+  "otherDuration": "Autre…",
+  "@otherDuration": {
+    "description": "Choix de durée : saisir soi-même un nombre d'heures. Court"
+  },
+  "durationHours": "Nombre d'heures",
+  "@durationHours": {
+    "description": "Libellé du champ de saisie d'une durée libre, en heures"
+  },
   "meetingPoint": "Rendez-vous",
   "@meetingPoint": {
     "description": "NOM DE LA FONCTION : un repère posé pour le groupe, vers lequel la boussole peut pointer. 1-2 mots"

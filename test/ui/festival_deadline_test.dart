@@ -16,4 +16,15 @@ void main() {
     expect(festivalExpired(5000, 5000), isTrue);
     expect(festivalExpired(5000, 9000), isTrue);
   });
+
+  test('durée libre : entre 1 h et une semaine', () {
+    expect(parseFestivalHours('36'), 36);
+    expect(parseFestivalHours(' 2 '), 2);
+    expect(parseFestivalHours('168'), 168);
+    expect(parseFestivalHours(''), isNull);
+    expect(parseFestivalHours('0'), isNull);
+    expect(parseFestivalHours('169'), isNull);
+    expect(parseFestivalHours('1.5'), isNull);
+    expect(parseFestivalHours('abc'), isNull);
+  });
 }

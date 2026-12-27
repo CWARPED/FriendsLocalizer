@@ -402,6 +402,12 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get otherDuration => 'Anders…';
+
+  @override
+  String get durationHours => 'Aantal uren';
+
+  @override
   String get meetingPoint => 'Trefpunt';
 
   @override

@@ -392,6 +392,12 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get otherDuration => 'その他…';
+
+  @override
+  String get durationHours => '時間数';
+
+  @override
   String get meetingPoint => '待ち合わせ場所';
 
   @override

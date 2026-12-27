@@ -116,6 +116,8 @@
   "change": "Change",
   "stayFindableFor": "Stay findable for",
   "hoursShort": "{n} h",
+  "otherDuration": "Other…",
+  "durationHours": "Number of hours",
   "meetingPoint": "Meeting point",
   "meetingPointExplain": "Drop a marker where you are. Your friends' compass can point to it.",
   "meetingPointName": "Name (optional)",

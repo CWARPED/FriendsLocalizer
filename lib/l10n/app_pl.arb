@@ -116,6 +116,8 @@
   "change": "Zmień",
   "stayFindableFor": "Daj się znaleźć przez",
   "hoursShort": "{n} godz.",
+  "otherDuration": "Inny…",
+  "durationHours": "Liczba godzin",
   "meetingPoint": "Miejsce spotkania",
   "meetingPointExplain": "Zostaw znacznik tam, gdzie jesteś. Kompas znajomych może na niego wskazywać.",
   "meetingPointName": "Nazwa (opcjonalnie)",
