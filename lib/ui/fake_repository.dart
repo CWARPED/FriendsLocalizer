@@ -142,6 +142,9 @@ class FakeRepository extends AppRepository {
   Future<void> ensureConnected() async {}
 
   @override
+  Future<void> suspend() async {}
+
+  @override
   Future<void> refreshGroups() async {}
 
   @override

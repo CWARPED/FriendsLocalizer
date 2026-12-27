@@ -191,4 +191,27 @@ void main() {
     eng.onNeighborAppeared();
     expect(tx.sent.length, 3);
   });
+
+  test('relayInbound=false : livre mais ne renvoie rien (relais central seul)',
+      () {
+    final s = VirtualScheduler();
+    final tx = RecordingTransport();
+    var delivered = 0;
+    final eng = MeshEngine(
+      scheduler: s,
+      transport: tx,
+      config: const MeshConfig(relayInbound: false),
+      random: Random(1),
+      onDeliver: (_) => delivered++,
+    );
+    eng.handleInbound(buildFrame(idBytes(1), 8));
+    s.runUntilIdle();
+    eng.onNeighborAppeared(); // reconnexion : rien de reçu à renvoyer
+    expect(delivered, 1);
+    expect(tx.sent, isEmpty);
+    // Mes propres messages partent toujours, et sont renvoyés à la reconnexion.
+    eng.originate(buildFrame(idBytes(2), 8));
+    eng.onNeighborAppeared();
+    expect(tx.sent.length, 2);
+  });
 }

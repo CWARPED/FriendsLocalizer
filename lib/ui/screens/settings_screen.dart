@@ -66,10 +66,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void _saveRelay() {
     final repo = AppScope.of(context);
     final url = normalizeRelayUrl(_serverUrl.text);
-    _serverUrl.text = url;
-    if (url == repo.settings.serverUrl) return;
+    final before = repo.settings.serverUrl;
     repo.updateSettings(repo.settings.copyWith(serverUrl: url));
-    _saved('Relais');
+    // Champ vidé : le dépôt revient au relais par défaut.
+    _serverUrl.text = repo.settings.serverUrl;
+    if (repo.settings.serverUrl != before) _saved('Relais');
   }
 
   void _savePosition() {
@@ -139,7 +140,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     const SizedBox(height: 10),
                     RelayStatusLabel(repo.relayStatus),
                     const SizedBox(height: 4),
-                    const Text('Rempli tout seul quand tu rejoins un groupe.',
+                    const Text('Rien à régler : une invitation le change si besoin.',
                         style: TextStyle(fontSize: 13)),
                     if (Platform.isAndroid)
                       SwitchListTile(

@@ -71,8 +71,8 @@ class MeshEngine {
     }
     _seen.mark(env.msgId);
     onDeliver(frame);
-    _buffer(frame);
-    if (env.ttl > 1) {
+    if (config.relayInbound) _buffer(frame); // sinon rien à re-diffuser
+    if (config.relayInbound && env.ttl > 1) {
       _pendingHeard[key] = 1;
       final span = config.maxBackoffMs - config.minBackoffMs;
       final backoff =

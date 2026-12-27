@@ -1,3 +1,7 @@
+/// Relais utilisé par défaut par l'app tant que l'utilisateur n'en a pas choisi
+/// d'autre (réglages ou invitation).
+const String kDefaultRelayUrl = 'wss://cwarp.fr/fl';
+
 String _trimSlashes(String s) {
   var u = s.trim();
   while (u.endsWith('/')) {

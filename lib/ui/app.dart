@@ -43,17 +43,36 @@ class Gate extends StatefulWidget {
   State<Gate> createState() => _GateState();
 }
 
-class _GateState extends State<Gate> {
+class _GateState extends State<Gate> with WidgetsBindingObserver {
   String? _pendingLink; // lien d'invitation reçu, pas encore traité
   bool _handling = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     DeepLinks.listen(_onLink);
     DeepLinks.initial().then((l) {
       if (l != null) _onLink(l);
     });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Économie de batterie : écran quitté = lien coupé (le mode festival garde
+  /// le sien, dans son service) ; retour à l'écran = lien rétabli.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final repo = AppScope.of(context);
+    if (state == AppLifecycleState.paused) {
+      repo.suspend();
+    } else if (state == AppLifecycleState.resumed) {
+      repo.ensureConnected();
+    }
   }
 
   void _onLink(String link) {

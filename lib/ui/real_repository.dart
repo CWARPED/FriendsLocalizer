@@ -43,9 +43,13 @@ class RealRepository extends AppRepository {
   /// test et dans le service d'arrière-plan).
   final LinkTransport Function()? bleFactory;
 
+  /// Relais utilisé quand aucun n'est enregistré ('' = aucun : les tests
+  /// n'appellent ainsi jamais un vrai serveur).
+  final String defaultRelayUrl;
+
   Identity? _identity;
   String _identityName = '';
-  AppSettings _settings = const AppSettings();
+  late AppSettings _settings = AppSettings(serverUrl: defaultRelayUrl);
   final List<_StoredGroup> _groups = [];
 
   static const _kGroups = 'groups.json';
@@ -79,14 +83,17 @@ class RealRepository extends AppRepository {
   final Map<String, LocatedPosition> _located = {};
   final _random = Random.secure();
 
-  RealRepository._(this._store, this.readOnly, this.bleFactory);
+  RealRepository._(
+      this._store, this.readOnly, this.bleFactory, this.defaultRelayUrl);
 
   static Future<RealRepository> load(
     Store store, {
     bool readOnly = false,
     LinkTransport Function()? bleFactory,
+    String defaultRelayUrl = '',
   }) async {
-    final repo = RealRepository._(store, readOnly, bleFactory);
+    final repo =
+        RealRepository._(store, readOnly, bleFactory, defaultRelayUrl);
     await repo._hydrate();
     return repo;
   }
@@ -121,8 +128,10 @@ class RealRepository extends AppRepository {
       final sJson = _store.getString(_kSettings);
       if (sJson != null) {
         final m = json.decode(sJson) as Map<String, dynamic>;
+        final savedUrl = (m['serverUrl'] as String? ?? '').trim();
         _settings = AppSettings(
-          serverUrl: m['serverUrl'] as String? ?? '',
+          // Rien d'enregistré (ou champ vidé) : relais par défaut.
+          serverUrl: savedUrl.isEmpty ? defaultRelayUrl : savedUrl,
           bluetoothEnabled: m['ble'] as bool? ?? false,
           myLat: (m['lat'] as num?)?.toDouble() ?? 0,
           myLon: (m['lon'] as num?)?.toDouble() ?? 0,
@@ -359,6 +368,9 @@ class RealRepository extends AppRepository {
 
   @override
   void updateSettings(AppSettings settings) {
+    if (settings.serverUrl.trim().isEmpty) {
+      settings = settings.copyWith(serverUrl: defaultRelayUrl);
+    }
     final sessionChanged = settings.serverUrl != _settings.serverUrl ||
         settings.bluetoothEnabled != _settings.bluetoothEnabled;
     _settings = settings;
@@ -565,7 +577,9 @@ class RealRepository extends AppRepository {
     _node = MeshNode(
       scheduler: RealScheduler(),
       transport: MultiTransport([transport, ?ble]),
-      config: const MeshConfig(seenTtlMs: 60000),
+      // Relais seul : re-diffuser ce qu'on reçoit ne ferait que le lui
+      // renvoyer (radio allumée pour rien). Utile seulement avec le Bluetooth.
+      config: MeshConfig(seenTtlMs: 60000, relayInbound: ble != null),
       random: _random,
       onDeliver: (frame) => location.handleIncoming(frame),
       bindInbound: (handleFrame, handleNeighbor) {
@@ -589,6 +603,13 @@ class RealRepository extends AppRepository {
           (Object e) => logWarn('démarrage Bluetooth', e)));
     }
     await transport.start();
+  }
+
+  /// Coupe le lien avec le relais sans rien oublier (app en arrière-plan).
+  /// [ensureConnected] le rétablit.
+  @override
+  Future<void> suspend() async {
+    await _transport?.stop();
   }
 
   @override

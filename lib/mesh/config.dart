@@ -21,6 +21,10 @@ class MeshConfig {
   /// plus ancienne est évincée (FIFO).
   final int maxStoreFrames;
 
+  /// Re-diffuser aux voisins ce qu'on reçoit (principe du maillage). À couper
+  /// quand le seul « voisin » est un relais central : il a déjà tout.
+  final bool relayInbound;
+
   const MeshConfig({
     this.suppressionThreshold = 3,
     this.minBackoffMs = 20,
@@ -28,6 +32,7 @@ class MeshConfig {
     this.seenTtlMs = 60000,
     this.storeForwardMs = 30000,
     this.maxStoreFrames = 256,
+    this.relayInbound = true,
   })  : assert(suppressionThreshold >= 1),
         assert(minBackoffMs >= 0 && maxBackoffMs >= minBackoffMs),
         assert(storeForwardMs > 0),

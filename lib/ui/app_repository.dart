@@ -52,6 +52,10 @@ abstract class AppRepository extends ChangeNotifier {
   /// l'état se lit dans [relayStatus].
   Future<void> ensureConnected();
 
+  /// Coupe le lien avec le relais quand l'app passe en arrière-plan (le mode
+  /// festival, lui, garde le sien). [ensureConnected] le rétablit.
+  Future<void> suspend();
+
   /// Publie ma fiche et récupère la liste des membres de mes groupes depuis
   /// l'annuaire du relais. Échoue silencieusement hors-ligne.
   Future<void> refreshGroups();

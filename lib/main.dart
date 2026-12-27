@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'mesh/ble_transport.dart';
+import 'net/url.dart';
 import 'ui/app.dart';
 import 'ui/app_scope.dart';
 import 'ui/festival_mode.dart';
@@ -21,6 +22,7 @@ Future<void> main() async {
   final repo = await RealRepository.load(
     store,
     bleFactory: Platform.isAndroid ? BleMeshTransport.new : null,
+    defaultRelayUrl: kDefaultRelayUrl,
   );
   // Tout changement de groupes / relais fait à l'écran est répercuté au service.
   repo.onConfigChanged = FestivalMode.notifyReload;

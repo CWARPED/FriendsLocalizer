@@ -1,6 +1,7 @@
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../app/log.dart';
+import '../net/url.dart';
 import 'real_repository.dart';
 import 'secure_store.dart';
 
@@ -45,7 +46,8 @@ class FestivalTaskHandler extends TaskHandler {
         await prefs.reload(); // cet isolate a son propre cache des préférences
         final repo = await RealRepository.load(
             await openStore(prefs, migrate: false),
-            readOnly: true);
+            readOnly: true,
+            defaultRelayUrl: kDefaultRelayUrl);
         await repo.ensureConnected(); // connecte au relais + commence à répondre
         _repo = repo;
       } while (_reloadAgain);

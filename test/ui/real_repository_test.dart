@@ -102,4 +102,22 @@ void main() {
     final repo2 = await RealRepository.load(store);
     expect(repo2.groups.any((x) => x.id == g.id), isFalse);
   });
+
+  test('relais par défaut : utilisé tant que rien d\'autre n\'est choisi',
+      () async {
+    const def = 'ws://localhost:1/defaut';
+    final store = MemoryStore();
+    final repo = await RealRepository.load(store, defaultRelayUrl: def);
+    expect(repo.settings.serverUrl, def);
+    expect(repo.relayStatus, isNot(RelayStatus.notConfigured));
+    // Un autre relais choisi est conservé…
+    repo.updateSettings(repo.settings.copyWith(serverUrl: 'ws://autre:9'));
+    final again = await RealRepository.load(store, defaultRelayUrl: def);
+    expect(again.settings.serverUrl, 'ws://autre:9');
+    // …et vider le champ revient au relais par défaut.
+    again.updateSettings(again.settings.copyWith(serverUrl: ''));
+    expect(again.settings.serverUrl, def);
+    await repo.dispose();
+    await again.dispose();
+  });
 }
