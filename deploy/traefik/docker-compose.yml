@@ -1,0 +1,30 @@
+# Relais FriendsLocalizer (protocole 0.2) — pile séparée, branchée sur le
+# Traefik de /opt/deploy par le réseau "web". Ne touche à aucune autre pile.
+# Image chargée à la main (docker load), pas tirée de Docker Hub.
+# Adresse dans l'app : wss://<ton-domaine>/fl (ici cwarp.fr).
+# Mise à jour : voir docs/DEPLOY.md, section Traefik.
+services:
+  fl-relay:
+    image: friendslocalizer-relay:0.2.0
+    container_name: fl-relay
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    networks: [web]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: web
+      traefik.http.routers.fl-relay.entrypoints: websecure
+      traefik.http.routers.fl-relay.rule: Host(`cwarp.fr`) && PathPrefix(`/fl/`)
+      # Priorité explicite : sinon la règle du site cwarp.fr (plus longue) gagne.
+      traefik.http.routers.fl-relay.priority: "100"
+      traefik.http.routers.fl-relay.tls.certresolver: letsencrypt
+      traefik.http.routers.fl-relay.middlewares: fl-strip
+      traefik.http.middlewares.fl-strip.stripprefix.prefixes: /fl
+      traefik.http.services.fl-relay.loadbalancer.server.port: "8080"
+
+networks:
+  web:
+    external: true

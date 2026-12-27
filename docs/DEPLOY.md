@@ -93,3 +93,34 @@ Aucun autre réglage : l'app ajoute seule `/relay` (WebSocket) et utilise
 - **Reverse-proxy classique** (Nginx écrit à la main, Traefik, Caddy…) : route
   simplement `/fl/` vers le conteneur `:8080` en retirant le préfixe, avec les
   en-têtes d'upgrade WebSocket.
+
+
+## Variante Traefik (pile séparée, sans publier l'image)
+
+Pour un serveur qui a déjà un Traefik configuré par labels Docker (réseau
+externe `web`, résolveur `letsencrypt`) : `deploy/traefik/docker-compose.yml`.
+Le relais est servi sous un **chemin** d'un domaine existant
+(`wss://ton-domaine/fl`), donc sans nouveau DNS ni nouveau certificat.
+
+Construire l'image sur son PC et l'envoyer directement au serveur :
+
+```bash
+podman build --format docker -t friendslocalizer-relay:0.2.0 .
+podman save --format docker-archive friendslocalizer-relay:0.2.0 | ssh root@serveur 'docker load'
+ssh root@serveur 'docker tag localhost/friendslocalizer-relay:0.2.0 friendslocalizer-relay:0.2.0 \
+  && cd /opt/friendslocalizer && docker compose up -d'
+```
+
+Deux pièges :
+
+- **Priorité du routeur** : Traefik classe les règles par longueur. Si le site
+  principal a une règle plus longue (`Host(a) || Host(www.a)`), il capte `/fl/`.
+  D'où le label `priority: "100"`.
+- `--format docker` : sans lui, podman ignore le `HEALTHCHECK` du Dockerfile.
+
+Vérifier de bout en bout (deux téléphones simulés qui se localisent) :
+
+```bash
+curl https://ton-domaine/fl/health        # -> ok
+tool/fl test tool/relay_smoke_test.dart --dart-define=RELAY=wss://ton-domaine/fl
+```

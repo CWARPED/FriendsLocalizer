@@ -24,4 +24,11 @@ Future<void> main(List<String> args) async {
   final server = await io.serve(handler, InternetAddress.anyIPv4, port);
   // ignore: avoid_print
   print('FriendsLocalizer relay on ${server.address.host}:${server.port}');
+  // Arrêt propre quand le conteneur est stoppé (sinon Docker attend 10 s puis tue).
+  for (final signal in [ProcessSignal.sigterm, ProcessSignal.sigint]) {
+    signal.watch().listen((_) async {
+      await server.close(force: true);
+      exit(0);
+    });
+  }
 }
