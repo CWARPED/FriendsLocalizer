@@ -11,4 +11,5 @@ exec podman run --rm --security-opt label=disable --network host \
   -v fl-pub-cache:/root/.pub-cache \
   -v fl-gradle:/root/.gradle \
   -v fl-android-sdk:/opt/android-sdk-linux \
+  -v fl-android-home:/root/.android \
   ghcr.io/cirruslabs/flutter:stable "$@"
