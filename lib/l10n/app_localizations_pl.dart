@@ -86,6 +86,15 @@ class AppLocalizationsPl extends AppLocalizations {
   String get scanTitle => 'Skanuj kod QR';
 
   @override
+  String get cameraDenied => 'Brak dostępu do aparatu';
+
+  @override
+  String get cameraUnavailable => 'Aparat niedostępny';
+
+  @override
+  String get retry => 'Ponów';
+
+  @override
   String get joinConfirmTitle => 'Dołączyć do grupy?';
 
   @override

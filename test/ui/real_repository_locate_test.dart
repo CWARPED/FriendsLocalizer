@@ -198,4 +198,70 @@ void main() {
     expect(alice.relayStatus, RelayStatus.offline);
     await alice.dispose();
   });
+
+  test('nouveau membre : il apparaît aussitôt chez ceux déjà connectés',
+      () async {
+    final alice = await user('Alice');
+    final g = await alice.createGroup('Festival');
+    await alice.ensureConnected();
+    await alice.refreshGroups(); // synchronisation faite : la suivante est loin
+    var notified = 0;
+    alice.addListener(() => notified++);
+    final bob = await user('Bob');
+    await bob.joinFromInvite(alice.inviteFor(g.id));
+    await _wait(1200);
+    // Alice n'a rien demandé : la liste s'est mise à jour toute seule.
+    expect(alice.members(g.id).map((m) => m.name), contains('Bob'));
+    expect(notified, greaterThan(0));
+    await alice.dispose();
+    await bob.dispose();
+  });
+
+  test('nouveau membre : aussitôt localisable, sans rien actualiser', () async {
+    final alice = await user('Alice');
+    final g = await alice.createGroup('Festival');
+    await alice.ensureConnected();
+    await alice.refreshGroups();
+    final bob = await user('Bob', lat: 7.0, lon: 8.0);
+    await bob.joinFromInvite(alice.inviteFor(g.id));
+    await _wait(1200);
+    final bobId = bob.identity!.memberId;
+    await alice.requestLocation(groupId: g.id, targetId: bobId);
+    await _wait(800);
+    expect(alice.located(bobId), isNotNull);
+    await alice.dispose();
+    await bob.dispose();
+  });
+
+  test('renommer : le nouveau prénom apparaît aussitôt chez les autres',
+      () async {
+    final alice = await user('Alice');
+    final g = await alice.createGroup('Festival');
+    final bob = await user('Bob');
+    await bob.joinFromInvite(alice.inviteFor(g.id));
+    await alice.ensureConnected();
+    await bob.ensureConnected();
+    await _wait(1200);
+    await bob.renameIdentity('Robert');
+    await _wait(2500);
+    expect(alice.members(g.id).map((m) => m.name), contains('Robert'));
+    await alice.dispose();
+    await bob.dispose();
+  });
+
+  test('quitter : je disparais aussitôt chez les autres', () async {
+    final alice = await user('Alice');
+    final g = await alice.createGroup('Festival');
+    final bob = await user('Bob');
+    await bob.joinFromInvite(alice.inviteFor(g.id));
+    await alice.ensureConnected();
+    await bob.ensureConnected();
+    await _wait(1200);
+    expect(alice.members(g.id).map((m) => m.name), contains('Bob'));
+    await bob.leaveGroup(g.id);
+    await _wait(2500);
+    expect(alice.members(g.id).map((m) => m.name), isNot(contains('Bob')));
+    await alice.dispose();
+    await bob.dispose();
+  });
 }

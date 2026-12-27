@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:shelf/shelf_io.dart' as io;
 import 'package:friends_localizer/mesh/scheduler.dart';
 import 'package:friends_localizer/net/directory_client.dart';
@@ -57,5 +59,36 @@ void main() {
     final dead = DirectoryClient('http://localhost:1',
         timeout: const Duration(seconds: 2));
     expect(() => dead.cards(channel: chanA, token: tokA), throwsA(anything));
+  });
+
+  test('connexion morte (relais redémarré) : l\'appel est rejoué une fois',
+      () async {
+    var calls = 0;
+    final flaky = DirectoryClient('http://relais',
+        client: MockClient((req) async {
+      if (++calls == 1) throw http.ClientException('connexion fermée');
+      return http.Response('', 204);
+    }));
+    expect(
+        await flaky.publish(
+            channel: chanA,
+            token: tokA,
+            slot: slot,
+            card: Uint8List.fromList([1])),
+        isTrue);
+    expect(calls, 2);
+  });
+
+  test('relais vraiment injoignable : l\'erreur remonte après le second essai',
+      () async {
+    var calls = 0;
+    final dead = DirectoryClient('http://relais',
+        client: MockClient((req) async {
+      calls++;
+      throw http.ClientException('injoignable');
+    }));
+    await expectLater(dead.cards(channel: chanA, token: tokA),
+        throwsA(isA<http.ClientException>()));
+    expect(calls, 2);
   });
 }

@@ -93,6 +93,18 @@
   "@scanTitle": {
     "description": "Titre d'écran"
   },
+  "cameraDenied": "Caméra refusée",
+  "@cameraDenied": {
+    "description": "Écran de scan du QR : la permission caméra est refusée"
+  },
+  "cameraUnavailable": "Caméra indisponible",
+  "@cameraUnavailable": {
+    "description": "Écran de scan du QR : la caméra ne démarre pas"
+  },
+  "retry": "Réessayer",
+  "@retry": {
+    "description": "Bouton court"
+  },
   "joinConfirmTitle": "Rejoindre le groupe ?",
   "@joinConfirmTitle": {
     "description": "Titre de boîte de dialogue"

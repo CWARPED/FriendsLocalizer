@@ -82,6 +82,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get scanTitle => 'QR\'ı tara';
 
   @override
+  String get cameraDenied => 'Kamera izni yok';
+
+  @override
+  String get cameraUnavailable => 'Kamera kullanılamıyor';
+
+  @override
+  String get retry => 'Yeniden dene';
+
+  @override
   String get joinConfirmTitle => 'Gruba katılınsın mı?';
 
   @override

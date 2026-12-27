@@ -82,6 +82,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get scanTitle => 'QRをスキャン';
 
   @override
+  String get cameraDenied => 'カメラが許可されていません';
+
+  @override
+  String get cameraUnavailable => 'カメラを使用できません';
+
+  @override
+  String get retry => '再試行';
+
+  @override
   String get joinConfirmTitle => 'このグループに参加しますか？';
 
   @override

@@ -84,6 +84,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get scanTitle => 'QR scannen';
 
   @override
+  String get cameraDenied => 'Kamerazugriff verweigert';
+
+  @override
+  String get cameraUnavailable => 'Kamera nicht verfügbar';
+
+  @override
+  String get retry => 'Erneut versuchen';
+
+  @override
   String get joinConfirmTitle => 'Gruppe beitreten?';
 
   @override

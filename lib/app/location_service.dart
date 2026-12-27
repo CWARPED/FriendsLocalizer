@@ -24,6 +24,10 @@ const int kTypeRally = 4;
 /// le groupe.
 const int kTypeRallyReply = 5;
 
+/// « La liste des membres a changé » (arrivée, départ, prénom) : ceux qui le
+/// reçoivent relisent l'annuaire. Sans contenu.
+const int kTypeRosterChanged = 6;
+
 /// Position localisée d'un ami, remontée au demandeur.
 class LocatedPosition {
   final String responderId;
@@ -59,6 +63,10 @@ class LocationService {
   /// [senderPub] et [timestampMs] viennent de l'enveloppe signée.
   void Function(Group group, int type, Uint8List payload, List<int> senderPub,
       int timestampMs)? onMessage;
+
+  /// Trame reçue sur un de mes canaux mais ouverte par aucun groupe : le plus
+  /// souvent un membre qui vient d'arriver et que je ne connais pas encore.
+  void Function()? onUnreadable;
 
   LocationService({
     required this.identity,
@@ -160,6 +168,7 @@ class LocationService {
       }
       return;
     }
+    onUnreadable?.call();
   }
 
   Future<void> _onRequest(Group group, int requestTs, List<int> senderPub, Uint8List payload) async {

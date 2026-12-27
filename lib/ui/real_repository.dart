@@ -220,7 +220,7 @@ class RealRepository extends AppRepository {
     await _persistGroups();
     _notify();
     onConfigChanged?.call();
-    unawaited(_syncDirectory(force: true)); // republie ma fiche
+    unawaited(_announceRoster()); // republie ma fiche et prévient les groupes
   }
 
   // --- Groupes ---
@@ -263,7 +263,14 @@ class RealRepository extends AppRepository {
   Future<void> leaveGroup(String groupId) async {
     final g = _groupById(groupId);
     if (g == null) return;
-    unawaited(_announceLeave(_cryptoGroup(g))); // au mieux, sans bloquer
+    final leaving = _announceLeave(_cryptoGroup(g), groupId);
+    // En ligne : on attend (brièvement) que l'annonce soit partie avant de
+    // se désabonner du canal, pour que les autres me voient partir aussitôt.
+    if (relayStatus == RelayStatus.connected) {
+      await leaving.timeout(const Duration(seconds: 3), onTimeout: () {});
+    } else {
+      unawaited(leaving); // au mieux, sans bloquer
+    }
     _groups.remove(g);
     _crypto.remove(groupId);
     _meeting.remove(groupId);
@@ -272,7 +279,7 @@ class RealRepository extends AppRepository {
   }
 
   /// Remplace ma fiche par une fiche « parti » pour que les autres me retirent.
-  Future<void> _announceLeave(Group group) async {
+  Future<void> _announceLeave(Group group, String groupId) async {
     final me = _identity;
     final dir = _directoryClient();
     if (me == null || dir == null) return;
@@ -285,6 +292,8 @@ class RealRepository extends AppRepository {
         card: await DirectoryCard.seal(
             me: me, group: group, name: _identityName, left: true),
       );
+      await _location?.send(
+          groupId: groupId, type: kTypeRosterChanged, payload: Uint8List(0));
     } catch (e) {
       logWarn('annonce de départ', e);
     }
@@ -335,7 +344,39 @@ class RealRepository extends AppRepository {
     await _pushSubscriptions();
     _notify();
     onConfigChanged?.call();
-    if (sync) unawaited(_syncDirectory(force: true));
+    if (sync) unawaited(_announceRoster());
+  }
+
+  /// Publie ma fiche, puis prévient les membres connectés de relire
+  /// l'annuaire : un nouveau venu (ou un nouveau prénom) apparaît chez eux
+  /// tout de suite, sans attendre leur prochaine synchronisation.
+  Future<void> _announceRoster() async {
+    await ensureConnected();
+    await _syncDirectory(force: true);
+    final location = _location;
+    if (location == null || _disposed) return;
+    for (final g in List.of(_groups)) {
+      await location.send(
+          groupId: g.id, type: kTypeRosterChanged, payload: Uint8List(0));
+    }
+  }
+
+  Timer? _rosterTimer;
+  int _lastRosterSyncMs = 0;
+
+  /// Quelqu'un signale un changement de membres (ou un inconnu parle sur un de
+  /// mes canaux) : relire l'annuaire, au plus une fois toutes les 2 s pour
+  /// qu'un bavard ne me fasse pas interroger le relais en boucle.
+  void _rosterHint() {
+    if (_disposed || _rosterTimer != null) return;
+    final wait =
+        2000 - (DateTime.now().millisecondsSinceEpoch - _lastRosterSyncMs);
+    _rosterTimer = Timer(Duration(milliseconds: wait.clamp(100, 2000)), () async {
+      _rosterTimer = null;
+      if (_disposed) return;
+      _lastRosterSyncMs = DateTime.now().millisecondsSinceEpoch;
+      await _syncDirectory(force: true);
+    });
   }
 
   AppThemeChoice _parseThemeChoice(Object? v) {
@@ -521,6 +562,12 @@ class RealRepository extends AppRepository {
     if (!force && now - _lastDirSyncMs < _dirSyncIntervalMs) {
       return Future.value();
     }
+    final running = _syncing;
+    // Demande explicite pendant un passage déjà parti : il a pu lire l'annuaire
+    // trop tôt (ou échouer) ; on en refait un juste après.
+    if (force && running != null) {
+      return running.then((_) => _syncDirectory(force: true));
+    }
     return _syncing ??= _doSyncDirectory().whenComplete(() => _syncing = null);
   }
 
@@ -656,8 +703,11 @@ class RealRepository extends AppRepository {
         unawaited(_onRallyMessage(group, payload, senderPub, timestampMs));
       } else if (type == kTypeRallyReply) {
         unawaited(_onRallyReply(group, payload, senderPub, timestampMs));
+      } else if (type == kTypeRosterChanged) {
+        _rosterHint();
       }
     };
+    location.onUnreadable = _rosterHint;
     _node = MeshNode(
       scheduler: RealScheduler(),
       transport: MultiTransport([transport, ?ble]),
@@ -1055,6 +1105,7 @@ class RealRepository extends AppRepository {
   Future<void> dispose() async {
     if (_disposed) return;
     _disposed = true;
+    _rosterTimer?.cancel();
     final t = _transport;
     final b = _ble;
     _teardownSession();

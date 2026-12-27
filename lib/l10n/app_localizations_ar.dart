@@ -87,6 +87,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get scanTitle => 'مسح رمز QR';
 
   @override
+  String get cameraDenied => 'تم رفض الكاميرا';
+
+  @override
+  String get cameraUnavailable => 'الكاميرا غير متاحة';
+
+  @override
+  String get retry => 'إعادة المحاولة';
+
+  @override
   String get joinConfirmTitle => 'أتنضم إلى المجموعة؟';
 
   @override

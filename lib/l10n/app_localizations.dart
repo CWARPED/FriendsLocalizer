@@ -250,6 +250,24 @@ abstract class AppLocalizations {
   /// **'Scanner le QR'**
   String get scanTitle;
 
+  /// Écran de scan du QR : la permission caméra est refusée
+  ///
+  /// In fr, this message translates to:
+  /// **'Caméra refusée'**
+  String get cameraDenied;
+
+  /// Écran de scan du QR : la caméra ne démarre pas
+  ///
+  /// In fr, this message translates to:
+  /// **'Caméra indisponible'**
+  String get cameraUnavailable;
+
+  /// Bouton court
+  ///
+  /// In fr, this message translates to:
+  /// **'Réessayer'**
+  String get retry;
+
   /// Titre de boîte de dialogue
   ///
   /// In fr, this message translates to:

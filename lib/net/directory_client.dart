@@ -16,6 +16,17 @@ class DirectoryClient {
       {http.Client? client, this.timeout = const Duration(seconds: 8)})
       : _http = client ?? http.Client();
 
+  /// Rejoue UNE fois un appel qui échoue sur la connexion : après un
+  /// redémarrage du relais, la connexion gardée ouverte est morte et le
+  /// premier appel casse. Dépôt et lecture sont rejouables sans risque.
+  Future<http.Response> _twice(Future<http.Response> Function() call) async {
+    try {
+      return await call().timeout(timeout);
+    } on http.ClientException {
+      return await call().timeout(timeout);
+    }
+  }
+
   Map<String, String> _auth(String token) =>
       {'authorization': 'Bearer $token'};
 
@@ -26,10 +37,10 @@ class DirectoryClient {
     required String slot,
     required Uint8List card,
   }) async {
-    final res = await _http
-        .put(Uri.parse('$baseUrl/directory/$channel/$slot'),
-            headers: _auth(token), body: card)
-        .timeout(timeout);
+    final res = await _twice(() => _http.put(
+        Uri.parse('$baseUrl/directory/$channel/$slot'),
+        headers: _auth(token),
+        body: card));
     return res.statusCode == 204;
   }
 
@@ -38,9 +49,8 @@ class DirectoryClient {
     required String channel,
     required String token,
   }) async {
-    final res = await _http
-        .get(Uri.parse('$baseUrl/directory/$channel'), headers: _auth(token))
-        .timeout(timeout);
+    final res = await _twice(() => _http
+        .get(Uri.parse('$baseUrl/directory/$channel'), headers: _auth(token)));
     if (res.statusCode != 200) return const [];
     final list = json.decode(res.body) as List;
     return [for (final e in list) base64.decode(e as String)];

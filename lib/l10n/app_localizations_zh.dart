@@ -82,6 +82,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get scanTitle => '扫描二维码';
 
   @override
+  String get cameraDenied => '相机权限被拒绝';
+
+  @override
+  String get cameraUnavailable => '相机不可用';
+
+  @override
+  String get retry => '重试';
+
+  @override
   String get joinConfirmTitle => '加入该群组？';
 
   @override
