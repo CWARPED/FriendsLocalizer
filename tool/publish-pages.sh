@@ -17,10 +17,13 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 cp -r pages/. "$tmp/"
 cp "$apk" "$tmp/FriendsLocalizer.apk"
-sed -i "s/__APP_VERSION__/$version/" "$tmp/join/index.html"
+sed -i "s/__APP_VERSION__/$version/; s/__APP_BUILD__/$build/" "$tmp/join/index.html"
 # Lu par l'app (lib/app/update.dart) pour proposer la mise à jour.
-printf '{"build": %s, "name": "%s", "url": "https://cwarped.github.io/FriendsLocalizer/FriendsLocalizer.apk"}\n' \
-  "$build" "$version" > "$tmp/version.json"
+# « ?v=<build> » : l'adresse change à chaque version, donc ni le navigateur ni
+# le serveur de GitHub ne peuvent resservir l'ancien APK gardé en cache
+# (constaté : 0.2.2 téléchargée trois minutes après la publication de la 0.2.3).
+printf '{"build": %s, "name": "%s", "url": "https://cwarped.github.io/FriendsLocalizer/FriendsLocalizer.apk?v=%s"}\n' \
+  "$build" "$version" "$build" > "$tmp/version.json"
 git -C "$tmp" init -q -b gh-pages
 git -C "$tmp" add -A
 git -C "$tmp" -c user.name="$(git config user.name)" -c user.email="$(git config user.email)" \
