@@ -139,6 +139,21 @@ class AppLocalizationsTr extends AppLocalizations {
   String get leave => 'Çık';
 
   @override
+  String get removeMember => 'Gruptan çıkar';
+
+  @override
+  String removeMemberQuestion(String name) {
+    return '$name çıkarılsın mı?';
+  }
+
+  @override
+  String get removeMemberBody =>
+      'Herkesin listesinden kaybolur. Uygulamayı yeniden açarsa geri gelir.';
+
+  @override
+  String get removeAction => 'Çıkar';
+
+  @override
   String get viewInvite => 'Daveti göster';
 
   @override

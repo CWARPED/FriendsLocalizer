@@ -66,6 +66,7 @@ void main() {
       'meetingPointRemove': 14,
       'rally': 24,
       'install': 12,
+      'removeAction': 12,
       'checkUpdate': 12,
       'rallyYes': 14,
       'rallyNo': 18,

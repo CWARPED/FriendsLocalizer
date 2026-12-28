@@ -171,6 +171,27 @@
   "@leave": {
     "description": "Bouton de confirmation"
   },
+  "removeMember": "Retirer du groupe",
+  "@removeMember": {
+    "description": "Info-bulle du bouton à côté d'un membre : l'effacer de la liste du groupe"
+  },
+  "removeMemberQuestion": "Retirer {name} ?",
+  "@removeMemberQuestion": {
+    "description": "Titre de confirmation ; name = prénom du membre",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeMemberBody": "Il disparaît de la liste chez tout le monde. S'il rouvre l'app, il revient.",
+  "@removeMemberBody": {
+    "description": "Explication courte sous la confirmation de retrait d'un membre"
+  },
+  "removeAction": "Retirer",
+  "@removeAction": {
+    "description": "Bouton de confirmation, très court"
+  },
   "viewInvite": "Voir l'invitation",
   "@viewInvite": {
     "description": "Entrée de menu"

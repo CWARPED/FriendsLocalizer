@@ -142,6 +142,21 @@ class AppLocalizationsNl extends AppLocalizations {
   String get leave => 'Verlaten';
 
   @override
+  String get removeMember => 'Uit groep verwijderen';
+
+  @override
+  String removeMemberQuestion(String name) {
+    return '$name verwijderen?';
+  }
+
+  @override
+  String get removeMemberBody =>
+      'Verdwijnt bij iedereen uit de lijst. Opent diegene de app weer, dan is die terug.';
+
+  @override
+  String get removeAction => 'Verwijderen';
+
+  @override
   String get viewInvite => 'Uitnodiging bekijken';
 
   @override

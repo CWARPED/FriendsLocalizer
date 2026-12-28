@@ -138,6 +138,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String get leave => '退出';
 
   @override
+  String get removeMember => 'グループから外す';
+
+  @override
+  String removeMemberQuestion(String name) {
+    return '$nameさんを外しますか？';
+  }
+
+  @override
+  String get removeMemberBody => '全員のリストから消えます。本人がアプリを開くと戻ります。';
+
+  @override
+  String get removeAction => '外す';
+
+  @override
   String get viewInvite => '招待を表示';
 
   @override

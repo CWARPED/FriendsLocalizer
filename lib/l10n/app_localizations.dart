@@ -352,6 +352,30 @@ abstract class AppLocalizations {
   /// **'Quitter'**
   String get leave;
 
+  /// Info-bulle du bouton à côté d'un membre : l'effacer de la liste du groupe
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer du groupe'**
+  String get removeMember;
+
+  /// Titre de confirmation ; name = prénom du membre
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer {name} ?'**
+  String removeMemberQuestion(String name);
+
+  /// Explication courte sous la confirmation de retrait d'un membre
+  ///
+  /// In fr, this message translates to:
+  /// **'Il disparaît de la liste chez tout le monde. S\'il rouvre l\'app, il revient.'**
+  String get removeMemberBody;
+
+  /// Bouton de confirmation, très court
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get removeAction;
+
   /// Entrée de menu
   ///
   /// In fr, this message translates to:

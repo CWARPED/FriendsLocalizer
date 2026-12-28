@@ -74,4 +74,32 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(InviteScreen), findsOneWidget);
   });
+
+  testWidgets('retirer un membre : confirmation, puis il disparaît',
+      (tester) async {
+    final repo = FakeRepository();
+    await repo.createIdentity('Marie');
+    final g = await repo.createGroup('Festival');
+    await tester.pumpWidget(AppScope(
+      repository: repo,
+      child: MaterialApp(
+          theme: buildDarkTheme(), home: GroupDetailScreen(groupId: g.id)),
+    ));
+    // Un bouton par autre membre, aucun sur ma ligne.
+    expect(find.byTooltip('Retirer du groupe'), findsNWidgets(2));
+    await tester.tap(find.byTooltip('Retirer du groupe').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Retirer Tom ?'), findsOneWidget);
+    await tester.tap(find.text('Annuler'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tom'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Retirer du groupe').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Retirer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tom'), findsNothing);
+    expect(find.text('Anaïs'), findsOneWidget);
+    expect(find.text('Marie'), findsOneWidget);
+  });
 }

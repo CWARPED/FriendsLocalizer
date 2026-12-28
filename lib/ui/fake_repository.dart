@@ -82,6 +82,17 @@ class FakeRepository extends AppRepository {
   }
 
   @override
+  Future<bool> removeMember(String groupId, String memberId) async {
+    final list = _members[groupId];
+    if (list == null || memberId == _identity?.memberId) return false;
+    final before = list.length;
+    list.removeWhere((m) => m.memberId == memberId);
+    if (list.length == before) return false;
+    notifyListeners();
+    return true;
+  }
+
+  @override
   String inviteFor(String groupId) {
     final me = _identity;
     final name = _groups

@@ -144,6 +144,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get leave => 'مغادرة';
 
   @override
+  String get removeMember => 'إزالة من المجموعة';
+
+  @override
+  String removeMemberQuestion(String name) {
+    return 'إزالة $name؟';
+  }
+
+  @override
+  String get removeMemberBody =>
+      'يختفي من القائمة لدى الجميع. إذا فتح التطبيق مجددًا يعود.';
+
+  @override
+  String get removeAction => 'إزالة';
+
+  @override
   String get viewInvite => 'عرض الدعوة';
 
   @override

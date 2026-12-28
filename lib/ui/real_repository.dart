@@ -6,6 +6,7 @@ import '../crypto/directory_card.dart';
 import '../crypto/identity.dart';
 import '../crypto/group.dart';
 import '../crypto/meeting_point.dart';
+import '../crypto/member_removal.dart';
 import '../app/fixed_location.dart';
 import '../app/geolocator_location_provider.dart';
 import '../app/location_service.dart';
@@ -280,6 +281,44 @@ class RealRepository extends AppRepository {
     _meeting.remove(groupId);
     if (_rallies.remove(groupId) != null) await _saveRallies();
     await _groupsChanged(sync: false);
+  }
+
+  @override
+  Future<bool> removeMember(String groupId, String targetId) async {
+    final g = _groupById(groupId);
+    final me = _identity;
+    final dir = _directoryClient();
+    if (g == null || me == null || dir == null) return false;
+    final i = g.roster
+        .indexWhere((m) => memberId(base64.decode(m.pubB64)) == targetId);
+    if (i < 0) return false;
+    final target = base64.decode(g.roster[i].pubB64);
+    if (targetId == memberId(me.signPublicKey)) return false; // pas moi
+    try {
+      final group = _cryptoGroup(g);
+      final keys = await group.keys();
+      // L'avis prend la place de sa fiche sur le relais : les autres le
+      // retirent en relisant l'annuaire. S'il rouvre l'app, sa fiche
+      // reprend la place et il revient.
+      final ok = await dir.publish(
+          channel: keys.channelId,
+          token: keys.relayToken,
+          slot: targetId,
+          card: await MemberRemoval.seal(me: me, group: group, target: target));
+      if (!ok) return false;
+      g.roster.removeWhere((m) => m.pubB64 == base64.encode(target));
+      group.members
+        ..clear()
+        ..addAll(
+            g.roster.map((m) => Member(m.name, base64.decode(m.pubB64))));
+      await _groupsChanged(sync: false);
+      await _location?.send(
+          groupId: groupId, type: kTypeRosterChanged, payload: Uint8List(0));
+      return true;
+    } catch (e) {
+      logWarn('retrait d\'un membre', e);
+      return false;
+    }
   }
 
   /// Remplace ma fiche par une fiche « parti » pour que les autres me retirent.
@@ -606,6 +645,17 @@ class RealRepository extends AppRepository {
               if (mp.timestampMs > relayRdvTs) relayRdvTs = mp.timestampMs;
               await _cancelRallyIfCleared(g.id, mp);
               if (_adoptMeeting(g, mp, blob)) changed = true;
+              continue;
+            }
+            // Ou un avis de retrait (membre fantôme effacé par un autre).
+            final rm = await MemberRemoval.open(blob, group);
+            if (rm != null) {
+              final gone = base64.encode(rm.target);
+              if (gone != myPubB64) {
+                final before = g.roster.length;
+                g.roster.removeWhere((m) => m.pubB64 == gone);
+                if (g.roster.length != before) changed = true;
+              }
             }
             continue; // sinon : illisible ou faux, ignoré
           }

@@ -142,6 +142,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get leave => 'Verlassen';
 
   @override
+  String get removeMember => 'Aus Gruppe entfernen';
+
+  @override
+  String removeMemberQuestion(String name) {
+    return '$name entfernen?';
+  }
+
+  @override
+  String get removeMemberBody =>
+      'Verschwindet bei allen aus der Liste. Öffnet die Person die App wieder, ist sie zurück.';
+
+  @override
+  String get removeAction => 'Entfernen';
+
+  @override
   String get viewInvite => 'Einladung anzeigen';
 
   @override

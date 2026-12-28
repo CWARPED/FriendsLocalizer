@@ -137,6 +137,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get leave => '退出';
 
   @override
+  String get removeMember => '移出群组';
+
+  @override
+  String removeMemberQuestion(String name) {
+    return '移除$name？';
+  }
+
+  @override
+  String get removeMemberBody => '会从所有人的列表中消失。对方再次打开应用就会回来。';
+
+  @override
+  String get removeAction => '移除';
+
+  @override
   String get viewInvite => '查看邀请';
 
   @override

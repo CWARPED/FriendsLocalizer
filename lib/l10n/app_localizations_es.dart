@@ -140,6 +140,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get leave => 'Salir';
 
   @override
+  String get removeMember => 'Quitar del grupo';
+
+  @override
+  String removeMemberQuestion(String name) {
+    return '¿Quitar a $name?';
+  }
+
+  @override
+  String get removeMemberBody =>
+      'Desaparece de la lista de todos. Si vuelve a abrir la app, reaparece.';
+
+  @override
+  String get removeAction => 'Quitar';
+
+  @override
   String get viewInvite => 'Ver la invitación';
 
   @override

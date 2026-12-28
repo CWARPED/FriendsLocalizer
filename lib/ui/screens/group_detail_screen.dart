@@ -56,6 +56,34 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
     if (mounted) Navigator.popUntil(context, (r) => r.isFirst);
   }
 
+  /// Retirer un membre fantôme (confirmation, puis effet chez tout le groupe).
+  Future<void> _remove(GroupMember m) async {
+    final repo = AppScope.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final offline = context.l10n.relayOffline;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(dialogContext.l10n.removeMemberQuestion(m.name)),
+        content: Text(dialogContext.l10n.removeMemberBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(dialogContext.l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(dialogContext.l10n.removeAction),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    if (!await repo.removeMember(widget.groupId, m.memberId)) {
+      messenger.showSnackBar(SnackBar(content: Text(offline)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final groupId = widget.groupId;
@@ -109,7 +137,12 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
                             ? Text(l.me,
                                 style: TextStyle(
                                     color: p.textMuted, fontSize: 13))
-                            : null,
+                            : IconButton(
+                                icon: const Icon(Icons.person_remove_outlined),
+                                color: p.textMuted,
+                                tooltip: l.removeMember,
+                                onPressed: () => _remove(m),
+                              ),
                       ),
                   ],
                 ),

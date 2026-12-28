@@ -29,6 +29,12 @@ abstract class AppRepository extends ChangeNotifier {
   /// Quitte un groupe (le retire localement et prévient les autres).
   Future<void> leaveGroup(String groupId);
 
+  /// Retire un AUTRE membre de la liste, chez tout le groupe (membre fantôme :
+  /// app désinstallée, téléphone changé). Ce n'est pas une exclusion : s'il
+  /// rouvre l'app, il revient. Renvoie false si rien n'a changé (hors ligne,
+  /// membre inconnu, moi-même).
+  Future<bool> removeMember(String groupId, String memberId);
+
   AppSettings get settings;
   void updateSettings(AppSettings settings);
 
