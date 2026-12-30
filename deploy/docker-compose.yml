@@ -15,7 +15,7 @@
 # nginx-proxy (remplace `proxy-net` par le nom réel, cf. `docker network ls`).
 services:
   fl-relay:
-    image: cwarp/friendslocalizer-relay:latest
+    image: friendslocalizer-relay   # à construire d'abord, voir docs/DEPLOY.md
     container_name: fl-relay
     expose:
       - "8080"

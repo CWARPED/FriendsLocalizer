@@ -9,13 +9,25 @@ seule app. Si ton domaine est déjà servi par une autre app (et qu'un sous-doma
 n'est pas possible — ex. certains dyndns à nom unique), on partage le domaine
 **par chemin** : l'app principale reste à la racine `/`, le relais vit sous `/fl`.
 
-## 1. Récupérer l'image
+## 1. Construire l'image
+
+Sur le serveur :
 
 ```bash
-docker pull cwarp/friendslocalizer-relay:latest
+git clone https://github.com/CWARPED/FriendsLocalizer.git
+cd FriendsLocalizer
+docker build -t friendslocalizer-relay .
 ```
 
-Image multi-arch (amd64 + arm64) : le NAS tire automatiquement la bonne.
+La construction télécharge plusieurs Go. Pour un petit serveur, construis plutôt
+sur ton PC (même type de processeur) et envoie l'image :
+
+```bash
+docker save friendslocalizer-relay | ssh utilisateur@serveur 'docker load'
+```
+
+> N'utilise pas `cwarp/friendslocalizer-relay` de Docker Hub : cette image date
+> de la version 0.1, incompatible avec l'app actuelle.
 
 ## 2. Ajouter le relais à ton infra nginx-proxy
 
@@ -24,7 +36,8 @@ tournent déjà `nginx-proxy` + ton app (il partage alors le réseau automatique
 
 ```yaml
   fl-relay:
-    image: cwarp/friendslocalizer-relay:latest
+    image: friendslocalizer-relay
+    container_name: fl-relay
     expose:
       - "8080"
     environment:
@@ -73,7 +86,7 @@ WebSocket tout seul.)
 
 ## 4. Configurer l'app
 
-Dans l'app → Réglages → adresse du serveur relais :
+Dans l'app → Réglages → Connexion → Adresse du relais :
 
 ```
 wss://ton-domaine/fl
@@ -84,12 +97,15 @@ Aucun autre réglage : l'app ajoute seule `/relay` (WebSocket) et utilise
 
 ## Notes
 
-- **Sécurité** : le relais est exposé sans authentification. C'est sûr car tout
-  est chiffré de bout en bout, mais l'annuaire expose des métadonnées publiques
-  (noms, clés publiques, identifiants de groupe). Ne pas y mettre de données
-  sensibles côté serveur.
+- **Sécurité** : le relais n'a pas de comptes, n'importe qui peut y créer un
+  groupe. Chaque groupe est protégé par un jeton dérivé de son secret. Positions,
+  prénoms et rendez-vous sont chiffrés ; le relais voit les adresses IP, la clé
+  publique des émetteurs et le rythme des échanges.
+- **Données** : tout est en mémoire, rien sur disque. Après un redémarrage, les
+  téléphones redéposent leurs fiches tout seuls.
 - **Logs** : `docker logs -f fl-relay`.
-- **Mise à jour** : `docker compose pull && docker compose up -d`.
+- **Mise à jour** : `git pull`, reconstruire l'image (étape 1), puis
+  `docker compose up -d`.
 - **Reverse-proxy classique** (Nginx écrit à la main, Traefik, Caddy…) : route
   simplement `/fl/` vers le conteneur `:8080` en retirant le préfixe, avec les
   en-têtes d'upgrade WebSocket.

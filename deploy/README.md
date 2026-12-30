@@ -1,11 +1,11 @@
 # Déploiement du relais
 
-Artefacts pour héberger `cwarp/friendslocalizer-relay` derrière un reverse-proxy
-**nginx-proxy + acme-companion** (TLS Let's Encrypt automatique). Marche à suivre
+Fichiers pour héberger le relais derrière un reverse-proxy. Marche à suivre
 complète : [../docs/DEPLOY.md](../docs/DEPLOY.md).
 
-- `docker-compose.yml` — service du relais avec les variables `VIRTUAL_*` que
-  nginx-proxy lit pour le router par chemin (`/fl`) sur ton domaine existant.
+- `docker-compose.yml` : pour **nginx-proxy + acme-companion**, avec les variables
+  `VIRTUAL_*` qui routent le chemin `/fl` de ton domaine existant.
+- `traefik/docker-compose.yml` : pour **Traefik**, routé par labels.
 
 > Pas de bloc Nginx à écrire : nginx-proxy génère la config tout seul à partir des
 > variables d'environnement du conteneur.

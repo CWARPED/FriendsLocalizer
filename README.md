@@ -1,97 +1,149 @@
-# FriendsLocalizer
+<p align="center">
+  <img src="assets/logo.png" width="96" alt="">
+</p>
 
-Localisateur d'amis **chiffré de bout en bout** : retrouve tes amis dans la
-foule (festival, concert, rando, parc…) avec une boussole qui pointe vers eux. Les positions sont
-chiffrées sur ton appareil ; le serveur ne fait que relayer des messages
-qu'il ne peut pas lire.
+<h1 align="center">FriendsLocalizer</h1>
 
-## Modèle de confiance / vie privée
+<p align="center">
+  Retrouve tes amis dans la foule : une boussole pointe vers eux.<br>
+  Positions chiffrées de bout en bout, sans compte à créer.
+</p>
 
-- **Chiffrement E2E** : les clés de groupe et d'identité restent **sur les
-  appareils**. Le relais ne déchiffre jamais les positions.
-- **Le relais est un simple relais, non fiable par conception.** Il transporte
-  des messages chiffrés et garde un annuaire de **fiches chiffrées** (prénom +
-  clé publique de chaque membre) qu'il ne peut pas lire.
-- Chaque groupe est un **canal** : identifiant imprévisible + jeton, dérivés
-  du secret de groupe. Sans le jeton, on ne peut ni lire ni écrire le canal,
-  et le relais ne transmet les messages qu'aux membres du même canal.
-- Aucune position n'est stockée côté serveur.
-- Sur le téléphone, clé privée et secrets de groupe sont dans le coffre du
-  système (Android Keystore).
+<p align="center">
+  <a href="https://github.com/CWARPED/FriendsLocalizer/releases/latest"><img src="https://img.shields.io/github/v/release/CWARPED/FriendsLocalizer?label=version" alt="Dernière version"></a>
+  <a href="https://github.com/CWARPED/FriendsLocalizer/actions/workflows/ci.yml"><img src="https://github.com/CWARPED/FriendsLocalizer/actions/workflows/ci.yml/badge.svg?branch=master" alt="Tests"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-AGPL--3.0-blue" alt="Licence AGPL-3.0"></a>
+</p>
 
-Ce que le relais voit quand même : les adresses IP, la clé publique de
-l'émetteur de chaque message et le rythme des échanges (métadonnées).
+<p align="center">
+  <img src="docs/images/boussole.png" width="23%" alt="Boussole pointant vers un ami, avec la distance">
+  <img src="docs/images/rendez-vous.png" width="23%" alt="Boussole pointant vers le rendez-vous du groupe">
+  <img src="docs/images/accueil.png" width="23%" alt="Liste des groupes et carte « Rester trouvable »">
+  <img src="docs/images/invitation.png" width="23%" alt="QR code d'invitation">
+</p>
+
+## Installer
+
+Android 7 ou plus récent.
+
+1. Télécharge l'**[APK](https://cwarped.github.io/FriendsLocalizer/FriendsLocalizer.apk)**
+   (téléphone 32 bits : fichier `-32bits` de la
+   [dernière version](https://github.com/CWARPED/FriendsLocalizer/releases/latest)).
+2. Ouvre-le et accepte l'installation depuis cette source.
+3. Crée un groupe et fais scanner le QR code à tes amis, ou envoie-leur le lien.
+
+Rien d'autre à régler : l'app utilise un relais par défaut et signale les
+nouvelles versions.
 
 ## Fonctions
 
-- Groupes (création, invitation par lien `fl://join#…` ou **QR code** ;
-  l'invitation contient l'adresse du relais, l'invité n'a rien à saisir).
-- **Radar** orienté (boussole), points colorés par ami, distances, flèche de
-  guidage vers un ami.
-- **GPS réel** sur mobile.
-- **Rester trouvable** : reste localisable même écran éteint (Android), avec un
-  bilan des réglages du téléphone qui gênent (GPS, permissions, batterie).
-- **12 langues** : celle du téléphone est prise automatiquement (français,
-  anglais, espagnol, allemand, italien, portugais, néerlandais, polonais, turc,
-  japonais, chinois simplifié, arabe), anglais sinon. Voir
-  `lib/l10n/TRANSLATING.md`.
-- Bluetooth maillé (BLE) : **expérimental**, désactivé par défaut (réglages).
+- **Boussole** : une flèche et une distance vers l'ami de ton choix. Vue radar
+  en alternative.
+- **Rendez-vous** : pose un repère là où tu es, tout le groupe peut s'y diriger.
+- **Ralliement** : appelle le groupe au rendez-vous, chacun répond s'il vient.
+- **Rester trouvable** : tes amis te localisent même écran éteint, pour la durée
+  que tu choisis.
+- **12 langues**, celle du téléphone par défaut.
+- **Bluetooth entre téléphones**, sans réseau : expérimental, désactivé par
+  défaut.
 
-## Architecture
+### Limites
 
+- Android seulement. Le code iOS n'est ni testé ni distribué.
+- Il faut du réseau : sans connexion, pas de position.
+- Un ami n'est trouvable, et ne reçoit le ralliement, que si son app est ouverte
+  ou si « Rester trouvable » est actif.
+
+## Vie privée
+
+Ta position ne part que lorsqu'un membre du groupe la demande ou que tu poses un
+rendez-vous, toujours chiffrée sur ton téléphone. Le serveur, appelé **relais**,
+transmet des messages qu'il ne peut pas lire.
+
+| Le relais ne peut pas lire | Le relais voit |
+|---|---|
+| Les positions et les rendez-vous | Les adresses IP |
+| Les prénoms et les noms de groupe | La clé publique de l'émetteur de chaque message |
+| Les clés privées et les secrets de groupe | Le rythme et la taille des échanges |
+
+- Les positions des membres ne sont jamais conservées par le relais. Il garde en
+  mémoire vive, chiffrés, les fiches des membres et le rendez-vous du groupe.
+- **L'invitation contient le secret du groupe** : qui la possède peut entrer. Ne
+  la donne qu'à tes amis.
+- Retirer un membre l'efface de la liste, mais ne lui reprend pas le secret.
+  Pour exclure quelqu'un, recréez un groupe sans lui.
+- L'app interroge GitHub Pages, une fois par heure au plus, pour savoir si une
+  mise à jour existe.
+
+## Héberger son relais
+
+Depuis une copie du dépôt, avec Docker :
+
+```bash
+docker compose up -d --build
+curl http://127.0.0.1:8080/health   # ok
 ```
-App mobile  ──WebSocket chiffré──►  Relais (shelf/Dart)  ◄── autres apps
-     │                                   │
-     └────── annuaire (HTTPS) ───────────┘   (clés publiques, données publiques)
-```
 
-- App : Flutter (`lib/`), crypto + mesh + UI.
-- Relais : pur-Dart (`bin/server.dart`, `lib/server/`), sans dépendance Flutter.
+Pour l'ouvrir sur Internet en HTTPS (nginx-proxy, Traefik…), suis
+**[docs/DEPLOY.md](docs/DEPLOY.md)**. Saisis ensuite son adresse
+(`wss://ton-domaine/fl`) dans Réglages > Connexion ; tes invitations la
+transmettront à tes amis.
 
-## Construire l'app Android
+> **N'utilise pas l'image `cwarp/friendslocalizer-relay` de Docker Hub** : elle
+> date de la version 0.1, incompatible avec l'app actuelle.
+
+## Développer
+
+Avec Flutter 3.44.0 :
 
 ```bash
 flutter pub get
+flutter analyze
 flutter test
 flutter build apk --debug   # build/app/outputs/flutter-apk/app-debug.apk
 ```
 
-Sans Flutter installé (podman suffit) : `tool/fl test`, `tool/fl analyze`,
-`tool/fl apk`.
-
-Release signée : créer `android/key.properties` (non versionné) avec
-`storeFile`, `storePassword`, `keyAlias`, `keyPassword`. Sans ce fichier, la
-release est signée avec la clé de debug.
-
-**Compatibilité** : l'app 0.2 parle un protocole de relais différent de la 0.1
-(canaux + annuaire chiffré). Il faut un relais 0.2 ; une app 0.1 ne voit plus
-une app 0.2.
-
-## Lancer le relais
-
-En local :
+Sans Flutter, avec podman seul (l'image pèse 4,6 Go) :
 
 ```bash
-dart compile exe bin/server.dart -o server && PORT=8080 ./server
+tool/flutter-podman.sh flutter pub get   # une première fois
+tool/fl analyze
+tool/fl test
+tool/fl apk                              # APK de debug
+tool/fl apk-release                      # un APK par architecture
 ```
 
-En Docker :
+Pour signer avec ta propre clé, crée `android/key.properties` (`storeFile`,
+`storePassword`, `keyAlias`, `keyPassword`) ; sinon c'est la clé de debug qui
+sert. Un APK signé avec une autre clé ne s'installe pas par-dessus la version
+officielle : désinstalle-la d'abord, ce qui efface tes groupes.
 
-```bash
-docker run -p 8080:8080 cwarp/friendslocalizer-relay:latest
+### Architecture
+
+```
+Téléphone A ◄──► Relais ◄──► Téléphone B
+                 /relay       WebSocket : messages chiffrés
+                 /directory   HTTPS : fiches chiffrées des membres
 ```
 
-## Héberger le relais (auto-hébergement)
+| Dossier | Rôle |
+|---|---|
+| `lib/crypto/` | Identité, clés de groupe, chiffrement (ChaCha20-Poly1305), signatures (Ed25519) |
+| `lib/mesh/` | Acheminement des messages, transport Bluetooth |
+| `lib/net/` | Connexion au relais et à l'annuaire |
+| `lib/app/` | GPS, boussole, calculs de distance, mises à jour |
+| `lib/ui/` | Écrans, stockage, service « Rester trouvable » |
+| `lib/server/`, `bin/server.dart` | Relais, en Dart pur, sans Flutter |
+| `android/` | Bluetooth et vibrations natifs (Kotlin) |
+| `pages/` | Page web ouverte par les liens d'invitation |
 
-Voir **[docs/DEPLOY.md](docs/DEPLOY.md)** : conteneur derrière un reverse-proxy
-Nginx + TLS, et configuration de l'app en `wss://`.
+### Contribuer
+
+- `flutter analyze` et `flutter test` doivent passer.
+- Aucune position en clair ni clé privée ne doit quitter le téléphone.
+- Aucun texte en dur : chaque chaîne est traduite dans les 12 langues, voir
+  [TRANSLATING.md](lib/l10n/TRANSLATING.md).
 
 ## Licence
 
-AGPL-3.0 — Copyright (C) 2026 CWARP. Voir [LICENSE](LICENSE).
-
-## Statut
-
-Android d'abord (« Rester trouvable » en arrière-plan repose sur un service
-avant-plan Android ; iOS ne permet pas ce fonctionnement). Projet en
-développement actif.
+[AGPL-3.0](LICENSE). Copyright (C) 2026 CWARP.
