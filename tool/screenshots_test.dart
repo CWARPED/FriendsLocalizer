@@ -74,7 +74,8 @@ String _fontFor(Locale locale) => switch (locale.languageCode) {
       _ => 'Roboto',
     };
 
-Future<FakeRepository> _repo({bool radar = false}) async {
+Future<FakeRepository> _repo(
+    {bool radar = false, String secondGroup = 'Coloc'}) async {
   final repo = FakeRepository();
   await repo.createIdentity('Marie');
   repo.updateSettings(AppSettings(
@@ -83,7 +84,7 @@ Future<FakeRepository> _repo({bool radar = false}) async {
       myLon: 2.0,
       compassView: !radar));
   await repo.createGroup('Festival');
-  await repo.createGroup('Coloc');
+  await repo.createGroup(secondGroup);
   return repo;
 }
 
@@ -432,6 +433,28 @@ void main() {
             groupName: 'Amis',
             headingProvider: _Heading(),
             locationAccess: FakeLocationAccess(LocationProblem.denied)));
+  });
+
+  // Captures anglaises de README.en.md (docs/images/en/).
+  testWidgets('README anglais', (tester) async {
+    const en = Locale('en');
+    Future<FakeRepository> repo() => _repo(secondGroup: 'Flatmates');
+    RadarScreen compass() => RadarScreen(
+        groupId: 'g0', groupName: 'Festival', headingProvider: _Heading());
+    await shot(tester, 'readme-en-home', await repo(),
+        GroupsScreen(festivalController: FakeFestival(on: true)),
+        locale: en);
+    await shot(tester, 'readme-en-compass', await repo(), compass(),
+        locale: en);
+    final withPlace = await repo();
+    withPlace.fakeMeetingPoint('g0',
+        const MeetingSpot(GeoPoint(48.0006, 1.9992), 'Tent', 'Tom', 0));
+    await shot(tester, 'readme-en-meeting-point', withPlace, compass(),
+        locale: en,
+        after: () => tester.tap(find.widgetWithText(ListTile, 'Tent')));
+    await shot(tester, 'readme-en-invite', await repo(),
+        const InviteScreen(groupId: 'g0', groupName: 'Festival'),
+        locale: en);
   });
 
   // Une planche par langue : accueil, boussole, tutoriel « Rester trouvable ».

@@ -4,6 +4,8 @@
 
 <h1 align="center">FriendsLocalizer</h1>
 
+<p align="center"><b>Français</b> · <a href="README.en.md">English</a></p>
+
 <p align="center">
   Retrouve tes amis dans la foule : une boussole pointe vers eux.<br>
   Positions chiffrées de bout en bout, sans compte à créer.
@@ -71,7 +73,7 @@ transmet des messages qu'il ne peut pas lire.
 - **L'invitation contient le secret du groupe** : qui la possède peut entrer. Ne
   la donne qu'à tes amis.
 - Retirer un membre l'efface de la liste, mais ne lui reprend pas le secret.
-  Pour exclure quelqu'un, recréez un groupe sans lui.
+  Pour exclure quelqu'un, recrée un groupe sans lui.
 - L'app interroge GitHub Pages, une fois par heure au plus, pour savoir si une
   mise à jour existe.
 

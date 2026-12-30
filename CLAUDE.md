@@ -50,6 +50,12 @@ commit.**
 - Relire le résultat en image : `tool/fl test tool/screenshots_test.dart
   --update-goldens` puis `build/screenshots/tuto-*.png`.
 
+## README en deux langues
+
+`README.md` (français, source) et `README.en.md` (anglais) disent la même chose :
+toute modification de l'un met à jour l'autre dans le même commit. Captures dans
+`docs/images/` et `docs/images/en/`, copiées de `build/screenshots/`.
+
 ## Textes et langues
 
 L'app suit la langue du téléphone (12 langues, anglais sinon).
